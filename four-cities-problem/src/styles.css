@@ -19,7 +19,8 @@ h1{font-size:25px;letter-spacing:-.045em;line-height:1.2;font-weight:650}
 .brand span{color:var(--muted);font-size:14px;padding-left:18px;margin-left:5px;border-left:1px solid #365064}
 button{justify-content:center;gap:7px}
 .outline{font-size:13px;padding:8px 13px;border:1px solid #32485d;border-radius:8px;color:#deebf8}
-main{display:grid;grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:auto 1fr auto;grid-template-areas:"scene mode" "scene results" "bar results";min-height:580px;height:calc(100dvh - var(--top));background:var(--pane)}
+main{--chord:#d6acff;display:grid;grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:auto 1fr auto;grid-template-areas:"scene mode" "scene results" "bar results";min-height:580px;height:calc(100dvh - var(--top));background:var(--pane)}
+main:not(.debug) .debug-only{display:none}
 #mode,aside{padding:0 var(--pad);border-left:1px solid var(--line);min-width:0}
 #mode{grid-area:mode;padding-top:var(--pad);padding-bottom:16px}
 .segmented{display:grid;grid-template-columns:1.27fr 1fr;gap:3px;background:#06121f;border:1px solid var(--line);padding:4px;border-radius:11px}
@@ -43,6 +44,8 @@ canvas:active{cursor:grabbing}
 .legend i{display:inline-block;width:22px;height:0;border-top:2px solid var(--sea)}
 .legend .chosen{border-color:var(--sun);border-width:3px}
 .legend .rear{border-top:2px dashed var(--muted)}
+.legend .straight{border-top:3px dotted var(--chord)}
+.debug .legend{flex-wrap:wrap;row-gap:5px}
 .slider-box{grid-area:bar;border-top:1px solid var(--line);padding:16px clamp(22px,3vw,56px) 17px;background:#0a1827;min-width:0}
 .row-title{gap:12px;font-weight:600;font-size:16px}
 output{color:var(--sea);font-size:14px}
@@ -62,6 +65,15 @@ aside{grid-area:results;overflow:auto;scrollbar-width:thin;scrollbar-color:#354d
 aside section{border-top:1px solid var(--line);padding-block:19px}
 h2{font-size:17px;letter-spacing:-.025em;line-height:1.25;font-weight:600}
 .unit,dt,.legend-row{color:var(--muted);font-size:12px}
+.unit{font-weight:400;letter-spacing:0}
+.debug-control{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;color:#c8d9e7;min-height:28px;white-space:nowrap}
+#debug{accent-color:var(--chord)}
+.debug .debug-control,.chord{color:var(--chord)}
+.debug .cols{grid-template-columns:minmax(0,1fr) 54px 65px 54px;gap:5px}
+.chord-reading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:14px;font-size:13px;color:#decbf4}
+.chord-reading span:before{content:"";display:inline-block;width:19px;border-top:3px dotted var(--chord);vertical-align:middle;margin-right:7px}
+.chord-reading strong{font-size:15px;font-weight:600;white-space:nowrap}
+.chord-formula{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) 60px 75px;gap:6px;text-align:right}
 .cols>span:first-child{text-align:left}
 .legend-row{margin:14px 0 6px;padding:0 9px}
@@ -135,6 +147,9 @@ h3{font-size:16px;color:var(--sea);margin:1.2em 0 0}
  .segmented button{font-size:13px;gap:5px}
  .shape{font-size:13px;gap:4px}.scene-head{font-size:11px}
  .legend{font-size:11.5px;gap:11px}.legend>span{gap:5px}.legend i{width:15px}
+ .debug .legend{display:grid;grid-template-columns:auto auto;column-gap:24px}
+ .debug .cols{grid-template-columns:minmax(0,1fr) 49px 60px 49px;gap:4px}
+ .debug #routes button{font-size:13px}
  #zoom{bottom:5px;right:6px}#zoom button{width:32px;height:32px}
  .row-title{font-size:14px}.endpoints button{font-size:12px}
  .cols{grid-template-columns:minmax(0,1fr) 58px 67px}
@@ -147,5 +162,9 @@ h3{font-size:16px;color:var(--sea);margin:1.2em 0 0}
  #routes button span:first-child{font-size:12px}
  dd{font-size:14px}dl>div+div{padding-left:6px}
  .options{gap:9px}#work{padding:0 7px 9px}td,th{font-size:11px}
+ .debug .cols{grid-template-columns:minmax(0,1fr) 46px 58px 46px}
+ .debug .legend-row{font-size:11px}
+ .debug-control{font-size:12px}
+ .chord-reading strong{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}

@@ -28,6 +28,7 @@ The first three cities form a triangle fixed by its three side lengths. Translat
 - Focus the scene and use the arrow keys, **+**, **−** or **Home**. Focus the slider for fine adjustments with the arrow keys. **Home** on the slider chooses the globe and **End** chooses the plane.
 - Select a route by its line, distance label or list entry. Turn off **All distances** for a clearer view of the selected pair. Dashed sections indicate the far side of the curved surface. On the flat construction, dashed lines connect the alternate Johannesburg position.
 - Expand **Calculation** for the positions of both endpoints, the formula, the numeric substitution and the discrepancy. The selected route stays active when you switch modes. With reduced motion enabled, endpoint changes are immediate.
+- Check **Debug mode** to see the 3D straight-line distance for all six pairs. Select a route to see its chord as a dotted purple line. The calculation uses the current XYZ positions and the Euclidean distance `√((X₂ − X₁)² + (Y₂ − Y₁)² + (Z₂ − Z₁)²)`. On a flat plane, the chord and surface distance agree. The orange Δ always compares the surface distance with the original globe distance.
 
 ## Measurements
 

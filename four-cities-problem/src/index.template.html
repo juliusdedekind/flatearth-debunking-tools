@@ -54,7 +54,12 @@
         <button id="reset" title="Reset camera (Home)" aria-label="Reset camera"><svg><use href="#resetIcon"/></svg></button>
       </div>
     </div>
-    <div class="legend"><span><i></i><span id="legendDefault">Fixed distance</span></span><span><i class="chosen"></i>Selected route</span><span><i class="rear"></i><span id="legendBack">Far side</span></span></div>
+    <div class="legend">
+      <span><i></i><span id="legendDefault">Fixed distance</span></span>
+      <span><i class="chosen"></i>Selected route</span>
+      <span class="debug-only"><i class="straight"></i>3D straight line</span>
+      <span><i class="rear"></i><span id="legendBack">Far side</span></span>
+    </div>
   </section>
   <section class="slider-box" aria-label="Surface controls">
     <div class="row">
@@ -66,8 +71,11 @@
   </section>
   <aside aria-label="Measurements" id="measure">
     <section class="routes">
-      <div class="row"><h2>Surface distances</h2><span class="unit">Kilometres</span></div>
-      <div class="cols legend-row"><span>Route</span><span>Current</span><span class="diff">Δ vs globe</span></div>
+      <div class="row">
+        <h2><span id="distanceTitle">Surface distances</span> <span class="unit">(km)</span></h2>
+        <label class="debug-control"><input type="checkbox" id="debug" aria-controls="routes chordReading space work">Debug mode</label>
+      </div>
+      <div class="cols legend-row"><span>Route</span><span>Surface</span><span class="diff">Δ vs globe</span><span class="debug-only chord">3D line</span></div>
       <div id="routes" role="group" aria-label="Choose a route to inspect"></div>
     </section>
     <section class="inspect">
@@ -77,6 +85,9 @@
         <div><dt>Current</dt><dd id="length"></dd></div>
         <div><dt>Difference</dt><dd id="delta" class="diff"></dd></div>
       </dl>
+      <div class="debug-only chord-reading" id="chordReading">
+        <span>3D straight line</span><strong class="chord" id="chord"></strong>
+      </div>
       <p id="result"></p>
       <div id="mirror" hidden></div>
       <details id="calc">
@@ -103,6 +114,8 @@
   <p>This experiment uses a spherical Earth of radius 6,378.137 km, ignoring elevation. The slider shows relative inverse radius. At 50%, the sphere has twice the original radius. The centre-to-rim surface length stays constant. At 0%, distances are straight segments in the plane.</p>
   <p>Globe targets are calculated from city coordinates. They are model predictions, not survey measurements. The six results agree with the original diagram to within about 1 km when rounded. Differences use unrounded inputs, so subtracting displayed numbers can give a 1 km rounding difference.</p>
   <p>On curved surfaces, X points to 0° longitude on the equator, Y toward 90° east and Z toward the North Pole in the globe reference frame. The panel gives coordinates relative to the current sphere centre. Camera position and zoom do not affect distances.</p>
+  <h3>Debug mode</h3>
+  <p>The 3D line column shows the straight-line distance between each pair of cities. The dotted purple line traces the selected pair’s chord through the globe. On a flat plane it coincides with the surface route. The orange Δ still compares the surface distance with the globe distance.</p>
   <h3>Navigation</h3>
   <p>Drag to orbit and pinch or scroll to zoom. With the scene focused, use arrow keys, +, − and Home. Use the slider's arrow keys for small curvature changes. On small screens SYD, LON, BUE and JNB identify the four cities.</p>
   <h3>Sources</h3>

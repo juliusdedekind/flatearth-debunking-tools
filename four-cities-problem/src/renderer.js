@@ -5,7 +5,8 @@ const signed = n => (n>=.5?'+':'')+fmt(n);
 const teal='#65f2dc', gold='#ffd265', ink='#061320';
 function renderer(canvas,texture){
   const c=canvas.getContext('2d'),paint=reliefCache(texture);
-  const orange=getComputedStyle(canvas).getPropertyValue('--delta-orange').trim();
+  const palette=getComputedStyle(canvas);
+  const orange=palette.getPropertyValue('--delta-orange').trim(),purple=palette.getPropertyValue('--chord').trim();
   const {clamp,add,radial,along,cities}=Geo;
   const {hypot,min,max,cos,sin,abs,PI}=Math;
   let sky,skyKey='',boxes=[],paths=[],last={};
@@ -89,9 +90,20 @@ function renderer(canvas,texture){
       const selected=r===highlight,lw=selected?(small?3.3:4.1):(small?1.85:2.35);
       drawPath(paths[r.id],selected?(back?'#ffdb93bd':gold):(back?'#8ce2df9f':teal),back?lw*.73:lw,back,true);
     }
+    // Orthographic projection preserves straight segments. Show the chord
+    // through the surface, even when the globe would normally hide it.
+    const a=points[highlight.i],b=points[highlight.j];
+    const chordPoint=t=>[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])];
+    if(view.debug){
+      c.setLineDash([.6,small?6:8]);
+      line(a,b,'#160928',small?4.5:5.5);
+      line(a,b,purple,small?2.6:3.3);
+      c.setLineDash([]);
+    }
     // Place the name tags before route badges. Rank candidates against already
     // placed labels, nearby nodes and sampled route points, as in Facing South.
     const obstacles=paths.flatMap(p=>p.filter((x,i)=>i%5===0));
+    if(view.debug)for(let i=1;i<20;i++)obstacles.push(chordPoint(i/20));
     boxes=[];
     const labels=[];
     const font=(px,weight=600)=>weight+' '+px+'px "Segoe UI",Arial,sans-serif';
@@ -162,11 +174,26 @@ function renderer(canvas,texture){
       }
       const box=choose('r'+r.id,bw,bh,opts,1);
       if(box)labels.push(Object.assign(box,{route:r.id,title,style,style2,sub,sel,stack,nameWidth,subWidth,back:box.p[3]}));
+      if(sel&&view.debug){
+        const title='3D · '+fmt(r.chord)+' km',opts=[];
+        c.font=style;
+        const width=c.measureText(title).width+14,height=small?22:26;
+        const angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
+        for(const t of [.5,.38,.62,.26,.74,.14,.86]){
+          const p=chordPoint(t);
+          for(const z of [0,1,-1,2,-2]){
+            opts.push([p,-sin(angle)*z*(width/2+4),cos(angle)*z*(height/2+4),
+              abs(t-.5)*90+abs(z)*16]);
+          }
+        }
+        const box=choose('chord',width,height,opts,1);
+        if(box)labels.push(Object.assign(box,{route:r.id,title,style,chord:true}));
+      }
     }
-    for(const {x,y,w:bw,h:bh,p,sel} of labels){
+    for(const {x,y,w:bw,h:bh,p,sel,chord} of labels){
       const q=[clamp(p[0],x-bw/2+3,x+bw/2-3),clamp(p[1],y-bh/2+3,y+bh/2-3)];
       if(hypot(p[0]-q[0],p[1]-q[1])>4){
-        line(p,q,'#021120ce',3);line(p,q,sel?gold:'#bdd8ec',1);
+        line(p,q,'#021120ce',3);line(p,q,chord?purple:sel?gold:'#bdd8ec',1);
       }
     }
     for(let i=0;i<points.length;i++){
@@ -177,8 +204,14 @@ function renderer(canvas,texture){
     }
     c.textAlign='center';c.textBaseline='middle';
     for(const tag of labels){
-      const {x,y,w:bw,h:bh,sel,city,title,sub,alt,stack,style,style2,back}=tag;
+      const {x,y,w:bw,h:bh,sel,city,title,sub,alt,stack,style,style2,back,chord}=tag;
       c.beginPath();c.roundRect(x-bw/2,y-bh/2,bw,bh,city?6:5);
+      if(chord){
+        c.fillStyle='#211533';c.fill();
+        c.strokeStyle=purple;c.lineWidth=1.2;c.stroke();
+        c.font=style;c.fillStyle=purple;c.fillText(title,x,y+.5);
+        continue;
+      }
       c.fillStyle=city?'#071421f5':sel?'#342a17fa':'#061624ee';c.fill();
       c.strokeStyle=sel?gold:city?'#a3c3d5bd':'#61dccf7a';c.lineWidth=sel?1.3:1;
       if(back)c.setLineDash([3,3]);c.stroke();c.setLineDash([]);

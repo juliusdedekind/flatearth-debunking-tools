@@ -31,6 +31,24 @@ test('polar disk is equidistant from the pole and matches planar results',()=>{
   assert.deepEqual(m.routes.map(a=>Math.round(a.length)),[17669,26744,12175,23508,9379,18367]);
   m.points.forEach((p,i)=>near(Math.hypot(...p),R*(90-cities[i].lat)*deg));
 });
+test('3D chords follow the current XYZ positions and meet surface lengths on the plane',()=>{
+  for(const mode of ['fixed','map'])for(const k of [1,.9999,.75,.5,.25,.01,.0001,0]){
+    const m=model(mode,k);
+    for(const r of m.routes){
+      const [ax,ay,az]=m.coords[r.i], [bx,by,bz]=m.coords[r.j];
+      near(r.chord,Math.sqrt((ax-bx)**2+(ay-by)**2+(az-bz)**2));
+      if(k===0){
+        assert.equal(r.chord,r.length);
+      }else{
+        near(r.chord,2*m.radius*Math.sin(r.theta/2));
+        assert.ok(r.chord<r.length);
+      }
+    }
+  }
+  const globe=model('fixed',1),half=model('fixed',.5);
+  near(globe.routes[0].length,half.routes[0].length);
+  assert.ok(globe.routes[0].chord<half.routes[0].chord);
+});
 test('constraint accuracy across slider, near both endpoints and on the plane',()=>{
   for(const k of [1e-10,1-1e-10,...Array.from({length:10001},(_,i)=>i/10000)]){
     const m=model('fixed',k);

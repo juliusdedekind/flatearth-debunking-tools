@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const canvas=$('space'), slider=$('curvature'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const view={selected:5,zoom:1,yaw:0,pitch:0,labels:true,grid:true,circles:true};
+const view={selected:5,zoom:1,yaw:0,pitch:0,labels:true,grid:true,circles:true,debug:false};
 let current=Geo.model('fixed',1), scene=renderer(canvas,null), sweep=null, next=0;
 let frame=0, settle=0, quickUntil=0;
 const routeName=r=>Geo.cities[r.i].name+' – '+Geo.cities[r.j].name;
@@ -11,7 +11,7 @@ const setText=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value}
 const rows=current.routes.map(r=>{
   const row=document.createElement('button');
   row.className='cols';row.type='button';
-  row.innerHTML='<span>'+routeName(r)+'</span><span></span><span class="diff"></span>';
+  row.innerHTML='<span>'+routeName(r)+'</span><span></span><span class="diff"></span><span class="debug-only chord"></span>';
   row.onclick=()=>selectRoute(r.id);
   $('routes').appendChild(row);
   return row;
@@ -26,17 +26,20 @@ function work(r){
   const origin=k?'XYZ from sphere centre':mode==='fixed'?'XYZ from Sydney · London on +X':'XYZ from North Pole · Greenwich on +X';
   const cell=x=>'<td>'+fmt(x,3)+'</td>';
   const wrap=s=>'<div class="math">'+s+'</div>';
+  const straight=t=>wrap(t+' = √(ΔX² + ΔY² + ΔZ²)')+
+    wrap('√('+Geo.add(b,a,-1).map(x=>fmt(Math.abs(x),3)+'²').join(' + ')+') ≈ '+fmt(r.chord,3)+' km');
   const math=k?
     wrap('θ = atan2(‖A × B‖, A · B)')+
     wrap('θ = atan2('+fmt(Math.hypot(...Geo.cross(a,b)),3)+', '+fmt(Geo.dot(a,b),3)+')')+
     wrap('d = R × θ<br>'+fmt(radius,3)+' × '+r.theta.toFixed(10)+' ≈ '+fmt(r.length,3)+' km'):
-    wrap('d = √(ΔX² + ΔY² + ΔZ²)')+
-    wrap('√('+Geo.add(b,a,-1).map(x=>fmt(Math.abs(x),3)+'²').join(' + ')+') ≈ '+fmt(r.length,3)+' km');
+    straight('d');
+  const debugMath=view.debug?'<div class="chord-formula"><strong class="chord">3D straight line</strong>'+
+    (k?straight('c'):wrap('c = d = '+fmt(r.chord,3)+' km'))+'</div>':'';
   $('work').innerHTML='<p>'+origin+' (km)</p>'+
     '<table><thead><tr><th>Axis</th><th>'+Geo.cities[r.i].code+' · A</th><th>'+Geo.cities[r.j].code+' · B</th></tr></thead><tbody>'+
     ['X','Y','Z'].map((axis,i)=>'<tr><th scope="row">'+axis+'</th>'+cell(a[i])+cell(b[i])+'</tr>').join('')+
     '</tbody></table>'+ (k?'<p>Radius in km · Angle in radians</p>':'')+
-    math+wrap(diffSpan('Δ')+' = '+fmt(r.length,3)+' − '+fmt(r.target,3)+' ≈ '+diffSpan(signed(r.delta)+' km'));
+    math+wrap(diffSpan('Δ')+' = '+fmt(r.length,3)+' − '+fmt(r.target,3)+' ≈ '+diffSpan(signed(r.delta)+' km'))+debugMath;
 }
 function update(){
   const {routes,k,mode,other}=current, fixed=mode==='fixed',r=routes[view.selected];
@@ -60,10 +63,14 @@ function update(){
     const distance=fmt(pair.length),delta=signed(pair.delta);
     btn.children[1].textContent=distance;
     btn.children[2].textContent=delta;
-    btn.setAttribute('aria-label',routeName(pair)+', '+distance+' km, change '+delta+' km');
+    const chord=view.debug?fmt(pair.chord):'';
+    btn.children[3].textContent=chord;
+    btn.setAttribute('aria-label',routeName(pair)+', surface '+distance+' km, change '+delta+' km'+
+      (view.debug?', 3D straight line '+chord+' km':''));
   }
   setText('routeName',routeName(r));
   $('target').innerHTML=km(fmt(r.target));$('length').innerHTML=km(fmt(r.length));$('delta').innerHTML=km(signed(r.delta));
+  if(view.debug)setText('chord',fmt(r.chord)+' km');
   let info='';
   if(k===1)info='All six routes match their globe distances.';
   else if(fixed&&r.id!==5)info='This distance stays fixed. Select Buenos Aires – Johannesburg to see the shortfall.';
@@ -123,6 +130,13 @@ for(const btn of document.querySelectorAll('[data-mode]'))btn.onclick=()=>{
 for(const [id,key] of [['labels','labels'],['grid','grid'],['rings','circles']]){
   $(id).onchange=()=>{view[key]=$(id).checked;mark()};
 }
+function setDebug(){
+  view.debug=$('debug').checked;
+  document.querySelector('main').classList.toggle('debug',view.debug);
+  setText('distanceTitle',view.debug?'Distances':'Surface distances');
+  update();mark();
+}
+$('debug').onchange=setDebug;
 $('calc').ontoggle=()=>{
   if(!$('calc').open){$('measure').scrollTop=0;return}
   work(current.routes[view.selected]);
@@ -194,4 +208,4 @@ const relief=new Image();
 relief.onload=()=>{scene=renderer(canvas,readTexture(relief));mark()};
 relief.onerror=()=>{setText('explain','The relief map could not load. Routes and calculations remain available.')};
 relief.src='data:image/jpeg;base64,{{TEXTURE}}';
-update();mark();
+setDebug();

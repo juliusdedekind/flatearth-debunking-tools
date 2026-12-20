@@ -56,10 +56,12 @@ const Geo = (() => {
     const coords=points.map(v=>k ? scale(combine(frame,v),radius) : v);
     const routes=pairs.map(([i,j],id)=>{
       const p=points[i], q=points[j], theta=k ? angle(p,q) : 0;
-      const length=k ? radius*theta : hypot(...add(q,p,-1));
+      // Use the current physical XYZ coordinates in km, before camera projection.
+      const chord=hypot(...add(coords[j],coords[i],-1));
+      const length=k ? radius*theta : chord;
       const target=targets[id], difference=length-target;
       const delta=Math.abs(difference)<1e-7 ? 0 : difference;
-      return {id,i,j,p,q,theta,length,target,delta};
+      return {id,i,j,p,q,theta,length,target,delta,chord};
     });
     let other=null;
     if(!k && mode==='fixed'){
