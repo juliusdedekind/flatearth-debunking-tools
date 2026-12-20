@@ -6,6 +6,7 @@ let current=Geo.model('fixed',1), scene=renderer(canvas,null), sweep=null, next=
 let frame=0, settle=0, quickUntil=0;
 const routeName=r=>Geo.cities[r.i].name+' – '+Geo.cities[r.j].name;
 const km=s=>s+' <small>km</small>';
+const diffSpan=text=>'<span class="diff">'+text+'</span>';
 const setText=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value};
 const rows=current.routes.map(r=>{
   const row=document.createElement('button');
@@ -35,7 +36,7 @@ function work(r){
     '<table><thead><tr><th>Axis</th><th>'+Geo.cities[r.i].code+' · A</th><th>'+Geo.cities[r.j].code+' · B</th></tr></thead><tbody>'+
     ['X','Y','Z'].map((axis,i)=>'<tr><th scope="row">'+axis+'</th>'+cell(a[i])+cell(b[i])+'</tr>').join('')+
     '</tbody></table>'+ (k?'<p>Radius in km · Angle in radians</p>':'')+
-    math+wrap('Δ = '+fmt(r.length,3)+' − '+fmt(r.target,3)+' ≈ '+signed(r.delta)+' km');
+    math+wrap(diffSpan('Δ')+' = '+fmt(r.length,3)+' − '+fmt(r.target,3)+' ≈ '+diffSpan(signed(r.delta)+' km'));
 }
 function update(){
   const {routes,k,mode,other}=current, fixed=mode==='fixed',r=routes[view.selected];
@@ -59,7 +60,6 @@ function update(){
     const distance=fmt(pair.length),delta=signed(pair.delta);
     btn.children[1].textContent=distance;
     btn.children[2].textContent=delta;
-    btn.children[2].classList.toggle('zero',delta==='0');
     btn.setAttribute('aria-label',routeName(pair)+', '+distance+' km, change '+delta+' km');
   }
   setText('routeName',routeName(r));
@@ -68,10 +68,10 @@ function update(){
   if(k===1)info='All six routes match their globe distances.';
   else if(fixed&&r.id!==5)info='This distance stays fixed. Select Buenos Aires – Johannesburg to see the shortfall.';
   else if(Math.abs(r.delta)<.5)info='The change is less than half a kilometre.';
-  else info=fmt(Math.abs(r.delta))+' km '+(r.delta>0?'longer':'shorter')+' than on the globe ('+fmt(Math.abs(100*r.delta/r.target),1)+'%).';
-  setText('result',info);
+  else info=diffSpan(fmt(Math.abs(r.delta))+' km')+' '+(r.delta>0?'longer':'shorter')+' than on the globe ('+diffSpan(fmt(Math.abs(100*r.delta/r.target),1)+'%')+').';
+  $('result').innerHTML=info;
   $('mirror').hidden=!other;
-  if(other)$('mirror').innerHTML='<strong>Other possible location</strong><br>Buenos Aires to Johannesburg would be '+fmt(other.length)+' km ('+signed(other.delta)+' km). Neither location fits all six distances.';
+  if(other)$('mirror').innerHTML='<strong>Other possible location</strong><br>Buenos Aires to Johannesburg would be '+fmt(other.length)+' km ('+diffSpan(signed(other.delta)+' km')+'). Neither location fits all six distances.';
   if($('calc').open)work(r);
   drawAction();
 }

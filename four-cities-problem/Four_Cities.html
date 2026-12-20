@@ -7,7 +7,7 @@
 <title>Four Cities · Surface distances</title>
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;--ink:#f0f6fc;--muted:#a2b6cb;--line:#283c51;--navy:#08131f;--pane:#0e1d2e;--sea:#65f2dc;--sun:#ffd265;--side:clamp(390px,32vw,490px);--pad:clamp(18px,1.8vw,30px);--top:68px;font:15px/1.45 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+:root{color-scheme:dark;--ink:#f0f6fc;--muted:#a2b6cb;--line:#283c51;--navy:#08131f;--pane:#0e1d2e;--sea:#65f2dc;--sun:#ffd265;--delta-orange:#ff983e;--side:clamp(390px,32vw,490px);--pad:clamp(18px,1.8vw,30px);--top:68px;font:15px/1.45 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
 body,h1,h2,p,dl,dd{margin:0}
 body{background:var(--navy);color:var(--ink)}
 a{color:var(--sea);text-underline-offset:3px}
@@ -79,16 +79,15 @@ h2{font-size:17px;letter-spacing:-.025em;line-height:1.25;font-weight:600}
 #routes button span:first-child{display:flex;gap:8px;align-items:center;font-size:13px;letter-spacing:-.015em;line-height:1.3}
 #routes button span:first-child:before{content:"";border-radius:50%;width:6px;height:6px;flex:none;background:var(--sea)}
 #routes button[aria-pressed=true] span:first-child:before{background:var(--sun)}
-#routes .diff{color:var(--sea);font-weight:600}
-#routes .diff.zero{color:var(--muted)}
-#routes [aria-pressed=true] .diff{color:var(--sun)}
+.diff{color:var(--delta-orange)}
+#routes .diff{font-weight:600}
 .inspect h2{display:flex;align-items:center;gap:9px;font-size:18px}
 .inspect h2:before{content:"";height:3px;width:18px;background:var(--sun);border-radius:2px}
 dl{display:grid;grid-template-columns:repeat(3,1fr);margin:15px 0 0}
 dl>div+div{border-left:1px solid var(--line);padding-left:14px}
 dd{font-size:clamp(16px,1.35vw,21px);font-weight:600;letter-spacing:-.025em;margin-top:3px;line-height:1.2}
 dd small{font-size:12px;font-weight:450;color:#c5d3df}
-#delta,#delta small{color:var(--sun)}
+#delta small{color:inherit}
 #result,#mirror{font-size:13px;line-height:1.5;color:#b9cddd;margin-top:12px}
 #mirror{padding:9px 12px;background:#182b3b;border-radius:7px;border-left:2px solid var(--sea)}
 #mirror strong{color:var(--ink);font-weight:600}
@@ -104,7 +103,6 @@ td,th{text-align:right;color:var(--ink);padding:4px 1px;white-space:nowrap}
 th:first-child{text-align:left;color:var(--muted);font-weight:500}
 thead th{border-bottom:1px solid #294059;font-weight:550}
 .math{color:#eff9ff;display:block;padding-top:6px;font-family:Consolas,monospace;font-size:12.5px}
-.math:last-child{color:var(--sun)}
 .options{gap:16px;flex-wrap:wrap;font-size:13px;color:#b9cddd}
 .options label{gap:6px;cursor:pointer}
 input[type=checkbox]{accent-color:var(--sea);width:15px;height:15px;margin:0}
@@ -220,7 +218,7 @@ h3{font-size:16px;color:var(--sea);margin:1.2em 0 0}
   <aside aria-label="Measurements" id="measure">
     <section class="routes">
       <div class="row"><h2>Surface distances</h2><span class="unit">Kilometres</span></div>
-      <div class="cols legend-row"><span>Route</span><span>Current</span><span>Δ vs globe</span></div>
+      <div class="cols legend-row"><span>Route</span><span>Current</span><span class="diff">Δ vs globe</span></div>
       <div id="routes" role="group" aria-label="Choose a route to inspect"></div>
     </section>
     <section class="inspect">
@@ -228,7 +226,7 @@ h3{font-size:16px;color:var(--sea);margin:1.2em 0 0}
       <dl>
         <div><dt>Globe</dt><dd id="target"></dd></div>
         <div><dt>Current</dt><dd id="length"></dd></div>
-        <div><dt>Difference</dt><dd id="delta"></dd></div>
+        <div><dt>Difference</dt><dd id="delta" class="diff"></dd></div>
       </dl>
       <p id="result"></p>
       <div id="mirror" hidden></div>
@@ -550,6 +548,7 @@ const signed = n => (n>=.5?'+':'')+fmt(n);
 const teal='#65f2dc', gold='#ffd265', ink='#061320';
 function renderer(canvas,texture){
   const c=canvas.getContext('2d'),paint=reliefCache(texture);
+  const orange=getComputedStyle(canvas).getPropertyValue('--delta-orange').trim();
   const {clamp,add,radial,along,cities}=Geo;
   const {hypot,min,max,cos,sin,abs,PI}=Math;
   let sky,skyKey='',boxes=[],paths=[],last={};
@@ -674,16 +673,17 @@ function renderer(canvas,texture){
       const p=points[i],alt=i===4,sel=i===highlight.i||i===highlight.j;
       if(!inside(p))continue;
       const title=alt?'Other location':(compact&&view.labels?cities[i].code:cities[i].name);
-      const sub=alt?fmt(other.length)+' km   '+signed(other.delta):'';
-      const style=font(small?11.5:13.5,650);
-      c.font=style;const bw=max(c.measureText(title).width,alt?105:0)+(small?13:18),bh=alt?40:small?22:26;
+      const prefix=alt?fmt(other.length)+' km   ':'',sub=alt?'Δ '+signed(other.delta):'';
+      const style=font(small?11.5:13.5,650),style2=font(11);
+      c.font=style2;const nameWidth=alt?c.measureText(prefix).width:0,subWidth=alt?c.measureText(sub).width:0;
+      c.font=style;const bw=max(c.measureText(title).width,nameWidth+subWidth)+(small?13:18),bh=alt?40:small?22:26;
       const opts=[],sign=p[0]<w/2?-1:1,dy=p[1]<h/2?-1:1;
       for(let d=0;d<=2;d++)for(const side of [sign,0,-sign])for(const dir of [dy,0,-dy]){
         if(!dir&&!side)continue;
         opts.push([p,side*(bw/2+10+d*11),dir*(bh/2+10+d*11),d*16+(side===0?0:6)+(dir===dy?0:4)]);
       }
       const box=choose('p'+i,bw,bh,opts,9);
-      if(box)labels.push(Object.assign(box,{title,style,sub,city:true,sel,alt,back:cam.hidden(p)}));
+      if(box)labels.push(Object.assign(box,{title,style,style2,prefix,sub,nameWidth,subWidth,city:true,sel,alt,back:cam.hidden(p)}));
     }
     for(const r of order.slice().reverse()){
       const sel=r===highlight;
@@ -721,7 +721,6 @@ function renderer(canvas,texture){
     c.textAlign='center';c.textBaseline='middle';
     for(const tag of labels){
       const {x,y,w:bw,h:bh,sel,city,title,sub,alt,stack,style,style2,back}=tag;
-      const tone=sel?gold:teal;
       c.beginPath();c.roundRect(x-bw/2,y-bh/2,bw,bh,city?6:5);
       c.fillStyle=city?'#071421f5':sel?'#342a17fa':'#061624ee';c.fill();
       c.strokeStyle=sel?gold:city?'#a3c3d5bd':'#61dccf7a';c.lineWidth=sel?1.3:1;
@@ -729,9 +728,11 @@ function renderer(canvas,texture){
       c.font=style;c.fillStyle=city?(back?'#c1d5e3':'#fff'):sel?gold:'#edfafa';
       c.fillText(title,x-(city||stack?0:tag.subWidth/2+4),y+.5-(alt||stack?bh*.215:0));
       if(sub){
-        c.fillStyle=alt?gold:tone;
-        c.font=style2||font(11);
-        c.fillText(sub,x+(alt||stack?0:tag.nameWidth/2+4),y+.5+(alt||stack?bh*.215:0));
+        const baseline=y+.5+(alt||stack?bh*.215:0);
+        c.font=style2;
+        if(alt)c.fillText(tag.prefix,x-tag.subWidth/2,baseline);
+        c.fillStyle=orange;
+        c.fillText(sub,x+(stack?0:tag.nameWidth/2+(alt?0:4)),baseline);
       }
     }
   }
@@ -759,6 +760,7 @@ let current=Geo.model('fixed',1), scene=renderer(canvas,null), sweep=null, next=
 let frame=0, settle=0, quickUntil=0;
 const routeName=r=>Geo.cities[r.i].name+' – '+Geo.cities[r.j].name;
 const km=s=>s+' <small>km</small>';
+const diffSpan=text=>'<span class="diff">'+text+'</span>';
 const setText=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value};
 const rows=current.routes.map(r=>{
   const row=document.createElement('button');
@@ -788,7 +790,7 @@ function work(r){
     '<table><thead><tr><th>Axis</th><th>'+Geo.cities[r.i].code+' · A</th><th>'+Geo.cities[r.j].code+' · B</th></tr></thead><tbody>'+
     ['X','Y','Z'].map((axis,i)=>'<tr><th scope="row">'+axis+'</th>'+cell(a[i])+cell(b[i])+'</tr>').join('')+
     '</tbody></table>'+ (k?'<p>Radius in km · Angle in radians</p>':'')+
-    math+wrap('Δ = '+fmt(r.length,3)+' − '+fmt(r.target,3)+' ≈ '+signed(r.delta)+' km');
+    math+wrap(diffSpan('Δ')+' = '+fmt(r.length,3)+' − '+fmt(r.target,3)+' ≈ '+diffSpan(signed(r.delta)+' km'));
 }
 function update(){
   const {routes,k,mode,other}=current, fixed=mode==='fixed',r=routes[view.selected];
@@ -812,7 +814,6 @@ function update(){
     const distance=fmt(pair.length),delta=signed(pair.delta);
     btn.children[1].textContent=distance;
     btn.children[2].textContent=delta;
-    btn.children[2].classList.toggle('zero',delta==='0');
     btn.setAttribute('aria-label',routeName(pair)+', '+distance+' km, change '+delta+' km');
   }
   setText('routeName',routeName(r));
@@ -821,10 +822,10 @@ function update(){
   if(k===1)info='All six routes match their globe distances.';
   else if(fixed&&r.id!==5)info='This distance stays fixed. Select Buenos Aires – Johannesburg to see the shortfall.';
   else if(Math.abs(r.delta)<.5)info='The change is less than half a kilometre.';
-  else info=fmt(Math.abs(r.delta))+' km '+(r.delta>0?'longer':'shorter')+' than on the globe ('+fmt(Math.abs(100*r.delta/r.target),1)+'%).';
-  setText('result',info);
+  else info=diffSpan(fmt(Math.abs(r.delta))+' km')+' '+(r.delta>0?'longer':'shorter')+' than on the globe ('+diffSpan(fmt(Math.abs(100*r.delta/r.target),1)+'%')+').';
+  $('result').innerHTML=info;
   $('mirror').hidden=!other;
-  if(other)$('mirror').innerHTML='<strong>Other possible location</strong><br>Buenos Aires to Johannesburg would be '+fmt(other.length)+' km ('+signed(other.delta)+' km). Neither location fits all six distances.';
+  if(other)$('mirror').innerHTML='<strong>Other possible location</strong><br>Buenos Aires to Johannesburg would be '+fmt(other.length)+' km ('+diffSpan(signed(other.delta)+' km')+'). Neither location fits all six distances.';
   if($('calc').open)work(r);
   drawAction();
 }

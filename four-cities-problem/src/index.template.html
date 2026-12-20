@@ -67,7 +67,7 @@
   <aside aria-label="Measurements" id="measure">
     <section class="routes">
       <div class="row"><h2>Surface distances</h2><span class="unit">Kilometres</span></div>
-      <div class="cols legend-row"><span>Route</span><span>Current</span><span>Δ vs globe</span></div>
+      <div class="cols legend-row"><span>Route</span><span>Current</span><span class="diff">Δ vs globe</span></div>
       <div id="routes" role="group" aria-label="Choose a route to inspect"></div>
     </section>
     <section class="inspect">
@@ -75,7 +75,7 @@
       <dl>
         <div><dt>Globe</dt><dd id="target"></dd></div>
         <div><dt>Current</dt><dd id="length"></dd></div>
-        <div><dt>Difference</dt><dd id="delta"></dd></div>
+        <div><dt>Difference</dt><dd id="delta" class="diff"></dd></div>
       </dl>
       <p id="result"></p>
       <div id="mirror" hidden></div>

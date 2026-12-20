@@ -5,6 +5,7 @@ const signed = n => (n>=.5?'+':'')+fmt(n);
 const teal='#65f2dc', gold='#ffd265', ink='#061320';
 function renderer(canvas,texture){
   const c=canvas.getContext('2d'),paint=reliefCache(texture);
+  const orange=getComputedStyle(canvas).getPropertyValue('--delta-orange').trim();
   const {clamp,add,radial,along,cities}=Geo;
   const {hypot,min,max,cos,sin,abs,PI}=Math;
   let sky,skyKey='',boxes=[],paths=[],last={};
@@ -129,16 +130,17 @@ function renderer(canvas,texture){
       const p=points[i],alt=i===4,sel=i===highlight.i||i===highlight.j;
       if(!inside(p))continue;
       const title=alt?'Other location':(compact&&view.labels?cities[i].code:cities[i].name);
-      const sub=alt?fmt(other.length)+' km   '+signed(other.delta):'';
-      const style=font(small?11.5:13.5,650);
-      c.font=style;const bw=max(c.measureText(title).width,alt?105:0)+(small?13:18),bh=alt?40:small?22:26;
+      const prefix=alt?fmt(other.length)+' km   ':'',sub=alt?'Δ '+signed(other.delta):'';
+      const style=font(small?11.5:13.5,650),style2=font(11);
+      c.font=style2;const nameWidth=alt?c.measureText(prefix).width:0,subWidth=alt?c.measureText(sub).width:0;
+      c.font=style;const bw=max(c.measureText(title).width,nameWidth+subWidth)+(small?13:18),bh=alt?40:small?22:26;
       const opts=[],sign=p[0]<w/2?-1:1,dy=p[1]<h/2?-1:1;
       for(let d=0;d<=2;d++)for(const side of [sign,0,-sign])for(const dir of [dy,0,-dy]){
         if(!dir&&!side)continue;
         opts.push([p,side*(bw/2+10+d*11),dir*(bh/2+10+d*11),d*16+(side===0?0:6)+(dir===dy?0:4)]);
       }
       const box=choose('p'+i,bw,bh,opts,9);
-      if(box)labels.push(Object.assign(box,{title,style,sub,city:true,sel,alt,back:cam.hidden(p)}));
+      if(box)labels.push(Object.assign(box,{title,style,style2,prefix,sub,nameWidth,subWidth,city:true,sel,alt,back:cam.hidden(p)}));
     }
     for(const r of order.slice().reverse()){
       const sel=r===highlight;
@@ -176,7 +178,6 @@ function renderer(canvas,texture){
     c.textAlign='center';c.textBaseline='middle';
     for(const tag of labels){
       const {x,y,w:bw,h:bh,sel,city,title,sub,alt,stack,style,style2,back}=tag;
-      const tone=sel?gold:teal;
       c.beginPath();c.roundRect(x-bw/2,y-bh/2,bw,bh,city?6:5);
       c.fillStyle=city?'#071421f5':sel?'#342a17fa':'#061624ee';c.fill();
       c.strokeStyle=sel?gold:city?'#a3c3d5bd':'#61dccf7a';c.lineWidth=sel?1.3:1;
@@ -184,9 +185,11 @@ function renderer(canvas,texture){
       c.font=style;c.fillStyle=city?(back?'#c1d5e3':'#fff'):sel?gold:'#edfafa';
       c.fillText(title,x-(city||stack?0:tag.subWidth/2+4),y+.5-(alt||stack?bh*.215:0));
       if(sub){
-        c.fillStyle=alt?gold:tone;
-        c.font=style2||font(11);
-        c.fillText(sub,x+(alt||stack?0:tag.nameWidth/2+4),y+.5+(alt||stack?bh*.215:0));
+        const baseline=y+.5+(alt||stack?bh*.215:0);
+        c.font=style2;
+        if(alt)c.fillText(tag.prefix,x-tag.subWidth/2,baseline);
+        c.fillStyle=orange;
+        c.fillText(sub,x+(stack?0:tag.nameWidth/2+(alt?0:4)),baseline);
       }
     }
   }
