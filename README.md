@@ -1,6 +1,6 @@
 # Flat Earth Debunking Tools
 
-Interactive tools for examining flat Earth claims.
+A collection of interactive tools and visual aids for examining flat Earth and Moon landing hoax claims through clear, evidence-based demonstrations.
 
 ## Tools
 
