@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070f1b">
+<title>Facing south · Sigma Octantis</title>
+<style>
+{{STYLES}}</style></head>
+<body>
+<header>
+<div class="brand flex">
+<svg class="star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1C22 16 23 18 39 20C23 22 22 24 20 39C18 24 17 22 1 20C17 18 18 16 20 1Z" fill="currentColor" stroke="none"/><path d="M7 7L13 13M27 27L33 33M7 33L13 27M27 13L33 7"/></svg>
+<h1>Facing south</h1><span class="tag">σ Octantis</span>
+</div>
+<button class="lightbutton" id="help"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><path d="M12 11V16M12 7.5v.3"/></svg>About</button>
+</header>
+<main class="layout">
+<div class="scene">
+<div class="sceneHead"><div class="flex"><span class="speck"></span><span id="shapeName">Gleason disk</span></div><span class="sub">Drag to orbit · Pinch or scroll to zoom</span></div>
+<div class="stage" id="stage">
+<canvas id="space" tabindex="0" aria-label="Earth in three dimensions with observers in Cape Town, Ushuaia and Sydney. Use arrow keys to orbit, space to pause, plus or minus to zoom."></canvas>
+<div id="boot" role="status">Preparing the relief map…</div>
+<div id="zoomBox">
+<button id="plus" aria-label="Zoom in" title="Zoom in"><svg width="18" height="18" viewBox="0 0 20 20"><path d="M3 10H17M10 3V17"/></svg></button>
+<button id="minus" aria-label="Zoom out" title="Zoom out"><svg width="18" height="18" viewBox="0 0 20 20"><path d="M3 10H17"/></svg></button>
+<button id="home" aria-label="Restore automatic camera and scale" title="Reset view"><svg width="17" height="17" viewBox="0 0 20 20"><path d="M3 8A7 7 0 1 1 4 14M3 3V8H8"/></svg></button>
+</div>
+</div>
+<div class="cap">
+<span><svg viewBox="0 0 24 16" style="color:var(--gold)"><path d="M2 8H22M16 3L22 8L16 13"/></svg><span id="starKey">σ Octantis</span></span>
+<span><svg viewBox="0 0 24 16" style="color:var(--mint)"><path d="M2 8H22M16 3L22 8L16 13"/></svg>True south</span>
+<span><i class="dashes"></i>Hidden ray</span>
+</div>
+<div class="bar">
+<div class="flex">
+<button id="play" aria-label="Pause rotation"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path id="playIcon" d="M3 2H6V14H3ZM10 2H13V14H10Z" fill="currentColor" stroke="none"/></svg><span id="playText">Pause</span></button>
+<button id="speed" title="Change rotation speed" aria-label="Change rotation speed">1×</button>
+</div>
+<div class="camera" role="group" aria-label="Camera">
+<button data-pose="auto" aria-pressed="true">Auto</button>
+<button data-pose="pole" aria-pressed="false" title="View the disk from the North Pole or the globe from the South Pole">Pole</button>
+<button data-pose="side" aria-pressed="false">Side</button>
+<button data-pose="below" aria-pressed="false">South</button>
+</div>
+</div>
+</div>
+<aside>
+<section>
+<div class="row"><div class="flex" style="gap:10px"><h2><label for="bend">Surface</label></h2><output id="percent" for="bend">0%</output></div>
+<button id="sweep"><svg width="16" height="16" viewBox="0 0 20 20"><path d="M2 6H17L13 2M18 14H3L7 18"/></svg><span id="action">Morph to globe</span></button></div>
+<input type="range" min="0" max="1000" step="1" value="0" id="bend" aria-label="Morph from Gleason disk to globe">
+<div class="scale"><button id="disk" class="active">Gleason disk</button><button id="sphere">Globe</button></div>
+</section>
+<section>
+<h2>What stays fixed?</h2>
+<div class="switches" role="group" aria-label="Yellow vector reference"><button id="fixed" aria-pressed="true">Star direction</button><button id="local" aria-pressed="false">Local angles</button></div>
+<p id="explain" aria-live="polite"></p>
+<div class="pair"><label><input type="checkbox" id="labels" checked>City labels</label><label><input type="checkbox" id="grid" checked>Grid</label></div>
+</section>
+<section>
+<div class="row"><h2>Observers</h2><span class="sub" id="metric">Yellow vectors</span></div>
+<div class="columns"><span>Location</span><span>Elevation</span><span>Azimuth</span></div>
+<div id="cities"></div>
+<div id="coords">Select a city to center its observer.</div>
+</section>
+</aside>
+</main>
+<dialog id="about">
+<div class="row"><h2>One star, three observers</h2><button id="done" class="lightbutton">Close</button></div>
+<p><strong>Star direction.</strong> The yellow arrows are parallel because Sigma Octantis is so far away. Each observer faces true south along the short turquoise arrow. On the globe, the star appears slightly to either side of south as Earth turns.</p>
+<p><strong>Local angles.</strong> At each rotation phase, calculate the azimuth and elevation of Sigma Octantis on the globe. Carry those same angles into each observer’s local frame as you flatten the surface. The rays fan out on the disk, so they no longer point toward one distant star.</p>
+<p><strong>Why the arrows can point down.</strong> This experiment keeps the north rotation axis fixed in space. A physical disk perpendicular to that axis has a common up direction, so the star is below the disk. A flat paper map alone makes no prediction about the sky. Dashed arrows indicate a blocked or below-horizon direction. Hidden observers are shown through the surface.</p>
+<p><strong>How to read it.</strong> Elevation is measured from the local horizontal. Azimuth runs clockwise from north, with south at 180°. The star’s J2000 position is RA 21h 08m 46.86s, Dec −88° 57′ 23.4″, about 1.04° from the south celestial pole. This is an accelerated, illustrative rotation with no atmospheric refraction or live clock.</p>
+<p><strong>Map geometry.</strong> The disk uses the North Pole–centered azimuthal equidistant projection. Distance from its center is proportional to colatitude. The slider wraps each meridian into a circular arc until the Antarctic rim closes at the South Pole. Geographic coordinates stay attached to the texture. Intermediate surfaces illustrate the geometry. The scene rescales to fit, and the figures and arrow lengths are symbolic.</p>
+<p><strong>Controls.</strong> Drag to orbit, pinch or scroll to zoom, and use the camera buttons to change the view. Pole looks down on the disk or up at the southern hemisphere of the globe. South looks from an oblique southern angle. At 1× a full turn takes 60 seconds.</p>
+<p class="sub">Relief adapted from <a href="https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-1/" target="_blank" rel="noopener">Natural Earth I</a> at 1:50m. <a href="https://www.leventhalmap.org/digital-exhibitions/bending-lines/power-belief/3.1.3/" target="_blank" rel="noopener">Gleason map</a> · <a href="https://theskylive.com/sky/stars/polaris-australis-sigma-octantis-star" target="_blank" rel="noopener">Star coordinates</a> · GeoNames locations for <a href="https://www.geonames.org/3369157" target="_blank" rel="noopener">Cape Town</a>, <a href="https://www.geonames.org/3833367" target="_blank" rel="noopener">Ushuaia</a> and <a href="https://www.geonames.org/2147714" target="_blank" rel="noopener">Sydney</a>.</p>
+</dialog>
+<script>
+{{SCRIPT}}
+</script>
+</body></html>

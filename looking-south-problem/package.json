@@ -1,0 +1,12 @@
+{
+  "name": "facing-south",
+  "version": "1.0.0",
+  "description": "Explore how the directions to Sigma Octantis change from a polar disk to a globe.",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node --test tests/model.test.cjs",
+    "check": "npm run build && npm test"
+  },
+  "engines": { "node": ">=18" }
+}
