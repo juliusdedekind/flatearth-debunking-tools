@@ -1,0 +1,10 @@
+{
+  "name": "rainbow-optics",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive ground-level rainbow geometry and droplet optics",
+  "scripts": {
+    "test": "node tests/optics.test.js",
+    "build": "node scripts/build.js"
+  }
+}

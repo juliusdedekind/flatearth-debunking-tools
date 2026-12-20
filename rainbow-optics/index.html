@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rainbow Optics</title>
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Rainbow optics</h1>
+      <p>Raindrops that send a given color to your eye at the same angle trace a circle in the sky. For a ground observer, the horizon usually hides part of the circle, leaving an arc.</p>
+    </header>
+    <noscript>Enable JavaScript to run the simulation.</noscript>
+    <p role="alert" id="load-error" hidden>Could not load the scene. Extract the entire folder and keep the assets directory beside index.html.</p>
+    <div id="rainbow-panorama" data-order="1">
+      <div class="ro-modes">
+        <div class="viz-controls" role="group" aria-label="Rainbow model">
+          <button type="button" class="btn" id="ao-one" aria-pressed="true">Single</button>
+          <button type="button" class="btn" id="ao-two" aria-pressed="false">Double</button>
+          <button type="button" class="btn" id="ao-three" aria-pressed="false" hidden>Triple</button>
+        </div>
+        <span id="ao-summary" class="text-small" aria-live="polite">Primary · 40–42° · red outside</span>
+      </div>
+      <div class="ao-panels">
+        <section class="rp-wide" id="ao-wide" hidden>
+          <div class="ao-title">
+            <h3>Observer’s 360° view</h3>
+            <div class="viz-controls">
+              <button class="btn" type="button" id="ao-all" hidden>Show all three</button>
+              <label class="form-check form-switch">
+                <input type="checkbox" class="form-check-input" id="ao-enhance" checked>
+                <span class="form-check-label text-small">Boost third bow</span>
+              </label>
+            </div>
+          </div>
+          <div class="ao-fit"><canvas id="ao-pano" role="img" aria-label="Three bows seen from one position, unwrapped across the whole sky."></canvas></div>
+        </section>
+        <section class="ao-stage">
+          <div class="ao-title">
+            <h3 id="ao-stageTitle">Light paths</h3>
+            <span class="text-small tabular-nums" id="ao-high"></span>
+          </div>
+          <div class="ao-fit"><canvas id="ao-main" role="img" aria-label="Parallel sunlight falls on a curtain of rain and sends rainbow light to the observer."></canvas></div>
+        </section>
+        <section class="ao-drop">
+          <div class="ao-title"><h3>Inside a drop</h3><span class="text-small" id="ao-bounces">1 reflection</span></div>
+          <div class="ao-fit"><canvas id="ao-macro" role="img" aria-label="Light refracts when entering and leaving a drop of water."></canvas></div>
+        </section>
+        <section class="ao-front">
+          <div class="ao-title"><h3 id="ao-viewTitle">Eye view</h3><span class="text-small tabular-nums" id="ao-angle"></span></div>
+          <div class="ao-fit"><canvas id="ao-eye" role="img" aria-label="Looking away from the Sun."></canvas></div>
+        </section>
+        <div class="ao-tune" role="group" aria-label="Change viewing conditions">
+          <div class="ao-slider">
+            <div class="ao-label"><label for="ao-sun">Sun elevation</label><output for="ao-sun" id="ao-elev" class="tabular-nums">12°</output></div>
+            <input type="range" id="ao-sun" min="0" max="56" step="1" value="12" class="form-range">
+          </div>
+          <div class="ao-slider">
+            <div class="ao-label"><label for="ao-distance">Distance to rain</label><output for="ao-distance" id="ao-dist" class="tabular-nums">1,350 m</output></div>
+            <input type="range" id="ao-distance" min="650" max="1650" step="25" value="1350" class="form-range" aria-label="Observer distance to the rain curtain">
+          </div>
+          <div class="ao-slider">
+            <div class="ao-label"><label for="ao-rain">Rain intensity</label><output for="ao-rain" id="ao-amount" class="tabular-nums">80%</output></div>
+            <input type="range" id="ao-rain" min="0" max="100" step="1" value="80" class="form-range" aria-label="Relative amount of rain">
+          </div>
+        </div>
+        <div class="ao-circle"><canvas id="ao-geometry" role="img" aria-label="An angular diagram showing a 42 degree circle centered opposite the Sun, with the part hidden below the horizon dashed."></canvas></div>
+      </div>
+      <div id="ao-live" class="sr-only" role="status" aria-live="polite"></div>
+    </div>
+  </main>
+  <script src="src/optics.js"></script>
+  <script src="src/config.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
