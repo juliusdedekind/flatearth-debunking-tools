@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08131f">
+<title>Four Cities · Surface distances</title>
+<style>
+{{STYLES}}
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></symbol>
+ <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+ <symbol id="triangle" viewBox="0 0 24 24"><path d="M12 4 3 20h18L12 4v10l9 6m-9-6-9 6"/></symbol>
+ <symbol id="disk" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="6"/><ellipse cx="12" cy="12" rx="4" ry="6"/><path d="M2 12h20"/></symbol>
+ <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+ <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="go" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="stop" viewBox="0 0 24 24"><path d="M7 5v14m10-14v14" stroke-width="4"/></symbol>
+</svg>
+<header>
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 44 44" aria-hidden="true">
+      <path d="M5 32 21 5 39 32H5l16-10 18 10M21 22V5"/>
+      <g fill="currentColor" stroke="#08131f" stroke-width="1.6"><circle cx="21" cy="5" r="4.2"/><circle cx="5" cy="32" r="4.2"/><circle cx="39" cy="32" r="4.2"/><circle cx="21" cy="22" r="4.6" fill="#ffd265"/></g>
+    </svg>
+    <h1>Four Cities</h1><span>Surface distance explorer</span>
+  </div>
+  <button class="outline" id="help"><svg><use href="#info"/></svg>How it works</button>
+</header>
+<main>
+  <section id="mode" aria-label="Comparison mode">
+    <div class="segmented" role="group" aria-label="Choose a comparison">
+      <button data-mode="fixed" aria-pressed="true"><svg><use href="#triangle"/></svg>Five fixed distances</button>
+      <button data-mode="map" aria-pressed="false"><svg><use href="#disk"/></svg>Gleason map</button>
+    </div>
+    <p id="explain">Keep five distances fixed and watch the distance from Buenos Aires to Johannesburg change.</p>
+  </section>
+  <section class="scene" aria-label="Interactive Earth">
+    <div class="scene-head">
+      <div class="shape"><svg><use id="shapeIcon" href="#globe"/></svg><strong id="shape">Globe</strong></div>
+      <span>Drag to orbit · Scroll or pinch to zoom</span>
+    </div>
+    <div class="stage">
+      <canvas id="space" tabindex="0" aria-label="Four cities and six routes. Orbit with arrow keys, zoom with plus or minus, use Home to reset. Choose a route in the list to inspect it."></canvas>
+      <div id="zoom">
+        <button id="zoomIn" title="Zoom in (+)" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
+        <button id="zoomOut" title="Zoom out (−)" aria-label="Zoom out"><svg><use href="#minus"/></svg></button>
+        <button id="reset" title="Reset camera (Home)" aria-label="Reset camera"><svg><use href="#resetIcon"/></svg></button>
+      </div>
+    </div>
+    <div class="legend"><span><i></i><span id="legendDefault">Fixed distance</span></span><span><i class="chosen"></i>Selected route</span><span><i class="rear"></i><span id="legendBack">Far side</span></span></div>
+  </section>
+  <section class="slider-box" aria-label="Surface controls">
+    <div class="row">
+      <div class="row-title"><label for="curvature">Curvature</label><output id="percent" for="curvature">100%</output></div>
+      <button id="animate"><svg><use id="animateIcon" href="#go"/></svg><span id="action">Flatten</span></button>
+    </div>
+    <input type="range" id="curvature" min="0" max="10000" step="1" value="0" aria-describedby="from to">
+    <div class="row endpoints"><button id="from"><svg><use href="#globe"/></svg>Globe</button><button id="to">Flat plane<svg><use href="#disk"/></svg></button></div>
+  </section>
+  <aside aria-label="Measurements" id="measure">
+    <section class="routes">
+      <div class="row"><h2>Surface distances</h2><span class="unit">Kilometres</span></div>
+      <div class="cols legend-row"><span>Route</span><span>Current</span><span>Δ vs globe</span></div>
+      <div id="routes" role="group" aria-label="Choose a route to inspect"></div>
+    </section>
+    <section class="inspect">
+      <h2 id="routeName"></h2>
+      <dl>
+        <div><dt>Globe</dt><dd id="target"></dd></div>
+        <div><dt>Current</dt><dd id="length"></dd></div>
+        <div><dt>Difference</dt><dd id="delta"></dd></div>
+      </dl>
+      <p id="result"></p>
+      <div id="mirror" hidden></div>
+      <details id="calc">
+        <summary><span><b aria-hidden="true">ƒₓ</b> Calculation</span><svg><use href="#arrow"/></svg></summary>
+        <div id="work"></div>
+      </details>
+    </section>
+    <section class="options" aria-label="Display options">
+      <label><input id="labels" type="checkbox" checked> All distances</label>
+      <label><input id="grid" type="checkbox" checked> Grid</label>
+      <label id="ringsControl" hidden><input id="rings" type="checkbox" checked> Circles</label>
+    </section>
+  </aside>
+</main>
+<dialog id="about" aria-labelledby="howTitle">
+  <div class="row"><h2 id="howTitle">Can all six distances fit?</h2><button id="done" class="outline" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <p>Four cities make six pairs. Start on the globe, then drag <strong>Curvature</strong> toward the plane. Each label shows a distance in kilometres and its change from the globe. Select any line or list row to inspect its calculation.</p>
+  <h3>Five fixed distances</h3>
+  <p>Sydney, London and Buenos Aires form a triangle. Keep its side lengths fixed, then place Johannesburg at its original distances from Sydney and London. The texture fades as the cities follow the distance constraints.</p>
+  <p>On a plane, the two distance circles cross at just two points. The solid marker follows the globe solution. The hollow marker is the alternative. Neither lies on the required circle around Buenos Aires. The triangle fixes the shape up to rotation, translation and reflection, so a different map cannot fix this discrepancy.</p>
+  <h3>Gleason map</h3>
+  <p>Keep each city's distance and bearing from the North Pole as the map opens into an azimuthal equidistant disk. The six changes show the distortion of this projection. The map stays visible throughout.</p>
+  <h3>How the geometry works</h3>
+  <p>This experiment uses a spherical Earth of radius 6,378.137 km, ignoring elevation. The slider shows relative inverse radius. At 50%, the sphere has twice the original radius. The centre-to-rim surface length stays constant. At 0%, distances are straight segments in the plane.</p>
+  <p>Globe targets are calculated from city coordinates. They are model predictions, not survey measurements. The six results agree with the original diagram to within about 1 km when rounded. Differences use unrounded inputs, so subtracting displayed numbers can give a 1 km rounding difference.</p>
+  <p>On curved surfaces, X points to 0° longitude on the equator, Y toward 90° east and Z toward the North Pole in the globe reference frame. The panel gives coordinates relative to the current sphere centre. Camera position and zoom do not affect distances.</p>
+  <h3>Navigation</h3>
+  <p>Drag to orbit and pinch or scroll to zoom. With the scene focused, use arrow keys, +, − and Home. Use the slider's arrow keys for small curvature changes. On small screens SYD, LON, BUE and JNB identify the four cities.</p>
+  <h3>Sources</h3>
+  <p><a href="https://flatearthinsanity.blogspot.com/2018/03/simple-proof-of-globe-distances-between.html">Dark Star’s original Four Cities problem</a> · <a href="https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-1/">Natural Earth relief</a> from Facing South · <a href="https://www.movable-type.co.uk/scripts/latlong-vectors.html">Vector geometry</a> · <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html">Equatorial radius</a></p>
+  <p>GeoNames city centres · <a href="https://www.geonames.org/2147714/">Sydney</a> · <a href="https://www.geonames.org/2643743/">London</a> · <a href="https://www.geonames.org/3435910/">Buenos Aires</a> · <a href="https://www.geonames.org/993800/">Johannesburg</a></p>
+</dialog>
+<script>
+{{SCRIPT}}
+</script>
+</body>
+</html>

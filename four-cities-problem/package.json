@@ -1,0 +1,14 @@
+{
+  "name": "four-cities-problem",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Compare six surface distances as a globe flattens.",
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node --test tests/model.test.cjs tests/view.test.cjs",
+    "check": "npm run build && npm test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
