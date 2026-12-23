@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f6fb">
+<title>Solar Angular Diameter · Flat Earth Model</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%232456df'/%3E%3Ccircle cx='23' cy='9' r='7' fill='%23ffb327'/%3E%3C/svg%3E">
+<!-- %%FONT_LICENSE%% -->
+<style>%%STYLE%%</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<defs>
+ <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 18h9m4 0h5M3 12h11m4 0h3"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1.5 12Q12 -3 22.5 12 12 27 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+ <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+ <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+ <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v17h18M6 15l5-6 4 3 6-7"/></symbol>
+ <symbol id="i-read" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+ <symbol id="i-caret" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 1 1 2.1 8M3.5 4v6h6"/></symbol>
+ <symbol id="i-reverse" viewBox="0 0 24 24"><path fill="currentColor" stroke-width="1" d="M11.2 5 2 12l9.2 7V5zm10 0L12 12l9.2 7V5z"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6.2 4.4c0-1.15 1.3-1.9 2.3-1.3l12.1 7.6a1.5 1.5 0 0 1 0 2.6L8.5 20.9a1.5 1.5 0 0 1-2.3-1.3Z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></g></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="i-gauge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></symbol>
+ <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M7.5 10.5h6m-3-3v6"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+ <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+</defs></svg>
+<header>
+ <div class="wrap headbar">
+  <div class="brand">
+   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+    <circle cx="24" cy="24" r="15" fill="#2765ed"/>
+    <ellipse rx="23.3" ry="8.5" cx="24" cy="24" transform="rotate(-34 24 24)" fill="none" stroke="white" stroke-width="4.8"/>
+    <ellipse rx="23.3" ry="8.5" cx="24" cy="24" transform="rotate(-34 24 24)" fill="none" stroke="#1d55db" stroke-width="2.2"/>
+    <circle cx="37" cy="8.8" r="6.4" fill="#ffad18" stroke="#fff" stroke-width="1.8"/>
+   </svg>
+   <div class="titles"><h1>Solar Angular Diameter</h1><span class="subtitle">Flat Earth model</span></div>
+  </div>
+  <nav>
+   <button id="help" class="button plain" aria-label="How it works" title="How it works"><svg><use href="#i-book"/></svg><span>How it works</span></button>
+   <button id="settings" class="button primary" aria-label="Model settings" aria-controls="model" aria-expanded="false"><svg><use href="#i-settings"/></svg><span><span class="wide">Model </span>settings</span></button>
+  </nav>
+ </div>
+</header>
+<main class="wrap">
+ <section class="card model" id="model" hidden aria-label="Model settings">
+  <div class="modelTitle"><h2>Model settings</h2><button class="icon" id="hideModel" aria-label="Close settings"><svg><use href="#i-close"/></svg></button></div>
+  <div class="field">
+   <div class="row"><label for="altNum">Solar altitude</label><div class="unitBox"><input id="altNum" type="number" min="3000" max="10000" step="any" value="3000">mi</div></div>
+   <input type="range" id="alt" aria-label="Solar altitude in miles" min="3000" max="10000" step="1" value="3000">
+   <div class="rangeLabels"><span>3,000 mi</span><span>10,000 mi</span></div>
+  </div>
+  <div class="field">
+   <div class="row"><label for="diamNum">Physical diameter</label><div class="unitBox"><input id="diamNum" type="number" min="0.1" max="500" step="any" value="32">mi</div></div>
+   <input type="range" id="diam" aria-label="Physical diameter in miles" min="0.1" max="500" step="0.1" value="32">
+   <div class="rangeLabels"><span>0.1 mi</span><span>500 mi</span></div>
+  </div>
+  <div class="field orbit">
+   <div class="row"><label for="orbit">Orbital radius</label><output id="radius"></output></div>
+   <input type="range" id="orbit" min="-23.44" max="23.44" step=".01" value="0" aria-label="Sun orbit from Cancer to Capricorn">
+   <div class="rangeLabels"><button data-lat="23.44">Cancer</button><button data-lat="0">Equator</button><button data-lat="-23.44">Capricorn</button></div>
+  </div>
+  <button class="button outline" id="defaults"><svg><use href="#i-rotate"/></svg>Defaults</button>
+ </section>
+
+ <div class="workspace">
+  <section class="card primaryView" id="viewCard" aria-label="Observer view">
+   <div class="sky" id="sky">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <canvas id="hud" tabindex="0" aria-label="Observer camera. Drag or use arrow keys to pan and tilt. Q and E roll. T tracks the Sun."></canvas>
+    <div class="topOverlay">
+     <h2><svg><use href="#i-eye"/></svg>Observer view</h2>
+     <div class="overlayTools">
+      <button class="glass track" id="lighting" role="switch" aria-checked="false" aria-label="Dynamic lighting" title="Toggle dynamic lighting"><svg><use href="#i-sun"/></svg><span><span>Dynamic </span>lighting</span><i></i></button>
+      <button class="glass track" id="track" role="switch" aria-checked="true"><span>Track Sun</span><i></i></button>
+      <button class="glass icon" data-expand="viewCard" aria-label="Expand observer view" title="Expand observer view"><svg><use href="#i-expand"/></svg></button>
+     </div>
+    </div>
+    <div id="lightMeter" hidden title="Irradiance facing the Sun, relative to local solar noon">Direct light <strong id="beamValue"></strong> of noon</div>
+    <div class="lens glass" id="lens">
+     <div class="lensHeader"><svg><use href="#i-zoom"/></svg><span id="lensLabel">Solar disk</span></div>
+     <canvas id="disk" role="img" aria-label="Magnified solar disk. Grid spacing is 0.1 degrees."></canvas>
+     <div class="lensFoot"><i></i>0.53° reference</div>
+    </div>
+    <button class="glass icon" id="cameraBtn" title="View controls and custom zoom" aria-label="View controls and custom zoom" aria-expanded="false"><svg><use href="#i-camera"/></svg></button>
+    <div id="cameraMenu" class="card popup" hidden>
+     <div class="row"><b>View controls</b><button id="closeCamera" class="icon" aria-label="Close view controls"><svg><use href="#i-close"/></svg></button></div>
+     <label class="customLens"><span id="lensUnits">Zoom (×)</span><input id="lensInput" type="number" step="any" inputmode="decimal"></label>
+     <p id="frameInfo"></p>
+     <div class="row viewActions"><button class="link" id="resetOptics">Original view</button><button class="link" id="level">Level view</button></div>
+     <label>Solar disk inset<input type="checkbox" id="showDisk" checked></label>
+     <label>Guide marks<input type="checkbox" id="guides" checked></label>
+     <label>Scenic background<input type="checkbox" id="scenic" checked></label>
+     <label for="roll">Camera roll <output id="rollValue">0°</output></label>
+     <input id="roll" type="range" min="-180" max="180" value="0">
+    </div>
+    <button class="glass" id="find" hidden><svg><use href="#i-gauge"/></svg>Find Sun</button>
+   </div>
+   <div class="optics" role="group" aria-label="Camera and zoom">
+    <div class="lensSelect cameraSelect">
+     <svg><use href="#i-camera"/></svg>
+     <select id="cameraPreset" aria-label="Camera preset"></select>
+     <svg><use href="#i-caret"/></svg>
+    </div>
+    <div class="lensSelect">
+     <select id="zoomPreset" aria-label="Zoom preset"></select>
+     <svg><use href="#i-caret"/></svg>
+    </div>
+    <div class="zoomRail">
+     <button class="icon" id="zoomOut" aria-label="Zoom out" title="Previous zoom preset"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+     <input type="range" id="zoomSlider" min="0" max="1000" step="1" value="0" aria-label="Adjust zoom">
+     <button class="icon" id="zoomIn" aria-label="Zoom in" title="Next zoom preset"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div>
+    <div class="fov" title="Horizontal and vertical field of view"><span>FOV · H × V</span><output id="fovValue"></output></div>
+   </div>
+   <div class="transport">
+    <div class="playback">
+     <button id="reset" title="Reset playback to 06:00" aria-label="Reset playback" class="icon"><svg><use href="#i-rotate"/></svg></button>
+     <button id="reverse" title="Reverse direction" aria-pressed="false" aria-label="Reverse direction" class="icon"><svg><use href="#i-reverse"/></svg></button>
+     <button id="play" aria-label="Play" title="Play" class="icon primary"><svg><use href="#i-play"/></svg></button>
+     <div class="speed" title="Speed · 1× runs one day per minute">
+      <select aria-label="Playback speed" id="speed">
+       <option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option>
+      </select>
+      <svg><use href="#i-caret"/></svg>
+     </div>
+    </div>
+    <div class="scrub">
+     <input id="time" type="range" aria-label="Local solar time" min="0" max="24" step="any" value="6">
+     <div class="rangeLabels"><button data-time="0">00:00</button><button data-time="6">06:00</button><button data-time="12">12:00</button><button data-time="18">18:00</button><button data-time="24">24:00</button></div>
+    </div>
+    <div class="clock"><output id="clock">06:00:00</output><span>Local solar time</span></div>
+   </div>
+  </section>
+
+  <section class="card map" id="mapCard">
+   <div class="sectionHead"><h2><svg><use href="#i-orbit"/></svg>Overhead map</h2><button data-expand="mapCard" class="icon" aria-label="Expand overhead map" title="Expand overhead map"><svg><use href="#i-expand"/></svg></button></div>
+   <div class="mapArea"><canvas id="map" tabindex="0" aria-label="North Pole-centered azimuthal equidistant map. Drag the blue observer or click to place it. Use arrow keys for fine adjustment."></canvas></div>
+   <div class="legend mapKey"><span><i class="mark blue"></i>Observer</span><span><i class="mark gold"></i>Sun</span><span><i class="dash"></i>Orbit</span><span><i class="sight"></i>Sightline</span></div>
+   <div class="location">
+    <button id="pickPlace" aria-label="Set observer location">
+     <svg><use href="#i-pin"/></svg>
+     <span><strong id="placeName">New York City, USA</strong><small id="coords"></small></span>
+     <svg class="caret"><use href="#i-caret"/></svg>
+    </button>
+   </div>
+  </section>
+
+  <section class="card plot" id="plotCard">
+   <div class="sectionHead">
+    <h2><svg><use href="#i-chart"/></svg>Angular diameter<span class="extra"> over 24 hours</span></h2>
+    <div class="legend"><span><i class="line"></i>Model</span><span><i class="dash"></i>Real Sun ≈ 0.53°</span></div>
+   </div>
+   <div class="graphArea"><canvas id="graph" tabindex="0" aria-label="Angular diameter by local solar time. Click or drag to set time, or use left and right arrow keys."></canvas></div>
+   <div class="graphFoot">
+    <div><span>Minimum</span><strong id="minimum"></strong></div>
+    <div><span>Maximum</span><strong id="maximum"></strong></div>
+    <div><span>Change from noon</span><strong id="change"></strong></div>
+   </div>
+  </section>
+
+  <section class="card metrics">
+   <div class="sectionHead"><h2><svg><use href="#i-read"/></svg>Live measurements</h2></div>
+   <dl>
+    <div class="mainValue"><dt>Angular diameter</dt><dd><span id="angle"></span> <small id="minutes"></small></dd></div>
+    <div><dt>Solar elevation</dt><dd id="elevation"></dd></div>
+    <div><dt>Solar azimuth</dt><dd id="azimuth"></dd></div>
+    <div><dt>Horizontal distance</dt><dd id="horizontal"></dd></div>
+    <div><dt>Line-of-sight distance</dt><dd id="distance"></dd></div>
+   </dl>
+  </section>
+ </div>
+ <div class="foot"><span><svg><use href="#i-sun"/></svg><span id="summary"></span></span><span id="lightingNote">Straight light paths · No atmospheric effects</span></div>
+</main>
+
+<dialog id="locationDialog" aria-labelledby="locTitle">
+ <form id="placeForm">
+  <div class="sectionHead"><h2 id="locTitle"><svg><use href="#i-pin"/></svg>Observer location</h2><button class="icon" aria-label="Close location" type="button" data-dismiss><svg><use href="#i-close"/></svg></button></div>
+  <div class="dialogBody">
+   <label for="presets">Preset location</label>
+   <select id="presets"></select>
+   <div class="pair">
+    <div><label for="lat">Latitude (°)</label><input type="number" id="lat" step="any" min="-90" max="90" required></div>
+    <div><label for="lon">Longitude (°)</label><input type="number" id="lon" step="any" min="-180" max="180" required></div>
+   </div>
+   <p>Use negative values for south and west. You can also drag the observer on the map. Changing longitude updates local solar time at the same instant.</p>
+   <button class="primary button">Set location</button>
+  </div>
+ </form>
+</dialog>
+<dialog id="info" aria-labelledby="infoTitle">
+ <div class="sectionHead"><h2 id="infoTitle"><svg><use href="#i-book"/></svg>How it works</h2><button data-dismiss class="icon" aria-label="Close explanation"><svg><use href="#i-close"/></svg></button></div>
+ <div class="dialogBody">
+  <h3>Test a constant-sized Sun</h3>
+  <p>Select noon on the timeline, then midnight. The graph shows the apparent diameter for every local solar hour under your settings. Drag the graph or press Space to play or pause. At 1× a day lasts one minute. Reverse changes direction. Reset returns playback to 06:00.</p>
+  <p class="result" id="finding"></p>
+  <h3>Model assumptions</h3>
+  <p>The surface is a flat disk. A spherical Sun moves west once every 24 hours at a fixed height and radius. Its diameter changes only when you change the settings. Light travels in straight lines. The default background has fixed lighting. Refraction, extinction, atmospheric scattering and lens distortion are off.</p>
+  <p>The North Pole sits at the center of a spherical azimuthal equidistant projection. A point at latitude φ has radius R(π/2 − φ), with φ in radians and R = 6,371 km. Distances from the pole are preserved. Other distances are those of the plane. The south polar limit spans the rim.</p>
+  <p>Drag the blue observer or select a location. The blue sector shows camera heading. Local north points toward the pole, and east follows increasing longitude. At the pole, the chosen meridian sets the heading and clock convention. Local solar time equals Greenwich solar time plus longitude divided by 15° per hour. Noon occurs when the Sun crosses the selected meridian.</p>
+  <h3>Calculated predictions</h3>
+  <div class="formula">ρ = √[(xₛ − xₒ)² + (yₛ − yₒ)²]<br>d = √(ρ² + h²)<br>θ = 2 asin[D / (2d)]</div>
+  <p>Here ρ is horizontal distance, h is solar altitude, d is the distance to the center of the Sun and D is its physical diameter. Multiply θ in radians by 180/π for degrees and by another 60 for arcminutes. Elevation is atan2(h, ρ). Azimuth is clockwise from north and undefined directly overhead.</p>
+  <p>The nearest and farthest points occur at noon and midnight. At the North Pole, distance stays constant. Elsewhere it varies as the Sun travels around its orbit. Change from noon is 100 × (θ / θ<sub>noon</sub> − 1). With positive altitude, the center remains above a level horizon all day.</p>
+  <h3>Reading the views</h3>
+  <p>The white disk has the sphere’s perspective outline. The guide marks help locate it. Drag to look around, or enable Track Sun to center it. The horizon leaves the frame at high elevations. Use the camera button to level the view or hide the scenery.</p>
+  <p>The magnified inset uses a fixed angular grid of 0.1° per square. Large disks can extend outside the frame. Map markers and guide marks are symbols. They do not show physical size.</p>
+  <h3>Camera and zoom</h3>
+  <p><b>Original viewer</b> starts at a 64° vertical field of view. At 2×, the focal length in pixels doubles. The controls under the sky let you select a camera, pick a lens setting or slide between settings. The − and + buttons step through presets. Open the camera button in the sky to enter an exact value or restore the original view.</p>
+  <p>The field of view shows horizontal × vertical angles. Dark margins preserve the entire camera frame. Full frame and APS-C use lens focal lengths in millimeters. The phone and compact cameras use 35 mm equivalent focal lengths with a 4:3 frame. Their zoom labels are relative to 24 mm. These are idealized views, including intermediate settings.</p>
+  <p>Field of view = 2 atan(frame dimension / (2 × focal length)). Zoom changes how many pixels the Sun covers. Its measured angle stays the same. Keep the same zoom while comparing different times. A very close view can crop the disk.</p>
+  <h3>Dynamic lighting</h3>
+  <p>Turn on <b>Dynamic lighting</b> in the observer view to see how the Sun lights the sky and water. For a constant light output, a surface facing the Sun receives light proportional to 1/d². The direct light reading compares it with local noon using 100 × (d<sub>noon</sub> / d)². Twice the distance gives one quarter of the light.</p>
+  <p>To compare clouds, turn off <b>Track Sun</b>, look north and scrub between morning and evening. The renderer estimates the shapes of the clouds from the panorama. It uses the Sun’s direction to light their faces, shade neighboring areas and highlight backlit edges. Clouds never cover or resize the measured solar disk.</p>
+  <p>A horizontal surface receives that light multiplied by sin(elevation). The map shading shows this pattern across the plane. The sky colors and rippled reflections are illustrative. Their brightness is compressed to fit the screen. The Sun’s disk and all angular measurements stay the same in both modes.</p>
+  <h3>Observational reference</h3>
+  <p>The dashed circle and chart line mark 0.53°, a rounded comparison with the real Sun at one astronomical unit (1,919 arcseconds). This fixed guide is independent of the simulated Sun. It is not an observation series.</p>
+  <p class="links"><a href="https://radiojove.gsfc.nasa.gov/education/educationalcd/Posters%26Fliers/FactSheets/SunFactSheet.pdf#page=2" target="_blank" rel="noopener">NASA Sun Fact Sheet</a> · <a href="https://pro.arcgis.com/en/pro-app/3.5/help/mapping/properties/azimuthal-equidistant.htm" target="_blank" rel="noopener">Projection details</a> · <a href="https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-1/" target="_blank" rel="noopener">Natural Earth relief</a></p>
+ </div>
+</dialog>
+<img id="earthTexture" alt="" hidden src="data:image/jpeg;base64,%%EARTH%%">
+<img id="oceanTexture" alt="" hidden src="data:image/png;base64,%%SEA%%">
+<script>
+'use strict';
+%%CODE%%
+</script>
+</body>
+</html>
