@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b12">
+<title>Gravity Lab · From Einstein to Newton</title>
+<link rel="stylesheet" href="lab.css">
+<link rel="preload" href="cosmos.png" as="image">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+<defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6.5-2.7-10-1.2v14c3.6-1.6 7-1 10 1.2 3-2.2 6.4-2.8 10-1.2v-14C18.5 3.3 15 4 12 6v14"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/></symbol>
+<symbol id="contract" viewBox="0 0 24 24"><path d="M8 4v5H3m18 0h-5V4m0 16v-5h5M3 15h5v5"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 11-6zM1 13l11 6 11-6M6.5 6l11 6m0-6-11 6"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2.5"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3.5 11a8.5 8.5 0 1 1 2.1 7M3.5 4.5v6.8h6.8"/></symbol>
+<symbol id="tune" viewBox="0 0 24 24"><path d="M2 6h3m5 0h12M2 18h11m5 0h4M2 12h10m5 0h5"/><circle cx="7.5" cy="6" r="2.3"/><circle cx="14.5" cy="12" r="2.3"/><circle cx="15.5" cy="18" r="2.3"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5.5 4.7c0-1.5 1.3-2.2 2.6-1.5l12 7.3q2.1 1.5 0 3l-12 7.3c-1.3.7-2.6 0-2.6-1.5z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M7.5 5v14M16.5 5v14"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"/></symbol>
+</defs></svg>
+<header>
+<div class="shell head">
+<div class="brand">
+<svg viewBox="0 0 46 44" width="44" height="44" fill="none" aria-hidden="true">
+<g stroke="currentColor" stroke-width="1.35" transform="rotate(-18 23 22)"><ellipse cx="23" cy="22" rx="21.5" ry="8.8"/><ellipse cx="23" cy="18" rx="18.6" ry="8.1"/><ellipse cx="23" cy="14" rx="14.8" ry="7.1"/><ellipse cx="23" cy="10.3" rx="10.2" ry="5.5"/><ellipse cx="23" cy="26.2" rx="18.6" ry="8.1"/><ellipse cx="23" cy="30.3" rx="14.8" ry="7.1"/><ellipse cx="23" cy="34" rx="10.2" ry="5.5"/></g></svg>
+<h1>Gravity Lab</h1></div>
+<div class="actions"><button id="guideBtn" class="quiet"><svg class="icon"><use href="#book"/></svg> Field guide</button><i></i><button class="iconBtn" aria-label="Enter fullscreen" title="Fullscreen" id="fullBtn"><svg class="icon"><use href="#expand"/></svg></button></div>
+</div>
+</header>
+<main class="shell">
+<nav aria-label="Choose an environment" id="presets"></nav>
+<div class="stage">
+<section id="visual" class="panel">
+<div id="sky">
+<canvas id="view" aria-label="Illustration of the source and a schematic field grid" role="img"></canvas>
+<div class="titleBlock"><div><h2 id="bodyName">Black hole</h2><p id="subTitle"></p></div><span id="fieldBadge" class="badge"></span></div>
+<div class="sceneBottom">
+<button class="time" id="clockRead" aria-label="Explain the probe clock">
+<svg class="icon"><use href="#clock"/></svg>
+<span>Clock lag <strong id="lag"></strong></span>
+</button>
+<button id="meshBtn" class="glass" aria-pressed="true" aria-label="Show field grid" title="Toggle the schematic field grid"><svg class="icon"><use href="#grid"/></svg>Grid</button>
+</div>
+</div>
+<div id="results">
+<button class="readout" data-help="a"><span class="metric"><i></i>Newtonian <span class="desktop">&nbsp;gravity</span></span><span class="value" id="newton"></span></button>
+<button class="readout" data-help="a"><span class="metric"><i></i>GR hover<span class="desktop">&nbsp;acceleration</span></span><span class="value" id="relativity"></span></button>
+<button class="readout" data-help="a"><span class="metric">Difference <svg class="icon"><use href="#info"/></svg></span><span class="value" id="delta"></span></button>
+</div>
+</section>
+<section class="panel controls" aria-label="Parameters">
+<div class="row"><h2><svg class="icon"><use href="#tune"/></svg>Parameters</h2><button id="resetBtn" class="quiet"><svg class="icon"><use href="#reset"/></svg>Reset</button></div>
+<div class="sliders">
+<div class="control" id="mBox">
+<div class="row"><label for="m">Source mass <em>M</em></label><output for="m" id="mNow"></output></div>
+<input type="range" id="m" min="0" max="10000" step="1" aria-describedby="mEnds">
+<div class="row ends" id="mEnds"><span></span><span></span></div>
+</div>
+<div class="control" id="rBox">
+<div class="row"><label for="r">Distance from center <em>r</em></label><output for="r" id="rNow"></output></div>
+<input type="range" id="r" min="0" max="10000" step="1" aria-describedby="rEnds">
+<div class="row ends" id="rEnds"><span></span><span></span></div>
+</div>
+<div class="emptyText" hidden id="voidGuide"><h3>Flat spacetime</h3><p>There’s no central mass, so there’s no gravity to measure here. Increase the probe speed to see time dilation from motion alone.</p></div>
+<div class="control">
+<div class="row"><label for="v">Probe speed <em>v</em></label><output for="v" id="vNow"></output></div>
+<input type="range" id="v" min="0" max="10000" step="1" aria-describedby="vEnds">
+<div class="row ends" id="vEnds"><span>At rest</span><span>0.99 c</span></div>
+</div>
+<div class="control" id="sBox" hidden>
+<div class="row"><label for="s">Star spin <em>f</em></label><output for="s" id="sNow"></output></div>
+<input type="range" id="s" min="0" max="500" step="1" aria-describedby="dragRate">
+<div class="row ends"><span id="dragRate"></span><span>500 Hz</span></div>
+</div>
+</div>
+<button id="limitBtn" class="primary"><svg class="icon"><use href="#play"/></svg><span>Approach Newtonian limit</span></button>
+</section>
+</div>
+<section class="panel equations" aria-labelledby="eqHead">
+<div class="row eqHead"><h2 id="eqHead">From Einstein to Newton</h2><button id="stepsBtn" class="quiet" aria-controls="steps" aria-expanded="false"><span>Show derivation</span> <svg class="icon"><use href="#down"/></svg></button></div>
+<div class="mathRow" id="eqPath">
+<div class="part" id="part0"><div class="eqLabel">Einstein field equation</div>
+<div class="math" aria-label="Einstein tensor plus lambda times the metric equals eight pi G over c to the fourth times the stress energy tensor"><i>G</i><sub>μν</sub> + Λ<i>g</i><sub>μν</sub> = <span class="frac"><span>8π<i>G</i></span><span><i>c</i><sup>4</sup></span></span> <i>T</i><sub>μν</sub></div></div>
+<div class="flow" aria-hidden="true"><svg viewBox="0 0 64 20"><path d="M1 10H61M54 3l7 7-7 7"/></svg></div>
+<div class="part" id="part1"><div class="eqLabel">Poisson equation</div>
+<div class="math">∇²Φ = 4π<i>Gρ</i></div></div>
+<div class="flow" aria-hidden="true"><svg viewBox="0 0 64 20"><path d="M1 10H61M54 3l7 7-7 7"/></svg></div>
+<div class="part" id="part2"><div class="eqLabel">Newton’s law</div>
+<div class="math"><i>F</i> = <span class="frac"><span><i>GMm</i></span><span><i>r</i>²</span></span></div></div>
+</div>
+<div class="conditions">
+<div id="weakCheck" class="condition"></div><div id="slowCheck" class="condition"></div>
+<p id="status" aria-live="polite"></p>
+</div>
+<div id="steps" hidden>
+<div class="notes">
+<article>
+<h3>Start with the source</h3>
+<p>The Einstein tensor <i>G<sub>μν</sub></i> describes curvature. The scalar <i>G</i> is Newton’s gravitational constant. The tensor <i>T<sub>μν</sub></i> describes energy, momentum and stresses. We set the cosmological constant Λ to zero for this local model. Taking the trace and substituting it back gives</p>
+<div class="formula">R<sub>μν</sub> = <span class="frac"><span>8πG</span><span>c⁴</span></span> (T<sub>μν</sub> − ½g<sub>μν</sub>T).</div>
+<p>Use the metric signature (−,+,+,+) and x⁰ = ct. For slowly moving matter with negligible pressure, T₀₀ ≈ ρc² and T ≈ −ρc². Here ρ is mass density. The time component becomes</p>
+<div class="formula">R₀₀ ≈ 4πGρ / c².</div>
+</article>
+<article>
+<h3>Keep the leading curvature</h3>
+<p>Take a weak, nearly static metric with g₀₀ ≈ −(1 + 2Φ/c²). The Newtonian potential Φ sets the leading change to clock rates. Neglect time derivatives and terms quadratic in the metric perturbation.</p>
+<div class="formula">Γⁱ₀₀ ≈ ∂ᵢΦ / c² &nbsp; &nbsp; R₀₀ ≈ ∇²Φ / c².</div>
+<p>Equating the two expressions for R₀₀ cancels c² and gives the Poisson equation.</p>
+<div class="formula">∇²Φ = 4πGρ</div>
+<p id="weakNote" class="liveText"></p>
+</article>
+<article>
+<h3>Put a slow probe in that field</h3>
+<p>The field equation determines the geometry. A second equation, the geodesic equation, tells a freely falling probe how to move. At low speed the dominant term gives</p>
+<div class="formula">d²xⁱ / dt² ≈ −c²Γⁱ₀₀ ≈ −∂ᵢΦ.</div>
+<p>For a spherical source, integrate the Poisson equation over a ball enclosing mass M. Outside the body, 4πr² dΦ/dr = 4πGM. With Φ → 0 at infinity, Φ = −GM/r.</p>
+<div class="formula">a = −∇Φ = −(GM/r²) r̂</div>
+<p>Multiply the inward acceleration’s magnitude by the probe mass m to get F = GMm/r².</p>
+<p id="forceNote" class="liveText"></p>
+</article>
+<article class="experiment">
+<h3>What if pressure matters?</h3>
+<p>In a perfect fluid’s local rest frame, pressure contributes in all three spatial directions. Set ρ to the energy density divided by c². The exact time component in that frame is</p>
+<div class="formula">R<sub>0̂0̂</sub> = <span class="frac"><span>4πGρ</span><span>c²</span></span> (1 + 3<i>w</i>), &nbsp; <i>w</i> = p/(ρc²).</div>
+<div class="control"><div class="row"><label for="density">Mass density <em>ρ</em></label><output id="rhoNow" for="density"></output></div><input id="density" type="range" min="-900" max="1800" step="1" value="300"><div class="row ends"><span>10<sup>−9</sup> kg/m³</span><span>10<sup>18</sup> kg/m³</span></div></div>
+<div class="control"><div class="row"><label for="pressure">Pressure ratio <em>w</em></label><output id="pNow" for="pressure"></output></div>
+<input id="pressure" type="range" min="0" max="300" step="1" value="0"><div class="row ends"><span>Cold matter</span><span>Radiation (⅓)</span></div></div>
+<div class="fluidData" id="fluidData"></div><p class="liveText" id="pEffect" aria-live="polite"></p>
+<p>This experiment describes a small fluid sample. Its density and pressure are independent of the mass preset above.</p>
+</article>
+</div>
+</div>
+</section>
+<p class="foot"><span id="model"></span><button id="sourceBtn" class="quiet">Model &amp; sources <svg class="icon"><use href="#info"/></svg></button></p>
+</main>
+<dialog id="help" aria-labelledby="helpTitle">
+<div class="dialogHead row"><h2 id="helpTitle"></h2><button class="iconBtn" aria-label="Close" id="closeBtn"><svg class="icon"><use href="#x"/></svg></button></div>
+<div id="helpText"></div>
+</dialog>
+<script src="physics.js"></script>
+<script src="view.js"></script>
+<script src="lab.js"></script>
+</body></html>

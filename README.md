@@ -10,5 +10,6 @@ A collection of interactive tools and visual aids for examining flat Earth and M
 | [Four Cities](four-cities-problem/README.md) | Test whether a plane can preserve all six distances between four cities. [Open the offline model](four-cities-problem/Four_Cities.html). |
 | [Solar Angular Diameter](angular-sun-size/README.md) | Compare the Sun’s apparent size over 24 hours in a flat Earth model with the observed 0.53° reference. [Download the offline simulation](https://github.com/juliusdedekind/flatearth-debunking-tools/raw/refs/heads/main/angular-sun-size/index.html). |
 | [Rainbow Optics](rainbow-optics/README.md) | Explore the geometry and color order of single and double rainbows. [Open the interactive](rainbow-optics/index.html). |
+| [Gravity Lab](gravity-lab/README.md) | Explore the Newtonian limit of general relativity, clock rates, and hover acceleration. [Open the offline model](gravity-lab/gravity-lab.html). |
 
 More to come.
