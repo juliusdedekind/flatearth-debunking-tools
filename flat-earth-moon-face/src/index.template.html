@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090e17">
+<title>Lunar Parallax • Flat Earth Moon Simulator</title>
+<style>%%STYLE%%</style>
+</head>
+<body>
+%%ICONS%%
+<header><div class="wrap head">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 50 44" aria-hidden="true">
+      <defs><linearGradient id="surface" x2=".85" y2=".8"><stop stop-color="#a3fbfb"/><stop offset="1" stop-color="#20cad9"/></linearGradient></defs>
+      <circle cx="25" cy="22" r="15.7" fill="url(#surface)"/>
+      <path d="M26 6.3a15.7 15.7 0 1 1-9.8 28.7C33 32 34.3 15 26 6.3" fill="#0a435e"/>
+      <g fill="#14718c" opacity=".48"><circle cx="18" cy="15" r="3.1"/><circle cx="23" cy="21" r="1.9"/><circle cx="14" cy="22" r="1.5"/><circle cx="23.5" cy="11" r="1.1"/></g>
+      <g transform="rotate(-29 25 22)" fill="none"><path d="M4 19c-7 9 10 11 21 11 15 0 26-4 21-11" stroke="#080d15" stroke-width="4.5"/>
+        <path d="M10 16C-5 20 2 30 25 30s30-10 15-14" stroke="#50e3ee" stroke-width="1.9"/>
+        <circle cx="43" cy="27" r="2.5" fill="#cefdff"/></g>
+    </svg>
+    <h1>Lunar Parallax</h1><span class="subtitle">Flat Earth Moon Simulator</span>
+  </div>
+  <nav aria-label="Simulation tools">
+    <div class="anchor">
+      <button class="button border" id="presets" aria-label="Experiments" data-pop="presetList"><i data-i="flask"></i><span>Experiments</span><i data-i="down"></i></button>
+      <div id="presetList" class="popover" hidden></div>
+    </div>
+    <button class="button" id="info" aria-label="Model and math"><i data-i="book"></i><span>Model &amp; math</span></button>
+    <span class="divider"></span>
+    <button id="present" class="square" title="Fullscreen presentation (F)" aria-label="Fullscreen presentation"><i data-i="fullscreen"></i></button>
+  </nav>
+</div></header>
+<main class="wrap">
+  <div class="workspace">
+    <section id="overview" class="panel" aria-label="Orbital view">
+      <div id="stage">
+        <canvas id="mapBase" aria-hidden="true"></canvas>
+        <canvas id="map" tabindex="0" aria-label="3D polar map. Drag a marker to move it or the background to orbit. Use arrow keys to rotate, plus or minus to zoom, Home to reset."></canvas>
+        <div class="overlayTitle">
+          <h2><i data-i="cube"></i>Orbital view</h2>
+          <div class="row">
+            <div class="anchor">
+              <button class="button glass" data-pop="layers" id="layerButton"><i data-i="layers"></i>Layers<i data-i="down"></i></button>
+              <div id="layers" class="popover right" hidden></div>
+            </div>
+            <button class="square glass" id="expandMap" title="Expand orbital view" aria-label="Expand orbital view"><i data-i="expand"></i></button>
+          </div>
+        </div>
+        <div class="zoom glass">
+          <button id="zoomIn" title="Zoom in" aria-label="Zoom in"><i data-i="plus"></i></button>
+          <button id="zoomOut" title="Zoom out" aria-label="Zoom out"><i data-i="minus"></i></button>
+          <button id="home" title="Reset camera" aria-label="Reset camera"><i data-i="home"></i></button>
+        </div>
+        <div class="mapHelp"><i data-i="mouse"></i>Drag to orbit<span>·</span>Scroll to zoom<span>·</span>Drag pins to move</div>
+        <div id="loading" role="status">Loading surface maps…</div>
+      </div>
+      <div class="playback">
+        <button id="play" title="Play (Space)" aria-label="Play"><i data-i="play"></i></button>
+        <button id="reset" class="square" title="Reset simulation" aria-label="Reset simulation"><i data-i="reset"></i></button>
+        <span class="divider"></span>
+        <div class="anchor">
+          <button class="time" data-pop="timeEdit" title="Set simulation time" aria-label="Set simulation time"><i data-i="clock"></i><span id="clock">12:00:00</span></button>
+          <div id="timeEdit" class="popover above" hidden>
+            <strong>Simulation time</strong>
+            <div class="row timeFields"><label>Day<input id="day" type="number" min="1" max="100000" step="1"></label><label>Time of day<input id="setTime" type="time" step="1"></label></div>
+            <button class="button action" id="applyTime">Set time</button>
+          </div>
+        </div>
+        <input type="range" id="scrub" min="0" max="86399" step="1" value="43200" aria-label="Time of day">
+        <div class="anchor">
+          <button class="speed border" data-pop="speedEdit" title="Animation speed"><span id="speedText">1×</span><i data-i="down"></i></button>
+          <div class="popover right above" id="speedEdit" hidden><div id="speedControl"></div><div class="row" id="speeds"></div><p>At 1×, each second advances the model by six minutes.</p></div>
+        </div>
+      </div>
+    </section>
+    <aside class="panel" id="settings">
+      <div class="tabs" role="tablist" aria-label="Simulation settings">
+        <button role="tab" id="controlTab" data-tab="controls" aria-selected="true" aria-controls="controls"><i data-i="sliders"></i>Controls</button>
+        <button role="tab" id="observerTab" data-tab="observers" aria-selected="false" aria-controls="observers"><i data-i="users"></i>Observers</button>
+        <button role="tab" id="analysisTab" data-tab="analysis" aria-selected="false" aria-controls="analysis"><i data-i="graph"></i>Analysis</button>
+      </div>
+      <div id="controls" class="tabpage" role="tabpanel" aria-labelledby="controlTab">
+        <details open><summary><i data-i="orbit"></i>Moon &amp; orbit<i data-i="down"></i></summary>
+          <div class="stack" id="orbitParams"></div>
+        </details>
+        <details open><summary><i data-i="rotate"></i>Axial rotation<i data-i="down"></i></summary>
+          <div class="stack">
+            <label class="row mode">Rotation mode<span class="select"><select id="mode"><option value="sync">Synchronous</option><option value="fixed">Nonrotating</option><option value="custom">Custom</option></select><i data-i="down"></i></span></label>
+            <div id="tiltControl"></div>
+            <div id="spinControl" hidden></div>
+          </div>
+        </details>
+      </div>
+      <div id="observers" class="tabpage" role="tabpanel" aria-labelledby="observerTab" hidden>
+        <div id="editors"></div>
+        <button class="button border" id="add"><i data-i="plus"></i>Add observer</button>
+      </div>
+      <div id="analysis" class="tabpage" role="tabpanel" aria-labelledby="analysisTab" hidden>
+        <div class="row"><h3>Surface visibility</h3><button class="square" id="expandInset" title="Expand Moon inspector" aria-label="Expand Moon inspector"><i data-i="expand"></i></button></div>
+        <canvas id="inset" aria-label="Drag to rotate the Moon and inspect sightlines" tabindex="0"></canvas>
+        <div class="row legend"><span class="hatched"></span>Shared surface <span>Drag Moon to rotate</span></div>
+        <div id="pairs"></div>
+        <button class="button border" id="calculations"><i data-i="book"></i>Live calculations</button>
+      </div>
+    </aside>
+  </div>
+  <section class="views" aria-labelledby="viewsTitle">
+    <div class="viewsBar">
+      <div class="row"><h2 id="viewsTitle"><i data-i="eye"></i>Observer views</h2><div id="scaleNote" hidden></div></div>
+      <div class="viewOptions">
+        <label class="toggle" title="Diagnostic lighting. Turn off for a distant directional Sun."><i data-i="sun"></i>Full illumination<input type="checkbox" checked id="full"><span></span></label>
+        <span class="divider"></span>
+        <div class="segment" aria-label="Magnification" role="group">
+          <button id="actual" aria-pressed="false" title="Shared camera field of view">True size</button>
+          <button id="normalized" aria-pressed="true" title="Equal image diameters">Normalized</button>
+        </div>
+      </div>
+    </div>
+    <div id="cards"></div>
+  </section>
+</main>
+<dialog id="about" aria-labelledby="aboutTitle">%%INFO%%</dialog>
+<dialog id="inspection" aria-labelledby="inspectTitle">
+  <div class="dialogHead"><h2 id="inspectTitle"></h2><button class="square" data-close aria-label="Close"><i data-i="close"></i></button></div>
+  <div class="inspectArea"><canvas id="detail" tabindex="0"></canvas><div id="readout"></div></div>
+  <div id="inspectSettings"></div>
+  <div class="inspectTools">
+    <button id="inspectPlay" class="square border" aria-label="Play or pause"><i data-i="play"></i></button>
+    <input type="range" aria-label="Inspect time of day" id="inspectTime" min="0" max="86399" step="1">
+    <span id="inspectClock"></span>
+  </div>
+</dialog>
+<script>
+'use strict';
+const assets = {earth:'data:image/jpeg;base64,%%EARTH%%',moon:'data:image/jpeg;base64,%%MOON%%'};
+%%SCRIPT%%
+</script>
+<!-- Inter
+%%LICENSE%%
+-->
+</body>
+</html>

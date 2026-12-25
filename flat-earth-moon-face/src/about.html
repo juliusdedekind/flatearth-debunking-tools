@@ -1,0 +1,49 @@
+<div class="dialogHead"><h2 id="aboutTitle"><i data-i="book"></i>Model &amp; math</h2><button class="square" data-close aria-label="Close"><i data-i="close"></i></button></div>
+<div class="dialogBody">
+  <p>This experiment places one rigid sphere above a flat plane. Every observer looks at its center at the same model time. The settings describe a hypothesis. They are independent of real lunar ephemerides.</p>
+  <details open id="live"><summary>Live calculations<i data-i="down"></i></summary><button class="button border" id="snapshot">Save data (.json)</button><div class="liveLine" id="numbers"></div></details>
+  <details><summary>How to compare faces<i data-i="down"></i></summary>
+    <p><strong>Surface exposure.</strong> The facing point is the latitude and east-positive longitude directly under the center of the image. Turn on the lunar grid and landmarks in Layers. Expand a view and point anywhere on the Moon to identify the observers who can see that terrain.</p>
+    <p><strong>Apparent rotation.</strong> Up follows the projected local vertical. The north angle gives the clockwise position of lunar north from image up. At zenith the top of the picture is local north and azimuth is undefined. Rolling the camera would change this angle without moving the facing point.</p>
+    <p><strong>Size.</strong> True size uses a common 30° square field, widened equally if needed to fit the largest disk. Normalized changes each camera’s focal length to fill 88% of the square. It preserves perspective and surface visibility.</p>
+    <p><strong>Lighting.</strong> Full illumination displays the same contrast-adjusted albedo everywhere, including the far side. Switching it off applies a fixed distant Sun along the unit vector parallel to (−0.84, −0.45, 0.30) with Lambert shading. The phase is independent of the visibility calculations. No shadows from the plane, refraction, scattering or topographic occlusion are modeled.</p>
+  </details>
+  <details><summary>Map, orbit and rotation<i data-i="down"></i></summary>
+    <p>The North Pole is the origin. +x points toward 90° E, +y toward 180° and +z up. For latitude φ and east longitude λ, the polar azimuthal equidistant map uses a spherical radius R of 6,371 km converted to miles. Distances from the pole are preserved. Other distances are Euclidean on this hypothetical disk. Longitudes at the South Pole spread around its rim.</p>
+    <code>r = R(π/2 − φ)
+O = r (sin λ, −cos λ, 0)
+θ = 2πt/T
+M = (ρ sin θ, −ρ cos θ, h)</code>
+    <p>Angles in these equations are radians. Time t counts hours since day 1 at midnight. Period T, orbit radius ρ and center altitude h set the orbit. Diameter is limited to less than twice h to keep the Moon clear of the plane. The overview uses parallel projection and a slight limb shade for depth. The stars are decorative.</p>
+    <code>B = Rz(π/2) Ry(tilt) Rz(ωt)</code>
+    <p>B maps body coordinates into world space. The axis is fixed. Rotation rate ω is zero, 2π/T or the custom rate. At zero tilt, synchronous spin keeps longitude zero facing inward toward the orbit axis. Edits recompute the configuration from the same epoch. No observer enters this calculation.</p>
+  </details>
+  <details><summary>Sightlines and apparent diameter<i data-i="down"></i></summary>
+    <code>L = M − O,  d = |L|,  a = diameter/2
+E = (cos λ, sin λ, 0)
+N = (−sin λ, cos λ, 0)
+elevation = asin(h/d)
+azimuth = atan2(L·E, L·N) mod 2π
+angular diameter = 2 asin(a/d)
+w = −L/d,  b = Bᵀw
+facing latitude = asin(bz)
+facing longitude = atan2(by, bx)</code>
+    <p>Distance is to the lunar center. Bearing runs clockwise from local north toward east. At the North Pole, selected longitude defines the reference meridian. The observer panels use perspective rays through the visible sphere, sampled at the first surface hit. Longitude is undefined directly at a lunar pole.</p>
+  </details>
+  <details><summary>Separation and shared area<i data-i="down"></i></summary>
+    <p>The angle δ between the two directions from the Moon is also the great-circle angle between their facing points. A rigid rotation preserves this angle. A lunar surface normal n is visible when n·w ≥ a/d. Each view therefore covers a cap of angular radius α = acos(a/d), slightly smaller than a hemisphere.</p>
+    <code>δ = atan2(|w₁ × w₂|, w₁·w₂)
+visible fraction = (1 − cos α)/2</code>
+    <p>Shared area is reported as a percentage of the whole sphere. For intersecting caps of radii α and β, use the spherical triangle from their centers to an intersection point. A and B are the angles at the centers and C is the third angle.</p>
+    <code>cos A = (cos β − cos α cos δ)/(sin α sin δ)
+cos B = (cos α − cos β cos δ)/(sin β sin δ)
+cos C = (cos δ − cos α cos β)/(sin α sin β)
+shared fraction = (π − C − A cos α − B cos β)/(2π)</code>
+    <p>Disjoint caps have zero overlap. When one contains the other, the smaller cap gives the intersection. In Analysis, the bright dots are facing points. Colored rays show direction only. Select a pair to isolate it and draw the shorter arc between facing points. Select it again to see everyone. Drag the Moon to inspect hidden regions.</p>
+  </details>
+  <details><summary>Reference data and credits<i data-i="down"></i></summary>
+    <p>The real Moon keeps approximately the same face toward Earth, with small changes due to viewing position and <a href="https://science.nasa.gov/moon/moon-phases/" target="_blank" rel="noopener">libration</a>. This experiment computes predictions for the plane model only.</p>
+    <p>Earth texture from NASA Earth Observatory’s <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/" target="_blank" rel="noopener">Blue Marble, August 2004</a>. Lunar albedo from Ernie Wright, NASA’s Scientific Visualization Studio, <a href="https://svs.gsfc.nasa.gov/4720/" target="_blank" rel="noopener">CGI Moon Kit</a>, LRO science teams. The visualization mosaic is for feature identification. Brightness is illustrative.</p>
+    <p>See the <a href="https://planetarynames.wr.usgs.gov/" target="_blank" rel="noopener">USGS / IAU Gazetteer</a> for landmarks and <a href="https://pro.arcgis.com/en/pro-app/3.5/help/mapping/properties/azimuthal-equidistant.htm" target="_blank" rel="noopener">Esri</a> for the projection. City coordinates are approximate centers. Inter typeface by Rasmus Andersson, SIL Open Font License.</p>
+  </details>
+</div>
