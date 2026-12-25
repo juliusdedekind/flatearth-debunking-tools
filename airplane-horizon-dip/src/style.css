@@ -83,8 +83,8 @@ input[type=range]::-moz-range-progress{background:var(--blue);height:4px}
 .detailHead span{font-size:11px;color:var(--muted)}
 #inset{position:absolute;top:36px;left:0;width:100%;height:calc(100% - 36px)}
 .readouts{margin-bottom:24px}
-.values{display:grid;grid-template-columns:1fr 1fr 1fr 1.38fr;padding:18px 0}
-.measure,#formula{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;padding:0 clamp(16px,2.1vw,36px)}
+.values{display:grid;grid-template-columns:.8fr .94fr .98fr 1.47fr 1.24fr;padding:18px 0}
+.measure,.calculation{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;padding:0 clamp(14px,1.6vw,30px)}
 .values>*+*{border-left:1px solid var(--line)}
 h3{font-weight:520;letter-spacing:-.1px;font-size:13px}
 .values h3{color:#b1c2d7}
@@ -92,12 +92,15 @@ h3{font-weight:520;letter-spacing:-.1px;font-size:13px}
 .measure div,.measure>output{font-size:clamp(24px,2.15vw,33px);font-weight:590;letter-spacing:-1.1px;line-height:1.22}
 .measure small{color:#bccde2;font-size:.65em;font-weight:480}
 .orange{color:var(--orange)}.green{color:var(--mint)}
-#formula{border-radius:0;gap:2px}
-#formula h3{display:flex;align-items:center;gap:6px}
-#formula svg{width:15px;height:15px}
-.equation{font:clamp(17px,1.46vw,23px)/1.1 Cambria,Georgia,serif;white-space:nowrap;display:flex;align-items:center;gap:.25em}
+.calculation{border-radius:0;gap:2px}
+.calculation h3{display:flex;align-items:center;gap:6px}
+.calculation svg{width:15px;height:15px}
+.equation{font:clamp(16px,1.38vw,22px)/1.1 Cambria,Georgia,serif;white-space:nowrap;display:flex;align-items:center;gap:.25em}
 .equation sup{font-size:.61em;margin-left:-.38em;align-self:flex-start}
 .equation strong{color:var(--mint);font:550 1em/1.2 Inter,Arial,sans-serif;letter-spacing:-.5px}
+#inverse strong{color:var(--blue)}
+#inverse .frac{margin-inline:0}
+#radiusPrompt{color:var(--blue);font-size:13px;padding-block:6px;text-align:left}
 .paren{font-size:1.58em;font-weight:300}
 .frac{display:inline-flex;flex-direction:column;text-align:center;font-size:.72em;gap:2px;margin:0 -.18em}
 .frac>span:first-child{padding-bottom:2px;border-bottom:1px solid #afc2d4}
@@ -117,6 +120,16 @@ dialog .head{z-index:1}
 p+p{margin-top:10px}
 a{color:var(--blue)}
 .working{margin:14px 0;padding:13px 15px;border-radius:8px;background:#091626;color:var(--mint)}
+.calculator{background:#091626;border:1px solid var(--line);border-radius:12px;padding:15px;margin:14px 0}
+.inputs,.adjust{display:flex;justify-content:space-between;gap:12px;font-size:13px;flex-wrap:wrap}
+.inputs strong,.degreeInput{display:block;margin-top:4px;color:white;font-size:16px;font-weight:560}
+.inputs strong{line-height:36px}
+#dipInput{width:125px;padding:4px 7px;background:#15273d;border:1px solid #59799f;border-radius:6px;color:var(--orange)}
+.adjust{align-items:center;color:var(--muted);margin:9px 0 13px;gap:6px}
+#useAngle{color:var(--blue);padding:4px 9px;border:1px solid #354d69}
+#radiusWork{border-top:1px solid var(--line);padding-top:12px}
+#radiusResult{display:block;color:var(--blue);font-size:23px;letter-spacing:-.5px}
+#radiusComparison{font-size:13px}
 details{margin-top:12px}summary{cursor:pointer}pre{white-space:pre-wrap;font-size:11px}
 body.expanded{overflow:hidden}
 .expanded #viewPanel{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;border:none;border-radius:0}
@@ -134,17 +147,23 @@ body.expanded{overflow:hidden}
   .wrap{max-width:max(956px,calc(260vh - 845px))}
   .bar{height:56px}.workspace{gap:12px;margin-block:11px}.head{min-height:45px;padding-block:4px}
   .under{height:73px;padding:8px 10px}.note{padding:10px 16px;font-size:12px}
-  .values{padding:12px 0}.measure,#formula{padding-inline:16px}
+  .values{padding:12px 0}.measure,.calculation{padding-inline:14px}
   #captures button{gap:6px;padding:5px 6px}#captures small{font-size:10px}
-  .measure div,.measure>output{font-size:26px}.equation{font-size:18px}
+  .measure div,.measure>output{font-size:26px}.equation{font-size:16px}
 }
 @media(max-width:1120px){
-  :root{--margin:16px;--gap:12px}.values>*{padding-inline:15px!important}#captures button{gap:6px;padding:5px 6px}#captures{gap:6px}
+  :root{--margin:16px;--gap:12px}.values>*{padding-inline:12px}#captures button{gap:6px;padding:5px 6px}#captures{gap:6px}
+  .values h3{font-size:12px}
   #captures small{font-size:10px}.head{padding-inline:14px}.row{gap:3px}.modes button{padding:0 14px}
+}
+@media(min-width:941px) and (max-width:1000px){
+  .values .equation{font-size:15px}
+  .values .calculation{padding-inline:9px}
 }
 @media(max-width:940px){
   .wrap{max-width:740px}.workspace{grid-template-columns:1fr;margin-top:15px}.geometry{height:clamp(495px,82vw,650px)}
-  .values{grid-template-columns:1fr 1.15fr;row-gap:20px}.values>*:nth-child(3){border-left:none}
+  .values{grid-template-columns:repeat(6,1fr);row-gap:20px}
+  .measure{grid-column:span 2}.calculation{grid-column:span 3}.values #formula{border-left:none}
   #explain span{display:none}.bar{height:62px}.modes button{font-size:12px;padding:0 10px}
   .logo{width:32px;height:32px}h1{font-size:20px}.brand{gap:7px}.tools{gap:2px}
 }
@@ -158,7 +177,9 @@ body.expanded{overflow:hidden}
   #simBar span{font-size:10px}
   #focus span{display:none}.geometry{height:505px}.values{grid-template-columns:1fr 1fr;padding:15px 0 0;gap:15px 0}
   .values h3{font-size:12px}.values>*{padding-inline:12px!important}
-  .values #formula{grid-column:1/-1;grid-row:3;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:11px 13px!important;border-left:0}
+  .measure{grid-column:auto}
+  .values .calculation{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:11px 13px!important;border-left:0}
+  .values #radius{margin-top:-15px}
   .values .measure:first-child{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between}
   .values .measure:first-child div{font-size:18px}.values .measure:nth-child(2){border:0}.values .measure:nth-child(3){border-left:1px solid var(--line)}
   .note{align-items:flex-start;padding:12px;font-size:12px}.note svg{margin-top:2px}

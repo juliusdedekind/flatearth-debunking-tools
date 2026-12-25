@@ -13,7 +13,7 @@ const media = {
 };
 const parts={
   style:read('src/style.css').replace('@@font@@',()=>encoded('../angular-sun-size/assets/inter.woff2')),
-  sources:['geometry','visuals','app'].map(f=>read('src/'+f+'.js')).join('\n;\n'),
+  sources:['geometry','water','visuals','app'].map(f=>read('src/'+f+'.js')).join('\n;\n'),
   media:JSON.stringify(media),
   license:read('../angular-sun-size/assets/INTER-LICENSE.txt'),
   track:JSON.stringify(JSON.parse(read('assets/flight.json')))

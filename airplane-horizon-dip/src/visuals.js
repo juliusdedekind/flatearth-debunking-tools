@@ -258,6 +258,7 @@ const Visuals = (() => {
   }
 
   const focal=w=>w/(2*tan(33*rad));
+  let paintWater;
   function sky(canvas,img,s,geo){
     const {c,w,h,d}=setup(canvas);
     if(!w||!h||!img.naturalWidth)return;
@@ -266,15 +267,20 @@ const Visuals = (() => {
     const horizon=X=>y-f*horizonY((X-x)/f,s.el,geo.dip);
     const fieldW=img.naturalWidth*.67,step=1/d;
     const top=horizon(x),base=horizon(w);
-    // The photo is scenery. Project the sea boundary by ray direction.
-    // The upper and lower strips meet at the calculated horizon in each column.
+    // Retain the original surface photo only at low viewing heights.
+    // Crossfade over three doublings from 10 ft to 80 ft.
+    const blend=smooth(Math.log2(max(10,s.ft)/10)/3);
     const sy=max(w/fieldW,(base+2)/seam);
     const wy=max(w/fieldW,(h-top+3)/(img.naturalHeight-seam));
     for(let i=0;i<w;i+=step){
       const b=horizon(i+step/2),sx=(img.naturalWidth-fieldW)*.5+i*fieldW/w;
       const sw=(step+.35)*fieldW/w;
       c.drawImage(img,sx,0,sw,seam,i,b-sy*seam,step+.35,sy*seam+.5);
-      c.drawImage(img,sx,seam,sw,img.naturalHeight-seam,i,b,step+.35,(img.naturalHeight-seam)*wy);
+      if(blend<1)c.drawImage(img,sx,seam,sw,img.naturalHeight-seam,i,b,step+.35,(img.naturalHeight-seam)*wy);
+    }
+    if(blend>0){
+      if(!paintWater)paintWater=makeWater();
+      paintWater(c,w,h,f,p,geo,horizon,blend);
     }
     const g=c.createLinearGradient(0,0,0,h);
     g.addColorStop(0,'#061a3f83');g.addColorStop(.45,'#13325713');g.addColorStop(1,'#01112777');

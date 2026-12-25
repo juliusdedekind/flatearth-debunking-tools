@@ -85,13 +85,18 @@
       </div>
     </section>
   </div>
-  <section class="panel readouts" aria-label="Measurements and prediction">
+  <section class="panel readouts" aria-label="Measurements, dip prediction and radius estimate">
     <div class="values">
       <div class="measure"><h3>Altitude <span>MSL</span></h3><div><output id="alt">39,969</output> <small>ft</small></div></div>
       <div class="measure orange"><h3>Camera elevation</h3><output id="cam">−3.6°</output></div>
       <div class="measure green"><h3>Predicted horizon</h3><output id="pred">−3.54°</output></div>
-      <button id="formula" title="See the geometry and calculation"><h3>Geometric dip <svg><use href="#info"/></svg></h3>
+      <button id="formula" class="calculation" title="See how altitude predicts dip"><h3>Geometric dip <svg><use href="#info"/></svg></h3>
         <span class="equation"><i>δ</i> = cos<sup>−1</sup><span class="paren">(</span><span class="frac"><span>6,371</span><span>6,371 + <span id="km">12.183</span></span></span><span class="paren">)</span> = <strong id="dip">3.54°</strong></span>
+      </button>
+      <button id="radius" class="calculation" title="Calculate Earth's radius from altitude and horizon dip">
+        <h3><span id="radiusTitle">Radius from 3.6° dip</span> <svg><use href="#info"/></svg></h3>
+        <span class="equation" id="inverse"><i>R</i> = <span class="frac"><span><i>h</i> cos <i>δ</i></span><span>1 − cos <i>δ</i></span></span> ≈ <strong id="radiusKm"></strong></span>
+        <span id="radiusPrompt" hidden></span>
       </button>
     </div>
     <div class="note"><svg><use href="#info"/></svg><span id="note"></span></div>
@@ -133,8 +138,25 @@
     <p>Let <i>R</i> be Earth’s mean radius, 6,371 km, and <i>h</i> the observer’s height above sea level in km. The radius to the tangent point is perpendicular to the sightline. The angle at Earth’s center equals the dip <i>δ</i>, so cos <i>δ</i> = <i>R</i> / (<i>R</i> + <i>h</i>).</p>
     <div class="working" id="working"></div>
     <p>The predicted elevation is <b class="green">−δ</b>. This calculation assumes a sphere and straight rays. It excludes atmospheric refraction. The main globe keeps height and radius to scale. The aircraft icon marks the observer’s position and stays large enough to see. The inset magnifies vertical distances for clarity. Its labels give the actual angles.</p>
+    <h3 id="inverseTitle">Earth’s radius from a horizon sighting</h3>
+    <p>Use a measured dip <i>δ</i> below eye level and a known altitude <i>h</i>. Rearranging the same triangle gives <b>R = h cos δ / (1 − cos δ)</b>. This calculation needs no assumed radius.</p>
+    <div class="calculator">
+      <div class="inputs">
+        <div>Altitude above sea level<strong id="knownHeight"></strong></div>
+        <label for="dipInput">Horizon dip <span class="degreeInput"><input id="dipInput" type="number" inputmode="decimal" min="0" max="90" step="any" placeholder="Enter dip" aria-label="Horizon dip in degrees below eye level"> °</span></label>
+      </div>
+      <div class="adjust"><span id="angleSource"></span><button id="useAngle" hidden>Use sighting</button></div>
+      <div id="radiusWork" role="status">
+        <div id="substitution"></div>
+        <strong id="radiusResult"></strong>
+        <span id="radiusComparison"></span>
+      </div>
+    </div>
+    <p id="radiusLesson"></p>
+    <p>Only a sightline to the horizon supplies a dip. The estimate assumes a spherical sea surface and straight rays. A small change in where you place the crosshair, atmospheric refraction or a tilt error can shift the result substantially.</p>
     <h3>Try a climb</h3>
-    <p>In Simulation, set 10,000 ft and select <b>Aim at horizon</b>. Increase the altitude to 40,000 ft without tilting. The camera stays at −1.77° and the horizon falls to −3.54°. Select <b>Level</b> to return to 0°. The simulated scenery illustrates the model. It is not an additional observation.</p>
+    <p>In Simulation, set 10,000 ft and select <b>Aim at horizon</b>. Increase the altitude to 40,000 ft without tilting. The camera stays at −1.77° and the horizon falls to −3.54°. Select <b>Level</b> to return to 0°.</p>
+    <p>Try the same climb starting at 10 ft. As you rise, each pixel covers more water. Individual waves fade from view while broad reflections remain. The simulated scenery illustrates the model.</p>
     <p>Drag the simulated view or use ↑ and ↓ to aim. Use Shift for fine steps. On the globe, scroll or pinch to zoom. The + and − keys also zoom. Press Home to return to the whole Earth.</p>
     <h3>References and imagery</h3>
     <p><a href="https://thatsmaths.com/2021/06/10/al-biruni-and-the-size-of-the-earth/" target="_blank" rel="noopener">Al-Biruni’s geometry</a> · <a href="https://www.analog.com/en/resources/app-notes/an-1057.html" target="_blank" rel="noopener">Accelerometer tilt sensing</a> · <a href="https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-1/" target="_blank" rel="noopener">Natural Earth I</a></p>

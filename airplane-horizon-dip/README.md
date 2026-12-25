@@ -21,7 +21,7 @@ The photographer reports level flight at constant cruising speed for the stills.
 - Select **Video**, then play, pause or drag the time control. The earlier recording has its own position, altitude and orientation. It starts muted. Switching to Simulation pauses the clip and preserves the playhead.
 - Scroll or pinch over Earth, click **+** and **−**, or select **Focus on aircraft**. The aircraft marker also accepts a click. **Whole Earth** restores the overview. With the globe focused, use +, −, Home or End.
 - In **Simulation**, set 10,000 ft, select **Aim at horizon**, then change the height to 40,000 ft. The camera stays at −1.77° while the predicted horizon falls to −3.54°. **Level** returns the camera to 0°. Drag vertically to tilt, or focus the simulated view and use the arrow keys. Shift makes finer adjustments.
-- Select the formula for the tangent triangle and the current substitution. **How it works** explains the instrument, the experiment and its limitations.
+- Select **Geometric dip** for the tangent triangle and the current prediction. Select **Radius from 3.6° dip** on Still 2 to use the measured dip, try a different value and see how the estimate changes. **How it works** explains the instrument, the experiment and its limitations.
 
 ## Geometry
 
@@ -35,9 +35,27 @@ predicted elevation = −δ
 
 At 39,969 ft, h = 12.1825512 km and δ ≈ 3.54044°. The calculation uses unrounded values, straight rays and a spherical sea surface. It excludes refraction, terrain and Earth’s oblateness.
 
+### Estimating the radius independently
+
+Solving the same triangle for the radius takes only altitude and a positive dip below the astronomical horizon. Still 2 supplies the observed dip of 3.6° from the right scale.
+
+```text
+R = h cos δ / (1 − cos δ)
+  = 12.1825512 × cos(3.6°) / (1 − cos(3.6°))
+  ≈ 6,162 km
+```
+
+This estimate is about 3.3% below the 6,371 km reference. At the same altitude, dips of 3.5° and 3.7° yield about 6,519 km and 5,833 km. These examples illustrate sensitivity to one display step in either direction. They do not give an uncertainty interval.
+
+Still 1 and the video have no confirmed horizon alignment. Enter a dip explicitly in the calculator or try a downward camera angle as a hypothesis. Changing that input leaves the flight record and the model untouched. In Simulation, **Aim at horizon** uses the unrounded geometric angle, so inverting it recovers the model radius. A manual sighting within 0.005° of alignment uses the actual simulated camera angle. Sea level and zero dip do not determine a finite radius.
+
+### View and water rendering
+
 The globe uses an orthographic side view with the observer’s local vertical up and the viewing azimuth left. The marker for the aircraft stays visible even when its height is smaller than a pixel. The ratio of altitude to globe radius remains h/R at each zoom. At high magnification the texture transitions to a smooth sea-level cross section. The scale bar uses the same projection. Only the inset stretches vertical distances by the displayed factor. Its angle labels show the unexaggerated values. The camera ray is amber, the tangent is green and the local horizontal is white.
 
-The simulated window uses a 66° horizontal field of view and a level roll angle. The renderer solves for the apparent boundary of the sphere separately in each column. At center the angular separation of the crosshair from the horizon is camera elevation + δ. The ocean panorama, clouds and lighting illustrate the geometry. They do not reconstruct the flight’s weather or the phone’s optics.
+The simulated window uses a 66° horizontal field of view and a level roll angle. The renderer solves for the apparent boundary of the sphere separately in each column. At center the angular separation of the crosshair from the horizon is camera elevation + δ.
+
+The sea-level panorama gives way to a rendered water surface between 10 and 80 ft. Rays intersect the model sphere. Their range and incidence determine how much surface each screen pixel covers. The renderer fades individual wave scales as they become too small to resolve, leaving broad light reflections, wind patterns and haze at cruising altitude. The scenery is illustrative. It does not reconstruct the flight’s weather, sea state or the phone’s optics.
 
 ## Recording and timing
 

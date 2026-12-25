@@ -58,6 +58,58 @@
     set('gain','Vertical scale ×'+gain);
     if(sim)Visuals.sky(sky,ocean,test,geo);
   }
+  // Only Still 2 is a confirmed sighting. A downward tilt by itself says
+  // nothing about the sea horizon. The simulation also checks alignment.
+  function sighting(){
+    if(s.ft<=0||s.el>=0)return null;
+    if(sim)return Math.abs(s.el+geo.dip)<.005?-s.el:null;
+    return shot===1?-s.el:null;
+  }
+  function radiusReadout(){
+    const distance=Dip.radiusFromDip(s.ft,sighting());
+    $('inverse').hidden=distance===null;
+    $('radiusPrompt').hidden=distance!==null;
+    set('radiusTitle',sim?'Simulated radius':distance?'Radius from '+(-s.el).toFixed(1)+'° dip':'Radius from dip');
+    set('radiusKm',distance===null?'':fmt(Math.round(distance))+' km');
+    set('radiusPrompt',!s.ft?'Raise altitude above 0 ft':sim?'Aim at the horizon':'Enter a measured dip');
+  }
+  function calculateRadius(dip,source){
+    const radius=Dip.radiusFromDip(s.ft,dip);
+    set('angleSource',source);
+    $('useAngle').hidden=s.ft<=0||s.el>=0;
+    set('useAngle',sighting()===null?'Try camera angle':sim?'Use simulated dip':'Use sighting');
+    const invalid=s.ft===0?'At sea level, the horizon dip is zero for every radius. Raise the altitude to estimate a radius.':
+      'Enter a dip greater than 0° and less than 90°.';
+    if(radius===null){
+      set('substitution',invalid);set('radiusResult','');set('radiusComparison','');return;
+    }
+    const d=Number(dip.toPrecision(8))+'°';
+    set('substitution','R = ('+Number(geo.h.toFixed(7))+' × cos '+d+') / (1 − cos '+d+')');
+    const delta=(radius/Dip.R-1)*100;
+    const result=radius>=1e8||radius<.01?radius.toExponential(3):fmt(radius<100?+radius.toFixed(2):Math.round(radius));
+    set('radiusResult','R ≈ '+result+' km');
+    set('radiusComparison',Math.abs(delta)<1e-7?'Matches the model radius of 6,371 km.':
+      Math.abs(delta)<.05?'Within 0.05% of the model radius of 6,371 km.':
+      fmt(+Math.abs(delta).toFixed(1))+'% '+(delta<0?'below':'above')+' the model radius of 6,371 km.');
+  }
+  function loadAngle(tryTilt=false){
+    const measured=sighting();
+    const dip=measured??(tryTilt?-s.el:null);
+    $('dipInput').value=dip===null?'':Number(dip.toPrecision(8));
+    $('dipInput').disabled=s.ft===0;
+    const source=measured!==null?(sim?'Simulated sighting · full precision':'Still 2 · right scale '+signed(s.el)):
+      tryTilt?'What if this camera angle were a horizon sighting?':'No confirmed sighting at this position.';
+    calculateRadius(dip,source);
+  }
+  function prepareCalculator(){
+    set('knownHeight',fmt(s.ft)+' ft · '+Number(geo.h.toFixed(7))+' km');
+    set('radiusLesson',sim?'Aim at horizon uses the full geometric angle, so reversing that calculation recovers the model’s radius. Try a slightly different dip to see how the estimate changes.':
+      shot===1?'At 39,969 ft, a dip of 3.5° gives about 6,519 km. A dip of 3.7° gives about 5,833 km. Those readings are one HUD step either side of the sighting.':
+      'Enter the dip in positive degrees below level. Trying a camera angle assumes that the crosshair is on the horizon.');
+    loadAngle();
+  }
+  $('dipInput').oninput=()=>calculateRadius($('dipInput').valueAsNumber,sim?'Custom dip · camera unchanged':'Custom dip · original capture unchanged');
+  $('useAngle').onclick=()=>loadAngle(true);
   function update(){
     s=sim?test:shot===2?videoState:shots[shot];
     geo=Dip.geometry(s.ft);
@@ -69,6 +121,7 @@
       sky.setAttribute('aria-valuetext',signed(s.el,2));
     }
     set('working',fmt(s.ft)+' ft × 0.0003048 = '+geo.h.toFixed(5)+' km.  δ = arccos(6,371 / (6,371 + '+geo.h.toFixed(5)+')) ≈ '+geo.dip.toFixed(2)+'°.');
+    radiusReadout();
     draw(!video.paused);
   }
   const notes=[
@@ -272,10 +325,13 @@
     else await document.documentElement.requestFullscreen();
   };
   document.onfullscreenchange=()=>icon('full',document.fullscreenElement?'shrink':'expand',document.fullscreenElement?'Exit full screen':'Full screen');
-  $('explain').onclick=$('formula').onclick=e=>{
+  $('explain').onclick=$('formula').onclick=$('radius').onclick=e=>{
     video.pause();
+    prepareCalculator();
     $('guide').showModal();
-    $('guide').scrollTop=e.currentTarget===$('formula')?document.querySelector('#guide figure').offsetTop-102:0;
+    const anchor=e.currentTarget.id;
+    $('guide').scrollTop=anchor==='radius'?$('inverseTitle').offsetTop-76:
+      anchor==='formula'?document.querySelector('#guide figure').offsetTop-102:0;
   };
   $('closeHelp').onclick=()=>$('guide').close();
   $('guide').onclick=e=>{

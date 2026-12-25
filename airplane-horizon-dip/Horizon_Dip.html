@@ -90,8 +90,8 @@ input[type=range]::-moz-range-progress{background:var(--blue);height:4px}
 .detailHead span{font-size:11px;color:var(--muted)}
 #inset{position:absolute;top:36px;left:0;width:100%;height:calc(100% - 36px)}
 .readouts{margin-bottom:24px}
-.values{display:grid;grid-template-columns:1fr 1fr 1fr 1.38fr;padding:18px 0}
-.measure,#formula{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;padding:0 clamp(16px,2.1vw,36px)}
+.values{display:grid;grid-template-columns:.8fr .94fr .98fr 1.47fr 1.24fr;padding:18px 0}
+.measure,.calculation{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;padding:0 clamp(14px,1.6vw,30px)}
 .values>*+*{border-left:1px solid var(--line)}
 h3{font-weight:520;letter-spacing:-.1px;font-size:13px}
 .values h3{color:#b1c2d7}
@@ -99,12 +99,15 @@ h3{font-weight:520;letter-spacing:-.1px;font-size:13px}
 .measure div,.measure>output{font-size:clamp(24px,2.15vw,33px);font-weight:590;letter-spacing:-1.1px;line-height:1.22}
 .measure small{color:#bccde2;font-size:.65em;font-weight:480}
 .orange{color:var(--orange)}.green{color:var(--mint)}
-#formula{border-radius:0;gap:2px}
-#formula h3{display:flex;align-items:center;gap:6px}
-#formula svg{width:15px;height:15px}
-.equation{font:clamp(17px,1.46vw,23px)/1.1 Cambria,Georgia,serif;white-space:nowrap;display:flex;align-items:center;gap:.25em}
+.calculation{border-radius:0;gap:2px}
+.calculation h3{display:flex;align-items:center;gap:6px}
+.calculation svg{width:15px;height:15px}
+.equation{font:clamp(16px,1.38vw,22px)/1.1 Cambria,Georgia,serif;white-space:nowrap;display:flex;align-items:center;gap:.25em}
 .equation sup{font-size:.61em;margin-left:-.38em;align-self:flex-start}
 .equation strong{color:var(--mint);font:550 1em/1.2 Inter,Arial,sans-serif;letter-spacing:-.5px}
+#inverse strong{color:var(--blue)}
+#inverse .frac{margin-inline:0}
+#radiusPrompt{color:var(--blue);font-size:13px;padding-block:6px;text-align:left}
 .paren{font-size:1.58em;font-weight:300}
 .frac{display:inline-flex;flex-direction:column;text-align:center;font-size:.72em;gap:2px;margin:0 -.18em}
 .frac>span:first-child{padding-bottom:2px;border-bottom:1px solid #afc2d4}
@@ -124,6 +127,16 @@ dialog .head{z-index:1}
 p+p{margin-top:10px}
 a{color:var(--blue)}
 .working{margin:14px 0;padding:13px 15px;border-radius:8px;background:#091626;color:var(--mint)}
+.calculator{background:#091626;border:1px solid var(--line);border-radius:12px;padding:15px;margin:14px 0}
+.inputs,.adjust{display:flex;justify-content:space-between;gap:12px;font-size:13px;flex-wrap:wrap}
+.inputs strong,.degreeInput{display:block;margin-top:4px;color:white;font-size:16px;font-weight:560}
+.inputs strong{line-height:36px}
+#dipInput{width:125px;padding:4px 7px;background:#15273d;border:1px solid #59799f;border-radius:6px;color:var(--orange)}
+.adjust{align-items:center;color:var(--muted);margin:9px 0 13px;gap:6px}
+#useAngle{color:var(--blue);padding:4px 9px;border:1px solid #354d69}
+#radiusWork{border-top:1px solid var(--line);padding-top:12px}
+#radiusResult{display:block;color:var(--blue);font-size:23px;letter-spacing:-.5px}
+#radiusComparison{font-size:13px}
 details{margin-top:12px}summary{cursor:pointer}pre{white-space:pre-wrap;font-size:11px}
 body.expanded{overflow:hidden}
 .expanded #viewPanel{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;border:none;border-radius:0}
@@ -141,17 +154,23 @@ body.expanded{overflow:hidden}
   .wrap{max-width:max(956px,calc(260vh - 845px))}
   .bar{height:56px}.workspace{gap:12px;margin-block:11px}.head{min-height:45px;padding-block:4px}
   .under{height:73px;padding:8px 10px}.note{padding:10px 16px;font-size:12px}
-  .values{padding:12px 0}.measure,#formula{padding-inline:16px}
+  .values{padding:12px 0}.measure,.calculation{padding-inline:14px}
   #captures button{gap:6px;padding:5px 6px}#captures small{font-size:10px}
-  .measure div,.measure>output{font-size:26px}.equation{font-size:18px}
+  .measure div,.measure>output{font-size:26px}.equation{font-size:16px}
 }
 @media(max-width:1120px){
-  :root{--margin:16px;--gap:12px}.values>*{padding-inline:15px!important}#captures button{gap:6px;padding:5px 6px}#captures{gap:6px}
+  :root{--margin:16px;--gap:12px}.values>*{padding-inline:12px}#captures button{gap:6px;padding:5px 6px}#captures{gap:6px}
+  .values h3{font-size:12px}
   #captures small{font-size:10px}.head{padding-inline:14px}.row{gap:3px}.modes button{padding:0 14px}
+}
+@media(min-width:941px) and (max-width:1000px){
+  .values .equation{font-size:15px}
+  .values .calculation{padding-inline:9px}
 }
 @media(max-width:940px){
   .wrap{max-width:740px}.workspace{grid-template-columns:1fr;margin-top:15px}.geometry{height:clamp(495px,82vw,650px)}
-  .values{grid-template-columns:1fr 1.15fr;row-gap:20px}.values>*:nth-child(3){border-left:none}
+  .values{grid-template-columns:repeat(6,1fr);row-gap:20px}
+  .measure{grid-column:span 2}.calculation{grid-column:span 3}.values #formula{border-left:none}
   #explain span{display:none}.bar{height:62px}.modes button{font-size:12px;padding:0 10px}
   .logo{width:32px;height:32px}h1{font-size:20px}.brand{gap:7px}.tools{gap:2px}
 }
@@ -165,7 +184,9 @@ body.expanded{overflow:hidden}
   #simBar span{font-size:10px}
   #focus span{display:none}.geometry{height:505px}.values{grid-template-columns:1fr 1fr;padding:15px 0 0;gap:15px 0}
   .values h3{font-size:12px}.values>*{padding-inline:12px!important}
-  .values #formula{grid-column:1/-1;grid-row:3;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:11px 13px!important;border-left:0}
+  .measure{grid-column:auto}
+  .values .calculation{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:11px 13px!important;border-left:0}
+  .values #radius{margin-top:-15px}
   .values .measure:first-child{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between}
   .values .measure:first-child div{font-size:18px}.values .measure:nth-child(2){border:0}.values .measure:nth-child(3){border-left:1px solid var(--line)}
   .note{align-items:flex-start;padding:12px;font-size:12px}.note svg{margin-top:2px}
@@ -259,13 +280,18 @@ body.expanded{overflow:hidden}
       </div>
     </section>
   </div>
-  <section class="panel readouts" aria-label="Measurements and prediction">
+  <section class="panel readouts" aria-label="Measurements, dip prediction and radius estimate">
     <div class="values">
       <div class="measure"><h3>Altitude <span>MSL</span></h3><div><output id="alt">39,969</output> <small>ft</small></div></div>
       <div class="measure orange"><h3>Camera elevation</h3><output id="cam">−3.6°</output></div>
       <div class="measure green"><h3>Predicted horizon</h3><output id="pred">−3.54°</output></div>
-      <button id="formula" title="See the geometry and calculation"><h3>Geometric dip <svg><use href="#info"/></svg></h3>
+      <button id="formula" class="calculation" title="See how altitude predicts dip"><h3>Geometric dip <svg><use href="#info"/></svg></h3>
         <span class="equation"><i>δ</i> = cos<sup>−1</sup><span class="paren">(</span><span class="frac"><span>6,371</span><span>6,371 + <span id="km">12.183</span></span></span><span class="paren">)</span> = <strong id="dip">3.54°</strong></span>
+      </button>
+      <button id="radius" class="calculation" title="Calculate Earth's radius from altitude and horizon dip">
+        <h3><span id="radiusTitle">Radius from 3.6° dip</span> <svg><use href="#info"/></svg></h3>
+        <span class="equation" id="inverse"><i>R</i> = <span class="frac"><span><i>h</i> cos <i>δ</i></span><span>1 − cos <i>δ</i></span></span> ≈ <strong id="radiusKm"></strong></span>
+        <span id="radiusPrompt" hidden></span>
       </button>
     </div>
     <div class="note"><svg><use href="#info"/></svg><span id="note"></span></div>
@@ -307,8 +333,25 @@ body.expanded{overflow:hidden}
     <p>Let <i>R</i> be Earth’s mean radius, 6,371 km, and <i>h</i> the observer’s height above sea level in km. The radius to the tangent point is perpendicular to the sightline. The angle at Earth’s center equals the dip <i>δ</i>, so cos <i>δ</i> = <i>R</i> / (<i>R</i> + <i>h</i>).</p>
     <div class="working" id="working"></div>
     <p>The predicted elevation is <b class="green">−δ</b>. This calculation assumes a sphere and straight rays. It excludes atmospheric refraction. The main globe keeps height and radius to scale. The aircraft icon marks the observer’s position and stays large enough to see. The inset magnifies vertical distances for clarity. Its labels give the actual angles.</p>
+    <h3 id="inverseTitle">Earth’s radius from a horizon sighting</h3>
+    <p>Use a measured dip <i>δ</i> below eye level and a known altitude <i>h</i>. Rearranging the same triangle gives <b>R = h cos δ / (1 − cos δ)</b>. This calculation needs no assumed radius.</p>
+    <div class="calculator">
+      <div class="inputs">
+        <div>Altitude above sea level<strong id="knownHeight"></strong></div>
+        <label for="dipInput">Horizon dip <span class="degreeInput"><input id="dipInput" type="number" inputmode="decimal" min="0" max="90" step="any" placeholder="Enter dip" aria-label="Horizon dip in degrees below eye level"> °</span></label>
+      </div>
+      <div class="adjust"><span id="angleSource"></span><button id="useAngle" hidden>Use sighting</button></div>
+      <div id="radiusWork" role="status">
+        <div id="substitution"></div>
+        <strong id="radiusResult"></strong>
+        <span id="radiusComparison"></span>
+      </div>
+    </div>
+    <p id="radiusLesson"></p>
+    <p>Only a sightline to the horizon supplies a dip. The estimate assumes a spherical sea surface and straight rays. A small change in where you place the crosshair, atmospheric refraction or a tilt error can shift the result substantially.</p>
     <h3>Try a climb</h3>
-    <p>In Simulation, set 10,000 ft and select <b>Aim at horizon</b>. Increase the altitude to 40,000 ft without tilting. The camera stays at −1.77° and the horizon falls to −3.54°. Select <b>Level</b> to return to 0°. The simulated scenery illustrates the model. It is not an additional observation.</p>
+    <p>In Simulation, set 10,000 ft and select <b>Aim at horizon</b>. Increase the altitude to 40,000 ft without tilting. The camera stays at −1.77° and the horizon falls to −3.54°. Select <b>Level</b> to return to 0°.</p>
+    <p>Try the same climb starting at 10 ft. As you rise, each pixel covers more water. Individual waves fade from view while broad reflections remain. The simulated scenery illustrates the model.</p>
     <p>Drag the simulated view or use ↑ and ↓ to aim. Use Shift for fine steps. On the globe, scroll or pinch to zoom. The + and − keys also zoom. Press Home to return to the whole Earth.</p>
     <h3>References and imagery</h3>
     <p><a href="https://thatsmaths.com/2021/06/10/al-biruni-and-the-size-of-the-earth/" target="_blank" rel="noopener">Al-Biruni’s geometry</a> · <a href="https://www.analog.com/en/resources/app-notes/an-1057.html" target="_blank" rel="noopener">Accelerometer tilt sensing</a> · <a href="https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-1/" target="_blank" rel="noopener">Natural Earth I</a></p>
@@ -423,6 +466,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return { h, dip: d / rad, span: R * Math.sin(d), drop: (R+h) * Math.sin(d)**2 };
   }
 
+  // Invert the tangent triangle independently of the reference radius.
+  // 1 - cos(d) = 2 sin²(d/2) avoids cancellation at small measured dips.
+  function radiusFromDip(ft,dip) {
+    if(!Number.isFinite(ft)||!Number.isFinite(dip)||ft<=0||dip<=0||dip>=90)return null;
+    const d=dip*rad;
+    const result=km(ft)*Math.cos(d)/(2*Math.sin(d/2)**2);
+    return Number.isFinite(result)&&result>0?result:null;
+  }
+
   // Each track is a sequence of changes. Hold each HUD value until the first
   // video frame that actually displays its replacement, including on seeks.
   function lookup(rows, tick) {
@@ -464,8 +516,110 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const c=Math.cos(p), a=Math.sin(p), k=c*c-s*s;
     return (-a*c - s*Math.sqrt(1-s*s+k*x*x))/k;
   }
-  return {R,rad,km,geometry,reading,basis,horizonY};
+  return {R,rad,km,geometry,radiusFromDip,reading,basis,horizonY};
 })());
+
+;
+'use strict';
+// Unnormalized pinhole rays use a forward component of one. This is the
+// near intersection with the sea surface in metres along that ray.
+// The factored solution keeps its precision near sea level.
+function waterDepth(b,discriminant,c) {
+  return c/(b+Math.sqrt(Math.max(0,discriminant)));
+}
+function visibility(footprint,scale){
+  const ratio=footprint/scale;
+  return ratio>=1?0:(1-ratio*ratio)**2;
+}
+if(typeof module!=='undefined' && module.exports)module.exports={waterDepth,visibility};
+
+function makeWater(){
+  const layer=document.createElement('canvas'),ctx=layer.getContext('2d');
+  const {min,max,sin,cos,exp,sqrt,floor,ceil}=Math;
+  // A continuous, repeatable field sampled in surface coordinates. The
+  // pattern stays in place as the camera tilts or the aircraft climbs.
+  let seed=4192;
+  const table=Float32Array.from({length:512*512},()=>{
+    seed=seed*16807%2147483647;
+    return seed/1073741824-1;
+  });
+  function field(x,y){
+    const i=floor(x),j=floor(y),l=i&511,r=(i+1)&511,a=(j&511)*512,b=((j+1)&511)*512;
+    let u=x-i,v=y-j;
+    u=u*u*(3-2*u);v=v*v*(3-2*v);
+    return (table[a+l]*(1-u)+table[a+r]*u)*(1-v)+(table[b+l]*(1-u)+table[b+r]*u)*v;
+  }
+  function waves(x,z,footprint){
+    // Suppress a wave band before it becomes smaller than a screen pixel.
+    // Deeper into the frame, near-grazing rays cover more water per pixel.
+    if(footprint>=5)return 0;
+    const a=z+.19*x, b=x-.19*z;
+    let value=visibility(footprint,5)*field(b/14,a/5)*9;
+    if(footprint<1.5)value+=visibility(footprint,1.5)*field((x+z*.32)/5,(z-.12*x)/1.8)*15;
+    if(footprint<.55)value+=visibility(footprint,.55)*field(b/2.1,a/.65)*22;
+    if(footprint<.22)value+=visibility(footprint,.22)*field(x/.76,(z+.03*x)/.27)*20;
+    if(footprint<.075)value+=visibility(footprint,.075)*field(x/.35,(z-.15*x)/.11)*18;
+    // A few bright facets catch the sky between the darker troughs.
+    return value+max(0,value-8)*.75;
+  }
+  let buffer;
+  return function water(c,w,h,f,p,geo,horizon,blend){
+    const start=max(0,floor(horizon(w/2))-2);
+    if(start>=h||blend<=0)return;
+    const height=geo.h*1000,r=1000*Dip.R,cross=height*(2*r+height);
+    // The far sea varies over kilometres, so a coarser shading grid works
+    // there. The horizon clip and the projected footprint remain exact.
+    const scale=min(1,1050/w,max(.75,1300/height));
+    const W=ceil(w*scale),H=ceil((h-start)*scale);
+    if(!buffer||W!==layer.width||H!==layer.height){
+      layer.width=W;layer.height=H;buffer=ctx.createImageData(W,H);
+    }
+    const data=buffer.data,sp=sin(p),cp=cos(p);
+    const aerial=height/(height+1600);
+    for(let j=0,index=0;j<H;j++){
+      const v=(h/2-start-(j+.5)*(h-start)/H)/f;
+      const dy=-sp-v*cp,dz=cp-v*sp;
+      const b=(r+height)*max(dy,0);
+      for(let i=0;i<W;i++,index+=4){
+        const u=((i+.5)/W-.5)*w/f, len2=1+u*u+v*v;
+        const disc=b*b-len2*cross;
+        const depth=disc<=0?sqrt(cross/len2):waterDepth(b,disc,cross);
+        const incidence=sqrt(max(0,disc)/len2)/r;
+        const mpp=depth/(f*sqrt(max(.035,incidence)));
+        const x=u*depth,z=dz*depth,distance=depth*sqrt(len2);
+        const detail=waves(x,z,mpp);
+        // Broad wind patches, reflected sky, haze and a soft sun reflection
+        // replace the texture of nearby crests at cruising altitudes.
+        const a=x/3700,t=z/3700;
+        const wind=field(a*.48,t*.6)*.48+field(a+t*.31,t*1.8)*.26+
+          field(a*3.1,t*4.6-a*.3)*.17+field(a*7.4,t*10)*.09;
+        const patches=wind+.14*visibility(mpp,310)*field(a*11+t*3,t*9+wind*2)+
+          .12*visibility(mpp,145)*field(a*22,t*24-a*6+wind*2);
+        const horizonLight=exp(-incidence*7.2);
+        const haze=1-exp(-distance/158000);
+        const q=u-.345*dz+.009*patches,vSun=dy-.39*dz;
+        const glint=aerial*exp(-vSun*vSun*8)*
+          (.43*exp(-q*q*13)+.69*exp(-q*q*73))*(1+.39*patches);
+        const tone=detail*(.94+glint)+patches*17*aerial;
+        const red=9+42*horizonLight+glint*161+tone;
+        const green=63+65*horizonLight+glint*129+tone*1.25;
+        const blue=108+75*horizonLight+glint*81+tone*1.37;
+        data[index]=red+(177-red)*haze;
+        data[index+1]=green+(201-green)*haze;
+        data[index+2]=blue+(217-blue)*haze;
+        data[index+3]=255;
+      }
+    }
+    ctx.putImageData(buffer,0,0);
+    c.save();
+    c.beginPath();c.moveTo(0,h);
+    for(let i=0;i<w;i+=2)c.lineTo(i,horizon(i)-.25);
+    c.lineTo(w,horizon(w)-.25);c.lineTo(w,h);c.closePath();c.clip();
+    c.globalAlpha=blend;
+    c.drawImage(layer,0,start,w,h-start);
+    c.restore();
+  };
+}
 
 ;
 'use strict';
@@ -728,6 +882,7 @@ const Visuals = (() => {
   }
 
   const focal=w=>w/(2*tan(33*rad));
+  let paintWater;
   function sky(canvas,img,s,geo){
     const {c,w,h,d}=setup(canvas);
     if(!w||!h||!img.naturalWidth)return;
@@ -736,15 +891,20 @@ const Visuals = (() => {
     const horizon=X=>y-f*horizonY((X-x)/f,s.el,geo.dip);
     const fieldW=img.naturalWidth*.67,step=1/d;
     const top=horizon(x),base=horizon(w);
-    // The photo is scenery. Project the sea boundary by ray direction.
-    // The upper and lower strips meet at the calculated horizon in each column.
+    // Retain the original surface photo only at low viewing heights.
+    // Crossfade over three doublings from 10 ft to 80 ft.
+    const blend=smooth(Math.log2(max(10,s.ft)/10)/3);
     const sy=max(w/fieldW,(base+2)/seam);
     const wy=max(w/fieldW,(h-top+3)/(img.naturalHeight-seam));
     for(let i=0;i<w;i+=step){
       const b=horizon(i+step/2),sx=(img.naturalWidth-fieldW)*.5+i*fieldW/w;
       const sw=(step+.35)*fieldW/w;
       c.drawImage(img,sx,0,sw,seam,i,b-sy*seam,step+.35,sy*seam+.5);
-      c.drawImage(img,sx,seam,sw,img.naturalHeight-seam,i,b,step+.35,(img.naturalHeight-seam)*wy);
+      if(blend<1)c.drawImage(img,sx,seam,sw,img.naturalHeight-seam,i,b,step+.35,(img.naturalHeight-seam)*wy);
+    }
+    if(blend>0){
+      if(!paintWater)paintWater=makeWater();
+      paintWater(c,w,h,f,p,geo,horizon,blend);
     }
     const g=c.createLinearGradient(0,0,0,h);
     g.addColorStop(0,'#061a3f83');g.addColorStop(.45,'#13325713');g.addColorStop(1,'#01112777');
@@ -855,6 +1015,58 @@ const Visuals = (() => {
     set('gain','Vertical scale ×'+gain);
     if(sim)Visuals.sky(sky,ocean,test,geo);
   }
+  // Only Still 2 is a confirmed sighting. A downward tilt by itself says
+  // nothing about the sea horizon. The simulation also checks alignment.
+  function sighting(){
+    if(s.ft<=0||s.el>=0)return null;
+    if(sim)return Math.abs(s.el+geo.dip)<.005?-s.el:null;
+    return shot===1?-s.el:null;
+  }
+  function radiusReadout(){
+    const distance=Dip.radiusFromDip(s.ft,sighting());
+    $('inverse').hidden=distance===null;
+    $('radiusPrompt').hidden=distance!==null;
+    set('radiusTitle',sim?'Simulated radius':distance?'Radius from '+(-s.el).toFixed(1)+'° dip':'Radius from dip');
+    set('radiusKm',distance===null?'':fmt(Math.round(distance))+' km');
+    set('radiusPrompt',!s.ft?'Raise altitude above 0 ft':sim?'Aim at the horizon':'Enter a measured dip');
+  }
+  function calculateRadius(dip,source){
+    const radius=Dip.radiusFromDip(s.ft,dip);
+    set('angleSource',source);
+    $('useAngle').hidden=s.ft<=0||s.el>=0;
+    set('useAngle',sighting()===null?'Try camera angle':sim?'Use simulated dip':'Use sighting');
+    const invalid=s.ft===0?'At sea level, the horizon dip is zero for every radius. Raise the altitude to estimate a radius.':
+      'Enter a dip greater than 0° and less than 90°.';
+    if(radius===null){
+      set('substitution',invalid);set('radiusResult','');set('radiusComparison','');return;
+    }
+    const d=Number(dip.toPrecision(8))+'°';
+    set('substitution','R = ('+Number(geo.h.toFixed(7))+' × cos '+d+') / (1 − cos '+d+')');
+    const delta=(radius/Dip.R-1)*100;
+    const result=radius>=1e8||radius<.01?radius.toExponential(3):fmt(radius<100?+radius.toFixed(2):Math.round(radius));
+    set('radiusResult','R ≈ '+result+' km');
+    set('radiusComparison',Math.abs(delta)<1e-7?'Matches the model radius of 6,371 km.':
+      Math.abs(delta)<.05?'Within 0.05% of the model radius of 6,371 km.':
+      fmt(+Math.abs(delta).toFixed(1))+'% '+(delta<0?'below':'above')+' the model radius of 6,371 km.');
+  }
+  function loadAngle(tryTilt=false){
+    const measured=sighting();
+    const dip=measured??(tryTilt?-s.el:null);
+    $('dipInput').value=dip===null?'':Number(dip.toPrecision(8));
+    $('dipInput').disabled=s.ft===0;
+    const source=measured!==null?(sim?'Simulated sighting · full precision':'Still 2 · right scale '+signed(s.el)):
+      tryTilt?'What if this camera angle were a horizon sighting?':'No confirmed sighting at this position.';
+    calculateRadius(dip,source);
+  }
+  function prepareCalculator(){
+    set('knownHeight',fmt(s.ft)+' ft · '+Number(geo.h.toFixed(7))+' km');
+    set('radiusLesson',sim?'Aim at horizon uses the full geometric angle, so reversing that calculation recovers the model’s radius. Try a slightly different dip to see how the estimate changes.':
+      shot===1?'At 39,969 ft, a dip of 3.5° gives about 6,519 km. A dip of 3.7° gives about 5,833 km. Those readings are one HUD step either side of the sighting.':
+      'Enter the dip in positive degrees below level. Trying a camera angle assumes that the crosshair is on the horizon.');
+    loadAngle();
+  }
+  $('dipInput').oninput=()=>calculateRadius($('dipInput').valueAsNumber,sim?'Custom dip · camera unchanged':'Custom dip · original capture unchanged');
+  $('useAngle').onclick=()=>loadAngle(true);
   function update(){
     s=sim?test:shot===2?videoState:shots[shot];
     geo=Dip.geometry(s.ft);
@@ -866,6 +1078,7 @@ const Visuals = (() => {
       sky.setAttribute('aria-valuetext',signed(s.el,2));
     }
     set('working',fmt(s.ft)+' ft × 0.0003048 = '+geo.h.toFixed(5)+' km.  δ = arccos(6,371 / (6,371 + '+geo.h.toFixed(5)+')) ≈ '+geo.dip.toFixed(2)+'°.');
+    radiusReadout();
     draw(!video.paused);
   }
   const notes=[
@@ -1069,10 +1282,13 @@ const Visuals = (() => {
     else await document.documentElement.requestFullscreen();
   };
   document.onfullscreenchange=()=>icon('full',document.fullscreenElement?'shrink':'expand',document.fullscreenElement?'Exit full screen':'Full screen');
-  $('explain').onclick=$('formula').onclick=e=>{
+  $('explain').onclick=$('formula').onclick=$('radius').onclick=e=>{
     video.pause();
+    prepareCalculator();
     $('guide').showModal();
-    $('guide').scrollTop=e.currentTarget===$('formula')?document.querySelector('#guide figure').offsetTop-102:0;
+    const anchor=e.currentTarget.id;
+    $('guide').scrollTop=anchor==='radius'?$('inverseTitle').offsetTop-76:
+      anchor==='formula'?document.querySelector('#guide figure').offsetTop-102:0;
   };
   $('closeHelp').onclick=()=>$('guide').close();
   $('guide').onclick=e=>{

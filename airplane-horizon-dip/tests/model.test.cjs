@@ -1,8 +1,9 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {geometry, reading, basis, horizonY, R, rad} = require('../src/geometry.js');
+const {geometry, radiusFromDip, reading, basis, horizonY, R, rad} = require('../src/geometry.js');
 const track = require('../assets/flight.json');
+const {waterDepth,visibility}=require('../src/water.js');
 function near(a,b,tol=1e-10) {assert.ok(Math.abs(a-b)<tol, a+' differs from '+b)}
 
 test('sea level, example climb and both captures',()=>{
@@ -12,6 +13,22 @@ test('sea level, example climb and both captures',()=>{
   near(geometry(39969).h,12.1825512);
   near(geometry(39969).dip,3.54043982,1e-8);
   assert.ok(geometry(40009).dip-geometry(39969).dip < .002);
+});
+test('a measured dip gives an independent radius and preserves sighting precision',()=>{
+  near(radiusFromDip(39969,3.6),6161.60081169,1e-7);
+  assert.equal(Math.round(radiusFromDip(39969,3.5)),6519);
+  assert.equal(Math.round(radiusFromDip(39969,3.7)),5833);
+  for(const ft of [1,10,100,1000,10000,39969,40000,65000]){
+    near(radiusFromDip(ft,geometry(ft).dip),R,.00002);
+  }
+});
+test('the inverse needs positive height and a positive dip below 90 degrees',()=>{
+  for(const v of [0,-1,NaN,Infinity,null]){
+    assert.equal(radiusFromDip(v,3.6),null);
+    assert.equal(radiusFromDip(39969,v),null);
+  }
+  assert.equal(radiusFromDip(39969,90),null);
+  assert.equal(radiusFromDip(39969,91),null);
 });
 test('the predicted sightline is tangent to a sphere of radius R',()=>{
   let previous=-1;
@@ -36,6 +53,27 @@ test('camera tilt leaves the horizon at world elevation −dip in every column',
       }
       near(horizonY(0,el,dip),-Math.tan((dip+el)*rad));
     }
+  }
+});
+test('water range intersects the near surface from the nadir to the tangent',()=>{
+  const r=R*1000;
+  for(const ft of [10,100,1000,10000,40000,65000]){
+    const h=geometry(ft).h*1000,c=h*(2*r+h);
+    near(waterDepth(r+h,r*r,c),h,1e-8);
+    near(waterDepth(Math.sqrt(c),0,c),Math.sqrt(c),1e-8);
+    for(const down of [5,15,35]){
+      const b=(r+h)*Math.sin(down*rad),depth=waterDepth(b,b*b-c,c);
+      assert.ok(depth>=h&&depth<b);
+      near(Math.hypot(depth*Math.cos(down*rad),r+h-depth*Math.sin(down*rad)),r,1e-7);
+    }
+  }
+});
+test('individual wave bands disappear as the projected footprint grows',()=>{
+  for(const band of [.075,.22,.55,1.5,5]){
+    assert.equal(visibility(0,band),1);
+    assert.ok(visibility(.2*band,band)>visibility(.8*band,band));
+    assert.equal(visibility(band,band),0);
+    assert.equal(visibility(50,band),0);
   }
 });
 test('side projection is orthonormal and places the sightline on the left',()=>{

@@ -11,6 +11,15 @@
     return { h, dip: d / rad, span: R * Math.sin(d), drop: (R+h) * Math.sin(d)**2 };
   }
 
+  // Invert the tangent triangle independently of the reference radius.
+  // 1 - cos(d) = 2 sin²(d/2) avoids cancellation at small measured dips.
+  function radiusFromDip(ft,dip) {
+    if(!Number.isFinite(ft)||!Number.isFinite(dip)||ft<=0||dip<=0||dip>=90)return null;
+    const d=dip*rad;
+    const result=km(ft)*Math.cos(d)/(2*Math.sin(d/2)**2);
+    return Number.isFinite(result)&&result>0?result:null;
+  }
+
   // Each track is a sequence of changes. Hold each HUD value until the first
   // video frame that actually displays its replacement, including on seeks.
   function lookup(rows, tick) {
@@ -52,5 +61,5 @@
     const c=Math.cos(p), a=Math.sin(p), k=c*c-s*s;
     return (-a*c - s*Math.sqrt(1-s*s+k*x*x))/k;
   }
-  return {R,rad,km,geometry,reading,basis,horizonY};
+  return {R,rad,km,geometry,radiusFromDip,reading,basis,horizonY};
 })());
