@@ -10,7 +10,7 @@ A collection of interactive tools and visual aids for examining flat Earth and M
 | [Four Cities](four-cities-problem/README.md) | Test whether a plane can preserve all six distances between four cities. [Open the offline model](four-cities-problem/Four_Cities.html). |
 | [Solar Angular Diameter](angular-sun-size/README.md) | Compare the Sun’s apparent size over 24 hours in a flat Earth model with the observed 0.53° reference. [Download the offline simulation](https://github.com/juliusdedekind/flatearth-debunking-tools/raw/refs/heads/main/angular-sun-size/index.html). |
 | [Rainbow Optics](rainbow-optics/README.md) | Explore the geometry and color order of single and double rainbows. [Open the interactive](rainbow-optics/index.html). |
-| [Gravity Lab](gravity-lab/README.md) | Explore the Newtonian limit of general relativity, clock rates, and hover acceleration. [Open the offline model](gravity-lab/gravity-lab.html). |
+| [Gravity Lab](gravity-lab/README.md) | Explore the Newtonian limit of general relativity, clock rates, and hover acceleration. Toggle the spacetime curvature heatmap and tidal particle overlays independently. [Open the offline model](gravity-lab/gravity-lab.html). |
 | [Horizon Dip](airplane-horizon-dip/README.md) | Compare a window-seat horizon sighting with a spherical Earth, then repeat the experiment at different altitudes. [Open the offline demo](airplane-horizon-dip/Horizon_Dip.html). |
 | [Lunar Parallax](flat-earth-moon-face/README.md) | Test whether observers at different locations on a flat Earth would see the same face of the Moon. [Open the offline simulation](flat-earth-moon-face/index.html). |
 
