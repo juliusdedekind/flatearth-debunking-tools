@@ -75,6 +75,32 @@ function actionButton(){
  const info=animation?['pause','Pause transition']:saved?['reset','Restore previous settings']:fastTrial?['play','Try a fast probe']:['play','Approach Newtonian limit'];
  const btn=$('limitBtn');if(btn.lastElementChild.textContent!==info[1])btn.innerHTML=icon(info[0])+'<span>'+info[1]+'</span>';
 }
+function fieldReadouts(x){
+ const {curvature,tides}=overlays;
+ $('fieldBar').hidden=!curvature&&!tides;
+ $('curvatureRead').hidden=!curvature;
+ $('tideControls').hidden=!tides;
+ let description=overlays.grid?'Schematic grid depth follows GM/(rc²).':'Grid hidden.';
+ if(curvature){
+  const value=fmt(x.kretschmann)+' m⁻⁴';
+  $('curvatureNow').innerHTML='K = '+value;
+  $('legend').hidden=!x.kretschmann;
+  if(x.kretschmann)$('heatMarker').style.left=heatPosition(Math.log10(x.kretschmann))+'%';
+  description+=x.kretschmann?' Heatmap of spacetime curvature. K at the probe is '+plain(value)+', falling as 1/r⁶.':' Zero curvature everywhere.';
+ }
+ if(tides){
+  const value=fmt(x.radialTide)+' s⁻²';
+  $('tideNow').innerHTML=value;
+  const button=$('tideMotion'),label=(tidePaused?'Play':'Pause')+' tidal particles';
+  button.hidden=!x.radialTide;
+  if(button.title!==label){
+   button.title=label;button.setAttribute('aria-label',label);
+   button.innerHTML=icon(tidePaused?'play':'pause');
+  }
+  description+=x.radialTide?' Particle rings stretch radially and compress sideways. Radial acceleration per metre of separation is '+plain(value)+'.':' Particle rings stay circular in flat spacetime.';
+ }
+ scene.setAttribute('aria-label',$('bodyName').textContent+' illustration. '+$('fieldBadge').textContent+'. '+description);
+}
 function update(){
  const s=state,x=measure(s),p=x.src,empty=isVacuumExample(s),ns=s.index===1;
  const narrow=$('results').clientWidth<490;
@@ -89,7 +115,7 @@ function update(){
  $('subTitle').innerHTML=sub;
  $('fieldBadge').textContent=empty?'Zero field':x.weak?'Weak field':x.u<.05?'Intermediate field':'Strong field';
  $('fieldBadge').classList.toggle('weak',x.weak);
- scene.setAttribute('aria-label',$('bodyName').textContent+' illustration. '+$('fieldBadge').textContent+'. '+(gridOn?'Schematic grid depth follows GM/(rc²).':'Grid hidden.'));
+ fieldReadouts(x);
  $('mBox').hidden=$('rBox').hidden=empty;$('voidGuide').hidden=!empty;$('sBox').hidden=!ns;
  if(!empty){
   const unit=' '+p.unit;
@@ -157,7 +183,18 @@ function pressureExperiment(){
 $('pressure').oninput=pressureExperiment;$('density').oninput=pressureExperiment;
 $('resetBtn').onclick=()=>pick(state.index);
 $('limitBtn').onclick=play;
-$('meshBtn').onclick=()=>{gridOn=!gridOn;$('meshBtn').setAttribute('aria-pressed',gridOn);update()};
+for(const [key,id] of Object.entries({grid:'meshBtn',curvature:'curvatureBtn',tides:'tidesBtn'})){
+ $(id).onclick=()=>{
+  overlays[key]=!overlays[key];
+  $(id).setAttribute('aria-pressed',overlays[key]);update();
+ };
+}
+$('tideMotion').onclick=()=>{tidePaused=!tidePaused;update()};
+reducedMotion.addEventListener('change',()=>{
+ tidePaused=reducedMotion.matches;
+ if(tidePaused)tidePhase=releaseEnd;
+ update();
+});
 $('stepsBtn').onclick=()=>{
  const show=!stepsVisible();$('steps').hidden=!show;$('stepsBtn').setAttribute('aria-expanded',show);
  $('stepsBtn').firstElementChild.textContent=show?'Hide derivation':'Show derivation';
@@ -207,11 +244,40 @@ function comparison(){
   '<p class="callout">'+(x.gm?'The difference is specific to hovering. Other observables have different relativistic corrections.':'With zero source mass both accelerations vanish. A percentage difference would divide by zero.')+'</p><p>The formula assumes a nonrotating spherical exterior. For a neutron star it serves as a reference, with the spin effect reported separately.</p>');
 }
 $('clockRead').onclick=clock;
+$('curvatureRead').onclick=()=>{
+ stop();actionButton();
+ const x=measure(state);
+ showDialog('Spacetime curvature',
+  '<p>The heatmap shows the Kretschmann scalar K. It combines the components of spacetime curvature into a single measurement that all observers at the same event agree on.</p>'+
+  '<div class="formula">K = 48(GM)² / (c⁴r⁶)</div>'+
+  (x.gm?
+   '<p>The solid circle marks the probe distance r. Each dashed circle is ten times farther from the center than the last. The colors use the same logarithmic scale for every source. The white marker on the scale shows K at the probe.</p>'+
+   [1,10,100].map(factor=>sample('K at '+(factor===1?'r':factor+'r'),fmt(exteriorField(x.gm,state.r*factor).kretschmann,4)+' m⁻⁴')).join('')+
+   '<p class="callout">Double the distance from the center. The potential magnitude halves, the tidal strength falls to ⅛ and K falls to 1/64 of its original value.</p>':
+   '<p class="callout">In empty space K is zero everywhere. Zero has no logarithm, so the heatmap and color scale are hidden.</p>')+
+  '<p>The calculation uses the spherical Schwarzschild exterior. The map starts at r and fades outward. The illustration inside the circle is schematic. Spin and probe speed do not enter this calculation.</p>');
+};
+$('tideRead').onclick=()=>{
+ stop();actionButton();
+ const x=measure(state),earth=measure(initialState(3));
+ showDialog('Tidal forces in free fall',
+  '<p>Imagine releasing a ring of particles at rest relative to one another. In a frame falling radially with the center of the ring, the particles stretch apart along the radius and move together sideways. This relative acceleration is called geodesic deviation.</p>'+
+  '<div class="formula">a<sub>radial</sub> / ℓ = 2GM/r³<br>a<sub>sideways</sub> / ℓ = −GM/r³</div>'+
+  '<p>These readings give the initial relative acceleration for two particles one metre apart.</p>'+
+  sample('Along the radius',fmt(x.radialTide,4)+' m/s²')+
+  sample('Across the radius',fmt(x.transverseTide,4)+' m/s²')+
+  sample('Stretch compared with Earth’s surface',fmt(x.radialTide/earth.radialTide,4)+' ×')+
+  (x.gm?'<p class="callout">Each ring samples the same distance r. The dotted circle marks its starting shape. The animation repeats a short release with a logarithmically scaled stretch so you can see even weak tides. Use the readings to compare physical strengths.</p>':
+   '<p class="callout">In flat spacetime there is no tidal acceleration, so the rings keep their shape.</p>')+
+  '<p>The values use a spherical exterior. The animation shows local changes in separation with the field held fixed. Its timing is illustrative and independent of the probe speed and star spin.</p>');
+};
 document.querySelectorAll('[data-help]').forEach(el=>el.onclick=comparison);
 $('guideBtn').onclick=()=>showDialog('Field guide',
  '<h3>Take a trip away from a black hole</h3><p>Select <b>Black hole</b> and press <b>Approach Newtonian limit</b>. The probe moves outward and slows down. Watch the hover values converge and the highlighted equation change. The source mass stays fixed.</p>'+
  '<h3>Separate speed from gravity</h3><p>Select <b>Earth</b> and increase the probe speed. The hover values still agree closely, but the probe clock loses time. Tap the clock or any acceleration reading for the math.</p>'+
  '<h3>Explore stellar rotation</h3><p>Choose <b>Neutron star</b> and adjust its spin. The frame-dragging rate estimates how quickly local inertial frames rotate relative to distant stars. Double the distance to reduce this rate by a factor of eight.</p>'+
+ '<h3>Compare curvature and tides</h3><p>Switch on <b>Curvature</b> for a heatmap and <b>Tides</b> for rings of freely falling particles. Each works independently of the <b>Grid</b>. Tap a reading below the scene for the equations. Use the pause button to inspect a ring as it stretches.</p>'+
+ '<p>Compare <b>Earth</b> and the <b>Sun</b> at their surfaces. The Sun has stronger surface gravity, yet the relative acceleration across a metre is nearly four times greater on Earth. Try <b>Empty space</b> to see what happens when curvature vanishes.</p>'+
  '<h3>How to read the controls</h3><p>M☉, M⊕ and M☾ are the masses of the Sun, Earth and Moon. Mass and radius use logarithmic scales. We keep the probe outside the surface or at least 1.05 Schwarzschild radii from a black hole’s center. Changing mass can move that boundary.</p>'+
  '<p>Probe speed is local, with extra control near zero. The transition illustrates a sequence of settings. It does not integrate a physical trajectory.</p>'+
  '<h3>Follow the equations</h3><p>Open <b>Show derivation</b> for the weak-field expansion, the role of the geodesic equation and a separate pressure experiment. Reset restores the selected environment.</p>'+
@@ -221,6 +287,8 @@ $('sourceBtn').onclick=()=>showDialog('Model & sources',
  '<h3>Where Newton’s law works</h3><p>We highlight a weak field at GM/(rc²) &lt; 10⁻³ and slow motion at (v/c)² &lt; 10⁻³. These are teaching thresholds for small expansion parameters. The accuracy you need depends on what you measure. A field with GM/(rc²) ≥ 0.05 is labeled strong.</p>'+
  '<p>We assume a steady, isolated source, neglect Λ and use the leading spherical field. The derivation through matter also assumes small stresses and slow source motion. Far from a compact object the same leading exterior potential follows by expanding the exterior metric, even if the interior is relativistic. Vacuum alone does not imply flat spacetime.</p>'+
  '<h3>What the images mean</h3><p>The images are illustrations. The objects shrink with increasing distance. Grid depth exaggerates the local potential scale and carries no distance units. It is a visual cue, not a measured embedding or a light ray calculation. Disks and magnetic beams do not enter the model.</p>'+
+ '<h3>Curvature and tidal forces</h3><p>The heatmap uses the Kretschmann scalar K = 48(GM)²/(c⁴r⁶) in m⁻⁴. Both color and radial distance use logarithmic scales. Color saturates below 10⁻⁸⁴ m⁻⁴. The solid contour tracks the selected r as the illustration changes size.</p>'+
+ '<p>In a radially falling frame the tidal accelerations per unit separation are +2GM/r³ along the radius and −GM/r³ in both transverse directions. The rings show one radial and one transverse direction. Each release starts with zero relative speed and uses the initial acceleration for a short time. We compress the range of amplitudes while preserving the two-to-one stretch and squeeze ratio. Both overlays omit spin corrections.</p>'+
  '<h3>Neutron-star approximation</h3><p>A 12 km star has an illustrative moment of inertia I = 0.35 MR² and spin frequency f. With J = 2πIf, our first-order estimate is ω ≈ 2GJ/(c²r³). The rate shown is ω/(2π). The grid twist is schematic. We omit deformation, higher spin orders and stellar structure. The clock and hover readouts retain the nonrotating Schwarzschild reference.</p>'+
  '<h3>Constants and examples</h3><p>We use c = 299,792,458 m/s, G = 6.67430 × 10⁻¹¹ m³ kg⁻¹ s⁻² and tabulated gravitational parameters GM. The default radii are 6,371 km for Earth, 1,737.4 km for the Moon and 695,700 km for the Sun. Adjusted masses at those radii are thought experiments.</p>'+
  '<h3>Further reading</h3><ul>'+
@@ -228,6 +296,8 @@ $('sourceBtn').onclick=()=>showDialog('Model & sources',
  ['https://www.physics.umd.edu/grt/taj/675a/notes.html','University of Maryland · Pressure and curvature'],
  ['https://www.astro.princeton.edu/~jeremy/ast520/heap.pdf','Princeton · Stationary observers in Schwarzschild spacetime'],
  ['https://ctqm.colorado.edu/~ajsh/courses/bh/schwp.html','University of Colorado · Schwarzschild clocks'],
+ ['https://people.tamu.edu/~c-pope/GravPhys2023/grav-phys2023-part.pdf#page=134','Texas A&M · Kretschmann scalar'],
+ ['https://sites.science.oregonstate.edu/physics/coursewikis/GGR/book/ggr/schwcon.html','Oregon State University · Tidal forces'],
  ['https://ssd.jpl.nasa.gov/astro_par.html','NASA JPL · Astrodynamic parameters'],
  ['https://ssd.jpl.nasa.gov/sats/phys_par/sep.html','NASA JPL · Satellite parameters'],
  ['https://heasarc.gsfc.nasa.gov/docs/nicer/science_nuggets/20240905.html','NASA NICER · Neutron-star scales'],

@@ -15,6 +15,8 @@
 <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/></symbol>
 <symbol id="contract" viewBox="0 0 24 24"><path d="M8 4v5H3m18 0h-5V4m0 16v-5h5M3 15h5v5"/></symbol>
 <symbol id="grid" viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 11-6zM1 13l11 6 11-6M6.5 6l11 6m0-6-11 6"/></symbol>
+<symbol id="heat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="2.6"/></symbol>
+<symbol id="particles" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="6" stroke-width="3" stroke-dasharray=".1 4.15" transform="rotate(-30 12 12)"/></symbol>
 <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2.5"/></symbol>
 <symbol id="reset" viewBox="0 0 24 24"><path d="M3.5 11a8.5 8.5 0 1 1 2.1 7M3.5 4.5v6.8h6.8"/></symbol>
 <symbol id="tune" viewBox="0 0 24 24"><path d="M2 6h3m5 0h12M2 18h11m5 0h4M2 12h10m5 0h5"/><circle cx="7.5" cy="6" r="2.3"/><circle cx="14.5" cy="12" r="2.3"/><circle cx="15.5" cy="18" r="2.3"/></symbol>
@@ -41,13 +43,28 @@
 <section id="visual" class="panel">
 <div id="sky">
 <canvas id="view" aria-label="Illustration of the source and a schematic field grid" role="img"></canvas>
+<canvas id="tidalView" aria-hidden="true" hidden></canvas>
 <div class="titleBlock"><div><h2 id="bodyName">Black hole</h2><p id="subTitle"></p></div><span id="fieldBadge" class="badge"></span></div>
 <div class="sceneBottom">
 <button class="time" id="clockRead" aria-label="Explain the probe clock">
 <svg class="icon"><use href="#clock"/></svg>
 <span>Clock lag <strong id="lag"></strong></span>
 </button>
+<div class="overlays" role="group" aria-label="Scene overlays">
 <button id="meshBtn" class="glass" aria-pressed="true" aria-label="Show field grid" title="Toggle the schematic field grid"><svg class="icon"><use href="#grid"/></svg>Grid</button>
+<button id="curvatureBtn" class="glass" aria-pressed="false" aria-label="Spacetime curvature heatmap" title="Spacetime curvature heatmap"><svg class="icon"><use href="#heat"/></svg>Curvature</button>
+<button id="tidesBtn" class="glass" aria-pressed="false" aria-label="Tides – tidal particles" title="Tidal forces on freely falling particles"><svg class="icon"><use href="#particles"/></svg>Tides</button>
+</div>
+</div>
+</div>
+<div id="fieldBar" hidden>
+<button id="curvatureRead" hidden title="Explain the curvature heatmap">
+<span class="fieldValue"><span class="metric">Curvature at r <svg class="icon"><use href="#info"/></svg></span><strong id="curvatureNow"></strong></span>
+<span id="legend"><span id="spectrum"><i id="heatMarker"></i></span><span class="row"><span>10<sup>−84</sup></span><span>10<sup>−49</sup></span><span>10<sup>−14</sup></span></span></span>
+</button>
+<div id="tideControls" hidden>
+<button id="tideRead" class="fieldValue" title="Explain the tidal particles"><span class="metric">Radial stretch at r <svg class="icon"><use href="#info"/></svg></span><strong id="tideNow"></strong></button>
+<button id="tideMotion" class="iconBtn" aria-label="Pause tidal particles" title="Pause tidal particles"><svg class="icon"><use href="#pause"/></svg></button>
 </div>
 </div>
 <div id="results">

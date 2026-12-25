@@ -3,8 +3,10 @@ const atlas = new Image();
 atlas.src='cosmos.png';
 const scene=document.getElementById('view');
 const stageCtx=scene.getContext('2d');
+const tidalView=document.getElementById('tidalView');
 const thumbs=[];
-let gridOn=true, nextPaint=null, pictureState, pictureData;
+const overlays={grid:true,curvature:false,tides:false};
+let nextPaint=null, pictureState, pictureData;
 const subImage = (ctx,index,left,top,w,h) => {
  const cell=atlas.naturalWidth/2,row=atlas.naturalHeight/3;
  ctx.drawImage(atlas,cell*(index%2)+2,row*Math.floor(index/2)+2,cell-4,row-4,left,top,w,h);
@@ -52,9 +54,22 @@ function sky(width,height,d){
  }
  ctx.globalAlpha=1;
 }
-function drawBody(ctx,w,h,d,s,data){
- if(!atlas.naturalWidth)return;
+function sceneLayout(w,h,s,data){
  const i=s.index,space=i===5;
+ const level=space?0:Math.max(0,Math.log10(s.r/data.lower));
+ const scale=1-.60*(1-Math.exp(-.34*level));
+ const maxH=[1.08,1.02,.655,.642,.636,1.38][i];
+ const H=space?Math.max(w*.72,h*1.24):Math.min(h*maxH,w*(i<2?.77:.52))*scale;
+ const X=w*.5,Y=h*((i===0?.458:i===1?.451:.46)+(w<600?.034:0));
+ const radius=H*[.24,.216,.419,.433,.41,0][i];
+ const ringSize=Math.min(20,w*.04,h*.054);
+ // The inner contour marks the selected r. Leave room for a stretched ring.
+ const contour=space?Math.min(w*.27,h*.38):radius+ringSize*1.92;
+ return {w,h,H,W:1.5*H,X,Y,radius,contour,ringSize};
+}
+function drawBody(ctx,layout,i){
+ if(!atlas.naturalWidth)return;
+ const {w,h,H,W,X,Y,radius}=layout,space=i===5;
  const key=i+':'+atlas.naturalWidth;
  if(key!==objectKey){
   objectKey=key;
@@ -70,11 +85,6 @@ function drawBody(ctx,w,h,d,s,data){
   }
   ctx2.globalCompositeOperation='source-over';
  }
- const level=space?0:Math.max(0,Math.log10(s.r/data.lower));
- const scale=1-.60*(1-Math.exp(-.34*level));
- const maxH=[1.08,1.02,.655,.642,.636,1.38][i];
- const H=space?Math.max(w*.72,h*1.24):Math.min(h*maxH,w*(i<2?.77:.52))*scale;
- const W=1.5*H,X=w*.5,Y=h*((i===0?.458:i===1?.451:.46)+(w<600?.034:0));
  ctx.save();
  if(space){ctx.globalAlpha=.85}
  if(i===0){
@@ -82,7 +92,6 @@ function drawBody(ctx,w,h,d,s,data){
   a.addColorStop(0,'#000');a.addColorStop(.64,'#000');a.addColorStop(1,'#0000');ctx.fillStyle=a;ctx.fillRect(0,0,w,h);
  }
  if(i>0&&!space){
-  const radius=H*[0,.216,.419,.433,.41][i];
   ctx.fillStyle='#010208';ctx.beginPath();ctx.arc(X-(i===3?.007:0)*H,Y-(i===3||i===2?.02:0)*H,radius,0,Math.PI*2);ctx.fill();
  }
  ctx.globalCompositeOperation='screen';ctx.drawImage(objectLayer,X-W/2,Y-H/2,W,H);
@@ -90,7 +99,7 @@ function drawBody(ctx,w,h,d,s,data){
 }
 // A perspective mesh is a qualitative indicator of local compactness, not an embedding.
 function drawGrid(ctx,w,h,s,data){
- if(!gridOn)return;
+ if(!overlays.grid)return;
  const power=Math.min(1,Math.log1p(120*data.u)/Math.log(32));
  const sx=Math.max(w/19,h/9.8),cy=h*.747,depth=h*(.36*power);
  const tilt=.286,expansion=.054,twist=s.f/500*power*1.15;
@@ -123,6 +132,106 @@ function drawGrid(ctx,w,h,s,data){
  }
  ctx.restore();
 }
+// Fixed log10(K / m⁻⁴) stops shared by the field and its legend.
+const heatStops=[
+ [-84,[45,52,112]],[-62,[71,74,178]],[-52,[62,113,232]],[-47,[40,171,242]],
+ [-43,[57,232,211]],[-34,[121,145,255]],[-28,[177,100,253]],[-24,[241,89,180]],
+ [-20,[255,105,65]],[-17,[255,180,63]],[-14,[255,244,178]]
+];
+const heatMin=heatStops[0][0],heatMax=heatStops[heatStops.length-1][0];
+const heatPosition=exponent=>100*Math.max(0,Math.min(1,(exponent-heatMin)/(heatMax-heatMin)));
+document.getElementById('spectrum').style.background='linear-gradient(to right,'+
+ heatStops.map(([e,rgb])=>'rgb('+rgb+') '+heatPosition(e)+'%').join(',')+')';
+function heatColor(exponent,alpha){
+ const i=heatStops.findIndex(([e])=>e>=exponent);
+ if(i===-1)return 'rgba('+heatStops[heatStops.length-1][1]+','+alpha+')';
+ if(i===0)return 'rgba('+heatStops[0][1]+','+alpha+')';
+ const [lo,a]=heatStops[i-1],[hi,b]=heatStops[i];
+ const rgb=a.map((value,k)=>Math.round(value+(b[k]-value)*(exponent-lo)/(hi-lo)));
+ return 'rgba('+rgb+','+alpha+')';
+}
+function drawCurvature(ctx,layout,K){
+ if(!overlays.curvature||!K)return;
+ const {w,h,X,Y,contour,ringSize}=layout;
+ // The image is illustrative. Outside the probe contour each equal step
+ // means ten times the radius, so log10(K) decreases by six per step.
+ const step=(w/2-contour-12)/2.45,base=Math.log10(K);
+ const inner=contour-1.55*ringSize,outer=contour+3*step;
+ const heat=ctx.createRadialGradient(X,Y,inner,X,Y,outer);
+ heat.addColorStop(0,heatColor(base,0));
+ for(let k=0;k<=60;k++){
+  const decades=k/20,offset=(contour+decades*step-inner)/(outer-inner);
+  heat.addColorStop(Math.min(1,offset),heatColor(base-6*decades,.8*(1-decades/3)**1.35));
+ }
+ ctx.save();
+ ctx.fillStyle=heat;ctx.fillRect(0,0,w,h);
+ const small=step<48;
+ ctx.font='500 '+(small?10:12)+'px "Segoe UI",sans-serif';
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ for(let j=0;j<=2;j++){
+  const r=contour+step*j;
+  ctx.strokeStyle=j?'#e3eaff61':'#fff4dfc9';ctx.lineWidth=j?1:1.25;
+  ctx.setLineDash(j?[3,5]:[]);
+  ctx.beginPath();ctx.arc(X,Y,r,0,Math.PI*2);ctx.stroke();
+  if(j===2&&step<33)continue;
+  const label=['r','10r','100r'][j],width=ctx.measureText(label).width+(small?7:12);
+  ctx.fillStyle='#060b1ee6';ctx.beginPath();ctx.roundRect(X+r-width/2,Y-9,width,18,6);ctx.fill();
+  ctx.fillStyle='#f4f8ff';ctx.fillText(label,X+r,Y);
+ }
+ ctx.restore();
+}
+
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const releaseEnd=.72;
+let tidePaused=reducedMotion.matches,tideFrame=null,tideLayout,lastTick=null;
+let tidePhase=tidePaused?releaseEnd:.5;
+function drawTides(now){
+ const {X,Y,contour,ringSize,w,h}=tideLayout;
+ const ctx=tidalView.getContext('2d'),rate=pictureData.radialTide;
+ ctx.clearRect(0,0,w,h);
+ if(!tidePaused&&rate){
+  if(lastTick!==null)tidePhase=(tidePhase+Math.max(0,Math.min(80,now-lastTick))/3600)%1;
+  lastTick=now;
+  tideFrame=requestAnimationFrame(drawTides);
+ }
+ // A short, local release from rest: displacement ∝ (relative acceleration) t².
+ // Compress the strength range for display and preserve the +2 : −1 ratio.
+ const elapsed=Math.min(1,tidePhase/releaseEnd);
+ const stretch=.88*Math.log1p(rate/1e-18)/Math.log1p(1e27)*elapsed**2;
+ const radial=ringSize*(1+stretch),across=ringSize*(1-stretch/2);
+ const fade=rate&&!tidePaused?Math.min(1,tidePhase/.08,(1-tidePhase)/.12):1;
+ for(const side of [0,Math.PI])for(const tilt of [-.49,.49]){
+  const angle=side+tilt;
+  ctx.save();
+  ctx.translate(X+contour*Math.cos(angle),Y+contour*Math.sin(angle));
+  ctx.rotate(angle);
+  ctx.strokeStyle='#f0ffffaa';ctx.setLineDash([2,3]);
+  ctx.beginPath();ctx.arc(0,0,ringSize,0,2*Math.PI);ctx.stroke();
+  ctx.setLineDash([]);ctx.globalAlpha=fade;
+  ctx.fillStyle='#b4fff1';ctx.strokeStyle='#052e3b';ctx.lineWidth=1.2;
+  ctx.beginPath();
+  for(let k=0;k<16;k++){
+   const t=k*Math.PI/8,x=radial*Math.cos(t),y=across*Math.sin(t);
+   const dot=Math.min(2.35,ringSize*.14);
+   ctx.moveTo(x+dot,y);ctx.arc(x,y,dot,0,Math.PI*2);
+  }
+  ctx.stroke();ctx.shadowColor='#42ffde';ctx.shadowBlur=5;ctx.fill();
+  ctx.restore();
+ }
+}
+function syncTides(layout,d){
+ if(tideFrame!==null)cancelAnimationFrame(tideFrame);
+ tideFrame=null;
+ tidalView.hidden=!overlays.tides;
+ if(!overlays.tides){lastTick=null;return}
+ if(tidalView.width!==scene.width||tidalView.height!==scene.height){
+  tidalView.width=scene.width;tidalView.height=scene.height;
+ }
+ tidalView.getContext('2d').setTransform(d,0,0,d,0,0);
+ tideLayout=layout;
+ if(tidePaused||!pictureData.radialTide)lastTick=null;
+ drawTides(performance.now());
+}
 function paint(){
  nextPaint=null;if(!pictureState)return;
  const box=scene.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);
@@ -133,12 +242,15 @@ function paint(){
  ctx.setTransform(d,0,0,d,0,0);
  sky(w,h,d);ctx.drawImage(background,0,0,w,h);
  const i=pictureState.index;
- if(i===5)drawBody(ctx,w,h,d,pictureState,pictureData);
+ const layout=sceneLayout(w,h,pictureState,pictureData);
+ if(i===5)drawBody(ctx,layout,i);
  drawGrid(ctx,w,h,pictureState,pictureData);
- if(i!==5)drawBody(ctx,w,h,d,pictureState,pictureData);
+ if(i!==5)drawBody(ctx,layout,i);
+ drawCurvature(ctx,layout,pictureData.kretschmann);
  const fade=ctx.createLinearGradient(0,0,0,h);
  fade.addColorStop(0,'#0306106e');fade.addColorStop(.24,'#03061000');fade.addColorStop(.75,'#03061000');fade.addColorStop(1,'#080a16bd');
  ctx.fillStyle=fade;ctx.fillRect(0,0,w,h);
+ syncTides(layout,d);
 }
 function draw(s,x){pictureState=s;pictureData=x;if(nextPaint===null)nextPaint=requestAnimationFrame(paint)}
 atlas.addEventListener('load',()=>{previews();paint()});

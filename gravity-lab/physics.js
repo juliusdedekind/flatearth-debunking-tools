@@ -20,6 +20,12 @@ function initialState(index){
  const {rs,lower}=limits(index,mass);
  return {index,mass,r:index===0 ? 3*rs : lower,b:source.v,f:source.spin||0};
 }
+// Schwarzschild exterior. Tidal eigenvalues are relative accelerations
+// per metre in an orthonormal frame falling radially (s⁻²).
+function exteriorField(gm,r){
+ const q=gm/r**3;
+ return {kretschmann:48*(q/(c*c))**2,radialTide:2*q,transverseTide:-q};
+}
 function measure(s){
  const src=examples[s.index],{r,b,mass,f}=s,gm=mass*src.gm;
  const u=gm/(r*c*c), v2=b*b, lapse=Math.sqrt(1-2*u), motion=Math.sqrt(1-v2);
@@ -30,7 +36,7 @@ function measure(s){
  const difference=gm ? gravityLag/lapse : null;
  const I=.35*(gm/G)*Math.pow(src.radius||0,2);
  const dragHz=(2*G*I*f)/(c*c*r**3);
- return {src,gm,u,weak:u<.001,slow:v2<.001,lapse,motion,gravityLag,speedLag,lag,aN,aGR,difference,dragHz, ...limits(s.index,mass)};
+ return {src,gm,u,weak:u<.001,slow:v2<.001,lapse,motion,gravityLag,speedLag,lag,aN,aGR,difference,dragHz, ...limits(s.index,mass), ...exteriorField(gm,r)};
 }
 function fluid(rho,w){
  const energy=rho*c*c;
@@ -47,4 +53,4 @@ function interpolate(a,b,t){
  const k=t*t*(3-2*t);
  return {...a,r:a.r*Math.pow(b.r/a.r,k),b:a.b+(b.b-a.b)*k};
 }
-if(typeof module!=='undefined')module.exports={c,G,examples,limits,initialState,measure,interpolate,targetState,fluid};
+if(typeof module!=='undefined')module.exports={c,G,examples,limits,initialState,measure,exteriorField,interpolate,targetState,fluid};
