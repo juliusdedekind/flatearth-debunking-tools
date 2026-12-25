@@ -24,6 +24,21 @@ header{border-bottom:1px solid #222634;background:#0b0e16bc}
 .stage{display:grid;grid-template-columns:minmax(0,1.86fr) minmax(348px,1fr);gap:var(--gap)}
 .panel{background:var(--panel);border-radius:18px;border:1px solid var(--stroke);min-width:0;overflow:hidden}
 #visual{display:flex;flex-direction:column;background:#10131e;container-type:inline-size}
+.cameraBar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 3.7%;border-bottom:1px solid var(--stroke)}
+.viewSwitch{display:flex;gap:2px;padding:3px;border-radius:11px;border:1px solid #2d3043;background:#090c15}
+.viewSwitch button,#cameraRead{min-height:32px;font-size:.86rem;color:var(--muted);gap:7px}
+.viewSwitch button{padding:0 13px;border-radius:7px;font-weight:500}
+.viewSwitch button:hover,#cameraRead:hover{color:white}
+.viewSwitch .icon{width:17px;height:17px}
+.viewSwitch button[aria-pressed=true]{background:#30294b;color:#ede8ff;box-shadow:inset 0 0 0 1px #ba9cff42}
+.viewSwitch button[aria-pressed=true] .icon{color:#c5adff}
+#cameraRead{font-variant-numeric:tabular-nums}
+#cameraRead strong{font-size:.93rem;font-weight:530;color:#eeeaff;white-space:nowrap}
+#cameraRead sup{font-size:.7em;line-height:0}
+#cameraRead .icon{width:15px;height:15px}
+#sky.probe .titleBlock p,#sky.probe .time{color:#f7f8ff;text-shadow:0 1px 4px #000,0 0 8px #000}
+#sky.probe .glass[aria-pressed=false]{background:#0d101edf;color:#d6d8e5}
+#viewHint{position:absolute;top:calc(50% + 23px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#030610ae;border-radius:6px;padding:4px 7px;pointer-events:none;font-size:.79rem;color:#c4cce5}
 #sky{position:relative;flex:1 0 auto;isolation:isolate;min-height:clamp(316px,26.6vw,403px);background:#070911;overflow:hidden}
 #view,#tidalView{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .titleBlock,.sceneBottom{position:absolute;left:3.7%;right:3.7%}
@@ -187,6 +202,11 @@ body:has(dialog[open]){overflow:hidden}
  .readout{align-items:center;padding-left:0}
 }
 @container (max-width: 530px){
+ .cameraBar{padding:8px 3%}
+ .viewSwitch button{padding:0 9px;font-size:.81rem;gap:5px}
+ #cameraRead{display:grid;gap:2px;text-align:right;font-size:.73rem}
+ #cameraRead strong{font-size:.82rem}
+ #cameraRead .icon{display:none}
  .time{text-align:left;line-height:1.45;font-size:.78rem;flex:none}
  .time strong{display:block;padding:0}
  .time .icon{display:none}
@@ -197,11 +217,15 @@ body:has(dialog[open]){overflow:hidden}
  #fieldBar .metric{font-size:.8rem}
 }
 @container (max-width: 400px){
+ #viewHint{font-size:.71rem;padding:3px 5px}
+ .viewSwitch .icon{display:none}
  .overlays .icon{display:none}
  .overlays .glass{font-size:.775rem;padding:0 8px}
  #tideControls{gap:8px}
 }
 @container (max-width: 337px){
+ .viewSwitch button{font-size:.745rem;padding:0 6px}
+ #cameraRead strong{font-size:.76rem}
  .overlays .glass{padding:0 6px}
  .overlays{gap:3px}
  #tideRead{flex-direction:column}

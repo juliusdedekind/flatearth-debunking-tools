@@ -6,6 +6,7 @@ const stageCtx=scene.getContext('2d');
 const tidalView=document.getElementById('tidalView');
 const thumbs=[];
 const overlays={grid:true,curvature:false,tides:false};
+let probeView=false;
 let nextPaint=null, pictureState, pictureData;
 const subImage = (ctx,index,left,top,w,h) => {
  const cell=atlas.naturalWidth/2,row=atlas.naturalHeight/3;
@@ -59,13 +60,35 @@ function sceneLayout(w,h,s,data){
  const level=space?0:Math.max(0,Math.log10(s.r/data.lower));
  const scale=1-.60*(1-Math.exp(-.34*level));
  const maxH=[1.08,1.02,.655,.642,.636,1.38][i];
- const H=space?Math.max(w*.72,h*1.24):Math.min(h*maxH,w*(i<2?.77:.52))*scale;
- const X=w*.5,Y=h*((i===0?.458:i===1?.451:.46)+(w<600?.034:0));
- const radius=H*[.24,.216,.419,.433,.41,0][i];
+ const size=space?Math.max(w*.72,h*1.24):Math.min(h*maxH,w*(i<2?.77:.52));
+ const H=size*scale;
+ const X=w*.5,Y=probeView?h*.5:h*((i===0?.458:i===1?.451:.46)+(w<600?.034:0));
+ const atSurface=size*[.24,.216,.419,.433,.41,0][i],radius=atSurface*scale;
  const ringSize=Math.min(20,w*.04,h*.054);
- // The inner contour marks the selected r. Leave room for a stretched ring.
- const contour=space?Math.min(w*.27,h*.38):radius+ringSize*1.92;
+ // In Overview the marker and inner contour share a compressed radial axis.
+ // At the surface the marker touches the limb, then moves outward as r grows.
+ const start=atSurface*(i===0?1.05:1);
+ const contour=space||probeView?Math.min(w*.28,h*.36):
+  start+(w*.36-start)*Math.log1p(2.5*level)/Math.log(16);
  return {w,h,H,W:1.5*H,X,Y,radius,contour,ringSize};
+}
+function drawProbeMarker(ctx,{X,Y,radius,contour}){
+ const x=X-contour;
+ ctx.save();
+ ctx.lineWidth=1.25;ctx.strokeStyle='#c7faf5';ctx.shadowColor='#020410';ctx.shadowBlur=4;
+ if(contour>radius+8){
+  ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(X-radius,Y);ctx.lineTo(x,Y);ctx.stroke();ctx.setLineDash([]);
+ }
+ const compact=x<70;
+ const tx=compact?x:x-40,ty=compact?Y-26:Y;
+ ctx.beginPath();ctx.moveTo(x,Y);ctx.lineTo(tx,ty);ctx.stroke();
+ ctx.fillStyle='#091824ed';ctx.beginPath();ctx.roundRect(tx-23,ty-10,46,20,7);ctx.fill();
+ ctx.fillStyle='#bcfff2';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.font='600 12px "Segoe UI",sans-serif';ctx.fillText('Probe',tx,ty);
+ ctx.fillStyle='#091824';ctx.beginPath();ctx.arc(x,Y,7,0,2*Math.PI);ctx.fill();ctx.stroke();
+ ctx.shadowBlur=7;ctx.shadowColor='#4bfadc';ctx.fillStyle='#82ffde';
+ ctx.beginPath();ctx.arc(x,Y,3.5,0,2*Math.PI);ctx.fill();
+ ctx.restore();
 }
 function drawBody(ctx,layout,i){
  if(!atlas.naturalWidth)return;
@@ -173,7 +196,7 @@ function drawCurvature(ctx,layout,K){
   ctx.strokeStyle=j?'#e3eaff61':'#fff4dfc9';ctx.lineWidth=j?1:1.25;
   ctx.setLineDash(j?[3,5]:[]);
   ctx.beginPath();ctx.arc(X,Y,r,0,Math.PI*2);ctx.stroke();
-  if(j===2&&step<33)continue;
+  if((j===2&&step<33)||(j===1&&step<20))continue;
   const label=['r','10r','100r'][j],width=ctx.measureText(label).width+(small?7:12);
   ctx.fillStyle='#060b1ee6';ctx.beginPath();ctx.roundRect(X+r-width/2,Y-9,width,18,6);ctx.fill();
   ctx.fillStyle='#f4f8ff';ctx.fillText(label,X+r,Y);
@@ -200,7 +223,9 @@ function drawTides(now){
  const stretch=.88*Math.log1p(rate/1e-18)/Math.log1p(1e27)*elapsed**2;
  const radial=ringSize*(1+stretch),across=ringSize*(1-stretch/2);
  const fade=rate&&!tidePaused?Math.min(1,tidePhase/.08,(1-tidePhase)/.12):1;
- for(const side of [0,Math.PI])for(const tilt of [-.49,.49]){
+ const maxOffset=h*(w>500&&contour>w*.21?.138:.18);
+ const inclination=Math.asin(Math.min(.56,maxOffset/contour));
+ for(const side of [0,Math.PI])for(const tilt of [-inclination,inclination]){
   const angle=side+tilt;
   ctx.save();
   ctx.translate(X+contour*Math.cos(angle),Y+contour*Math.sin(angle));
@@ -243,13 +268,22 @@ function paint(){
  sky(w,h,d);ctx.drawImage(background,0,0,w,h);
  const i=pictureState.index;
  const layout=sceneLayout(w,h,pictureState,pictureData);
+ const hint=document.getElementById('viewHint');
+ const opticalRadius=projectedRadius(pictureData.angularRadius,h);
+ const message=!probeView||i===5?'':opticalRadius<.5?'Under 1 pixel':
+  i===0&&opticalRadius>=Math.hypot(w,h)/2?'Shadow fills view':'';
+ if(hint.textContent!==message)hint.textContent=message;
+ hint.hidden=!message;
  if(i===5)drawBody(ctx,layout,i);
+ else if(probeView)drawProbeScene(ctx,layout,d,pictureState,pictureData);
  drawGrid(ctx,w,h,pictureState,pictureData);
- if(i!==5)drawBody(ctx,layout,i);
+ if(i!==5&&!probeView)drawBody(ctx,layout,i);
  drawCurvature(ctx,layout,pictureData.kretschmann);
  const fade=ctx.createLinearGradient(0,0,0,h);
- fade.addColorStop(0,'#0306106e');fade.addColorStop(.24,'#03061000');fade.addColorStop(.75,'#03061000');fade.addColorStop(1,'#080a16bd');
+ fade.addColorStop(0,probeView?'#030610d9':'#0306106e');fade.addColorStop(probeView?.36:.24,'#03061000');
+ fade.addColorStop(.72,'#03061000');fade.addColorStop(1,probeView?'#080a16ea':'#080a16bd');
  ctx.fillStyle=fade;ctx.fillRect(0,0,w,h);
+ if(!probeView&&i!==5)drawProbeMarker(ctx,layout);
  syncTides(layout,d);
 }
 function draw(s,x){pictureState=s;pictureData=x;if(nextPaint===null)nextPaint=requestAnimationFrame(paint)}

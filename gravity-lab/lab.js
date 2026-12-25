@@ -1,7 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const icon=name=>'<svg aria-hidden="true" class="icon"><use href="#'+name+'"/></svg>';
-const round=(n,digits=3)=>Number(n.toPrecision(digits));
 const number=(n,digits=3)=>n.toLocaleString('en-US',{maximumSignificantDigits:digits});
 function fmt(n,digits=3,hi=1e5,lo=.001) {
  if(n===0)return '0';
@@ -13,6 +12,8 @@ function fmt(n,digits=3,hi=1e5,lo=.001) {
 }
 function plain(html){return html.replaceAll('<sup>','^').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ')}
 const distance=(m,n=4)=>fmt(m/1000,n,1e7)+' km';
+const altitudeText=m=>m>0&&m<1000?number(m,4)+' m':distance(m,5);
+const apparentSize=x=>number(360*x.angularRadius/Math.PI,4)+'°';
 function speed(b){return b===0?'0 c':b<.001?fmt(b*c/1000,4)+' km/s':number(b,4)+' c'}
 function duration(t){
  if(!t)return '0 s';
@@ -75,7 +76,23 @@ function actionButton(){
  const info=animation?['pause','Pause transition']:saved?['reset','Restore previous settings']:fastTrial?['play','Try a fast probe']:['play','Approach Newtonian limit'];
  const btn=$('limitBtn');if(btn.lastElementChild.textContent!==info[1])btn.innerHTML=icon(info[0])+'<span>'+info[1]+'</span>';
 }
-function fieldReadouts(x){
+function cameraReadout(s,x){
+ const empty=isVacuumExample(s);
+ $('sky').classList.toggle('probe',probeView);
+ $('overviewBtn').setAttribute('aria-pressed',!probeView);
+ $('probeBtn').setAttribute('aria-pressed',probeView);
+ $('cameraRead').hidden=empty;
+ if(empty)return 'No central body.';
+ $('positionLabel').textContent=x.altitude===null?'Radius':'Altitude';
+ const value=x.altitude===null?fmt(s.r/x.rs,5)+' rₛ':altitudeText(x.altitude);
+ $('positionNow').innerHTML=value;
+ const position=plain(value)+(x.altitude===null?' from center':' above surface');
+ $('cameraRead').setAttribute('aria-label','Explain camera and probe position, '+position);
+ if(!probeView)return 'Overview. Probe marker at '+position+'.';
+ $('subTitle').textContent=(s.index===0?'Shadow diameter ':'Apparent diameter ')+apparentSize(x);
+ return 'Probe view looking inward, '+position+'. '+$('subTitle').textContent+'.';
+}
+function fieldReadouts(x,position){
  const {curvature,tides}=overlays;
  $('fieldBar').hidden=!curvature&&!tides;
  $('curvatureRead').hidden=!curvature;
@@ -99,7 +116,7 @@ function fieldReadouts(x){
   }
   description+=x.radialTide?' Particle rings stretch radially and compress sideways. Radial acceleration per metre of separation is '+plain(value)+'.':' Particle rings stay circular in flat spacetime.';
  }
- scene.setAttribute('aria-label',$('bodyName').textContent+' illustration. '+$('fieldBadge').textContent+'. '+description);
+ scene.setAttribute('aria-label',$('bodyName').textContent+'. '+position+' '+$('fieldBadge').textContent+'. '+description);
 }
 function update(){
  const s=state,x=measure(s),p=x.src,empty=isVacuumExample(s),ns=s.index===1;
@@ -115,7 +132,7 @@ function update(){
  $('subTitle').innerHTML=sub;
  $('fieldBadge').textContent=empty?'Zero field':x.weak?'Weak field':x.u<.05?'Intermediate field':'Strong field';
  $('fieldBadge').classList.toggle('weak',x.weak);
- fieldReadouts(x);
+ fieldReadouts(x,cameraReadout(s,x));
  $('mBox').hidden=$('rBox').hidden=empty;$('voidGuide').hidden=!empty;$('sBox').hidden=!ns;
  if(!empty){
   const unit=' '+p.unit;
@@ -140,7 +157,7 @@ function update(){
 }
 function stop(){if(animation)cancelAnimationFrame(animation);animation=null}
 function play(){
- if(animation){stop();actionButton();return}
+ if(animation){stop();update();return}
  if(saved){state=saved;saved=null;update();return}
  const a={...state},b=targetState(a);
  if(a.r===b.r&&a.b===b.b)b.b=.9;
@@ -155,21 +172,21 @@ function play(){
  animation=requestAnimationFrame(frame);actionButton();
 }
 function change(id){
- const p=examples[state.index],t=Number($(id).value)/Number($(id).max);
+ const input=$(id),step=input.valueAsNumber,steps=Number(input.max);
  stop();saved=null;
  if(id==='m'){
-  let q=p.min*(p.max/p.min)**t;
-  if(Math.round(10000*Math.log(p.mass/p.min)/Math.log(p.max/p.min))===Number($('m').value))q=p.mass;
-  state.mass=round(q,6);
+  state.mass=massAtStep(examples[state.index],step,steps);
   const {lower,upper}=limits(state.index,state.mass);
   state.r=Math.max(lower,Math.min(upper,state.r));
  }else if(id==='r'){
-  state.r=limits(state.index,state.mass).lower*10**(6*t);
- }else if(id==='v')state.b=round(.99*t**3,5);
- else if(id==='s')state.f=Number($('s').value);
+  state.r=limits(state.index,state.mass).lower*10**(6*(step/steps));
+ }else if(id==='v')state.b=speedAtStep(step,steps);
+ else if(id==='s')state.f=step;
  update();
 }
 for(const id of ['m','r','v','s'])$(id).addEventListener('input',()=>change(id));
+// Refresh the full-resolution texture after a drag.
+for(const event of ['pointerup','pointercancel'])$('r').addEventListener(event,()=>draw(state,measure(state)));
 function pressureExperiment(){
  const p=$('pressure'),w=Number(p.value)/900,density=$('density'),rho=10**(Number(density.value)/100);
  const data=fluid(rho,w);
@@ -183,6 +200,8 @@ function pressureExperiment(){
 $('pressure').oninput=pressureExperiment;$('density').oninput=pressureExperiment;
 $('resetBtn').onclick=()=>pick(state.index);
 $('limitBtn').onclick=play;
+$('overviewBtn').onclick=()=>{probeView=false;update()};
+$('probeBtn').onclick=()=>{probeView=true;update()};
 for(const [key,id] of Object.entries({grid:'meshBtn',curvature:'curvatureBtn',tides:'tidesBtn'})){
  $(id).onclick=()=>{
   overlays[key]=!overlays[key];
@@ -244,6 +263,24 @@ function comparison(){
   '<p class="callout">'+(x.gm?'The difference is specific to hovering. Other observables have different relativistic corrections.':'With zero source mass both accelerations vanish. A percentage difference would divide by zero.')+'</p><p>The formula assumes a nonrotating spherical exterior. For a neutron star it serves as a reference, with the spin effect reported separately.</p>');
 }
 $('clockRead').onclick=clock;
+$('cameraRead').onclick=()=>{
+ stop();actionButton();
+ const x=measure(state),bh=state.index===0,ns=state.index===1;
+ showDialog('Probe position and view',
+  '<p><b>Overview</b> places the probe on a compressed distance scale. <b>Probe view</b> looks straight toward the center from the selected radius through a camera with a fixed 110° vertical field of view.</p>'+
+  sample('Distance from center',distance(state.r,7))+
+  (bh?sample('Horizon radius',distance(x.rs,6))+sample('Position',fmt(state.r/x.rs,6)+' rₛ'):
+   sample('Surface radius',distance(x.src.radius,6))+sample('Altitude above surface',altitudeText(x.altitude)))+
+  sample(bh?'Shadow diameter':'Apparent diameter',apparentSize(x))+
+  (bh?'<p class="callout">A black hole has no material surface. The camera shows its shadow against an illustrative glow. At the photon sphere (1.5 rₛ) the shadow spans 180°. Closer in, it covers more than half the sky.</p>':
+   '<p class="callout">Altitude is r − R, the difference between the probe and surface radii. At zero altitude the surface spans 180° and fills the inward view. The close-up detail is illustrative.</p>')+
+  (bh||ns?'<p>Light bending sets the apparent edge for a stationary camera. The half-angle α satisfies</p>'+
+   '<div class="formula">sin α = (b/r) √(1 − rₛ/r)</div>'+
+   (bh?'<p>The critical impact parameter is b = 3√3 rₛ / 2. Inside the photon sphere we take the angle above 90°.</p>':
+    '<p>The grazing ray has b = R / √(1 − rₛ/R). The calculation uses the spherical exterior and omits spin corrections.</p>'):
+   '<p>The angular diameter of a sphere of radius R follows from the two tangent rays.</p><div class="formula">θ = 2 arcsin(R/r)</div>')+
+  '<p>The camera uses the local stationary frame. Changing probe speed affects the clock. The grid, heatmap and tidal rings are diagrams with their own scales. Turn them off for a clear view.</p>');
+};
 $('curvatureRead').onclick=()=>{
  stop();actionButton();
  const x=measure(state);
@@ -273,6 +310,8 @@ $('tideRead').onclick=()=>{
 };
 document.querySelectorAll('[data-help]').forEach(el=>el.onclick=comparison);
 $('guideBtn').onclick=()=>showDialog('Field guide',
+ '<h3>Look down from the probe</h3><p>Choose <b>Earth</b> and locate the mint probe marker in <b>Overview</b>. Switch to <b>Probe view</b> and move the distance slider slowly outward from the surface. Watch the globe shrink as altitude increases. Tap the altitude or radius above the scene for the camera geometry.</p>'+
+ '<p>At large distances a small reticle marks the center. Switch between views at any time, including during the Newtonian limit transition. Both views share the same probe settings.</p>'+
  '<h3>Take a trip away from a black hole</h3><p>Select <b>Black hole</b> and press <b>Approach Newtonian limit</b>. The probe moves outward and slows down. Watch the hover values converge and the highlighted equation change. The source mass stays fixed.</p>'+
  '<h3>Separate speed from gravity</h3><p>Select <b>Earth</b> and increase the probe speed. The hover values still agree closely, but the probe clock loses time. Tap the clock or any acceleration reading for the math.</p>'+
  '<h3>Explore stellar rotation</h3><p>Choose <b>Neutron star</b> and adjust its spin. The frame-dragging rate estimates how quickly local inertial frames rotate relative to distant stars. Double the distance to reduce this rate by a factor of eight.</p>'+
@@ -286,7 +325,8 @@ $('sourceBtn').onclick=()=>showDialog('Model & sources',
  '<h3>What the sliders represent</h3><p>Einstein’s field equation relates tensors. The mass sets the exterior geometry, radius chooses a measurement point and probe speed enters the motion and clock equations. The probe is too small to change the geometry. G and c are constants. The density and pressure controls in the derivation act directly on a separate perfect-fluid source.</p>'+
  '<h3>Where Newton’s law works</h3><p>We highlight a weak field at GM/(rc²) &lt; 10⁻³ and slow motion at (v/c)² &lt; 10⁻³. These are teaching thresholds for small expansion parameters. The accuracy you need depends on what you measure. A field with GM/(rc²) ≥ 0.05 is labeled strong.</p>'+
  '<p>We assume a steady, isolated source, neglect Λ and use the leading spherical field. The derivation through matter also assumes small stresses and slow source motion. Far from a compact object the same leading exterior potential follows by expanding the exterior metric, even if the interior is relativistic. Vacuum alone does not imply flat spacetime.</p>'+
- '<h3>What the images mean</h3><p>The images are illustrations. The objects shrink with increasing distance. Grid depth exaggerates the local potential scale and carries no distance units. It is a visual cue, not a measured embedding or a light ray calculation. Disks and magnetic beams do not enter the model.</p>'+
+ '<h3>What the images mean</h3><p>Overview compresses distances so the probe and source stay visible. Probe view uses a rectilinear camera in the local static frame. It looks inward with a 110° vertical field of view. The camera ignores aberration from probe motion. The horizontal field depends on the screen shape.</p>'+
+ '<p>Earth, Moon and Sun use geometric angular diameters. The neutron star uses Schwarzschild light bending from its surface to the camera. The black hole shows the angular extent of the Schwarzschild shadow. Background stars, the glow, plasma and close-up terrain are illustrative. At contact the inward rays meet the surface immediately, so the renderer uses a small sample patch for texture. The grid and other overlays keep their own schematic scales in both views.</p>'+
  '<h3>Curvature and tidal forces</h3><p>The heatmap uses the Kretschmann scalar K = 48(GM)²/(c⁴r⁶) in m⁻⁴. Both color and radial distance use logarithmic scales. Color saturates below 10⁻⁸⁴ m⁻⁴. The solid contour tracks the selected r as the illustration changes size.</p>'+
  '<p>In a radially falling frame the tidal accelerations per unit separation are +2GM/r³ along the radius and −GM/r³ in both transverse directions. The rings show one radial and one transverse direction. Each release starts with zero relative speed and uses the initial acceleration for a short time. We compress the range of amplitudes while preserving the two-to-one stretch and squeeze ratio. Both overlays omit spin corrections.</p>'+
  '<h3>Neutron-star approximation</h3><p>A 12 km star has an illustrative moment of inertia I = 0.35 MR² and spin frequency f. With J = 2πIf, our first-order estimate is ω ≈ 2GJ/(c²r³). The rate shown is ω/(2π). The grid twist is schematic. We omit deformation, higher spin orders and stellar structure. The clock and hover readouts retain the nonrotating Schwarzschild reference.</p>'+
@@ -296,6 +336,10 @@ $('sourceBtn').onclick=()=>showDialog('Model & sources',
  ['https://www.physics.umd.edu/grt/taj/675a/notes.html','University of Maryland · Pressure and curvature'],
  ['https://www.astro.princeton.edu/~jeremy/ast520/heap.pdf','Princeton · Stationary observers in Schwarzschild spacetime'],
  ['https://ctqm.colorado.edu/~ajsh/courses/bh/schwp.html','University of Colorado · Schwarzschild clocks'],
+ ['https://arxiv.org/abs/2105.07101','Perlick and Tsupko · Black hole shadows'],
+ ['https://arxiv.org/abs/astro-ph/0201117','Beloborodov · Light bending near compact objects'],
+ ['https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/','NASA · Blue Marble Earth map'],
+ ['https://svs.gsfc.nasa.gov/4720/','NASA · CGI Moon Kit, Ernie Wright and the LRO science teams'],
  ['https://people.tamu.edu/~c-pope/GravPhys2023/grav-phys2023-part.pdf#page=134','Texas A&M · Kretschmann scalar'],
  ['https://sites.science.oregonstate.edu/physics/coursewikis/GGR/book/ggr/schwcon.html','Oregon State University · Tidal forces'],
  ['https://ssd.jpl.nasa.gov/astro_par.html','NASA JPL · Astrodynamic parameters'],

@@ -17,6 +17,8 @@
 <symbol id="grid" viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 11-6zM1 13l11 6 11-6M6.5 6l11 6m0-6-11 6"/></symbol>
 <symbol id="heat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="2.6"/></symbol>
 <symbol id="particles" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="6" stroke-width="3" stroke-dasharray=".1 4.15" transform="rotate(-30 12 12)"/></symbol>
+<symbol id="orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="11" ry="7" transform="rotate(-34 12 12)"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></symbol>
 <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2.5"/></symbol>
 <symbol id="reset" viewBox="0 0 24 24"><path d="M3.5 11a8.5 8.5 0 1 1 2.1 7M3.5 4.5v6.8h6.8"/></symbol>
 <symbol id="tune" viewBox="0 0 24 24"><path d="M2 6h3m5 0h12M2 18h11m5 0h4M2 12h10m5 0h5"/><circle cx="7.5" cy="6" r="2.3"/><circle cx="14.5" cy="12" r="2.3"/><circle cx="15.5" cy="18" r="2.3"/></symbol>
@@ -41,9 +43,17 @@
 <nav aria-label="Choose an environment" id="presets"></nav>
 <div class="stage">
 <section id="visual" class="panel">
+<div class="cameraBar">
+<div class="viewSwitch" role="group" aria-label="Camera view">
+<button id="overviewBtn" aria-pressed="true" aria-controls="view"><svg class="icon" aria-hidden="true"><use href="#orbit"/></svg>Overview</button>
+<button id="probeBtn" aria-pressed="false" aria-controls="view"><svg class="icon" aria-hidden="true"><use href="#camera"/></svg>Probe view</button>
+</div>
+<button id="cameraRead" title="Explain the view and probe position"><span id="positionLabel"></span><strong id="positionNow"></strong><svg class="icon" aria-hidden="true"><use href="#info"/></svg></button>
+</div>
 <div id="sky">
 <canvas id="view" aria-label="Illustration of the source and a schematic field grid" role="img"></canvas>
 <canvas id="tidalView" aria-hidden="true" hidden></canvas>
+<span id="viewHint" hidden></span>
 <div class="titleBlock"><div><h2 id="bodyName">Black hole</h2><p id="subTitle"></p></div><span id="fieldBadge" class="badge"></span></div>
 <div class="sceneBottom">
 <button class="time" id="clockRead" aria-label="Explain the probe clock">
@@ -83,7 +93,7 @@
 </div>
 <div class="control" id="rBox">
 <div class="row"><label for="r">Distance from center <em>r</em></label><output for="r" id="rNow"></output></div>
-<input type="range" id="r" min="0" max="10000" step="1" aria-describedby="rEnds">
+<input type="range" id="r" min="0" max="10000" step="1" aria-describedby="rEnds cameraRead">
 <div class="row ends" id="rEnds"><span></span><span></span></div>
 </div>
 <div class="emptyText" hidden id="voidGuide"><h3>Flat spacetime</h3><p>There’s no central mass, so there’s no gravity to measure here. Increase the probe speed to see time dilation from motion alone.</p></div>
@@ -163,6 +173,8 @@
 <div id="helpText"></div>
 </dialog>
 <script src="physics.js"></script>
+<script src="probe-maps.js"></script>
+<script src="probe.js"></script>
 <script src="view.js"></script>
 <script src="lab.js"></script>
 </body></html>
