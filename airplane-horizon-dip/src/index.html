@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Horizon Dip · Window seat experiment</title>
+<style>@@style@@</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="film" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.4"/><circle cx="15" cy="17" r="2.4"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.75 2.75 0 1 1 4.4 2.3Q12 12.4 12 14m0 3v.05"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M8 4v5H3m13-5v5h5M8 20v-5H3m13 5v-5h5"/></symbol>
+<symbol id="plane" viewBox="0 0 24 24"><path d="M21 3c-1-1-3 0-4 1l-5 5-8-2-2 2 7 4-3.5 4-3-.5L1 18l4 1 1 4 1.5-1.5-.5-3 4-3.5 4 7 2-2-2-8 5-5q2.5-2.5 1-4Z"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3l15 9-15 9Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.5" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="audio" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
+<symbol id="aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></symbol>
+<symbol id="level" viewBox="0 0 24 24"><path d="M2 12h7m6 0h7m-17 4h14"/><circle cx="12" cy="9" r="2"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></symbol>
+</defs></svg>
+<header><div class="wrap bar">
+  <div class="brand"><svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#98e4ff"/><stop offset="1" stop-color="#3572f2"/></linearGradient></defs>
+  <circle cx="21" cy="21" r="19.5" fill="#142740" stroke="#3d587b"/><path d="M3 24Q21 15 39 24A18.25 18.25 0 0 1 3 24" fill="url(#sky)" stroke="none"/><path d="M3 23Q21 14 39 23" stroke="#d2f6ff" stroke-width="1.5"/><path d="M7 13L36 19" stroke="#ffb254" stroke-width="2"/><circle cx="9" cy="13.5" r="2.75" fill="#ffb254" stroke="none"/></svg>
+  <h1>Horizon Dip</h1></div>
+  <div class="modes" role="group" aria-label="Viewing mode">
+    <button id="flight" aria-pressed="true"><svg><use href="#film"/></svg>Recorded flight</button>
+    <button id="simulation" aria-pressed="false"><svg><use href="#sliders"/></svg>Simulation</button>
+  </div>
+  <div class="tools"><button id="explain"><svg><use href="#help"/></svg><span>How it works</span></button><button id="full" class="icon" aria-label="Full screen" title="Full screen"><svg><use href="#expand"/></svg></button></div>
+</div></header>
+<main class="wrap">
+  <div class="workspace">
+    <section id="viewPanel" class="panel">
+      <div class="head"><h2 id="viewTitle">Window view</h2><div class="row"><span id="date">30 Oct 2024</span><button id="enlarge" class="icon" aria-label="Expand window view" title="Expand window view"><svg><use href="#expand"/></svg></button></div></div>
+      <div id="stage">
+        <img id="still" alt="Dioptra view of the apparent horizon through haze at 39,969 ft">
+        <video id="video" playsinline muted preload="metadata" hidden aria-label="Dioptra flight recording, first 20.7 seconds"></video>
+        <canvas id="skyView" hidden tabindex="0" role="slider" aria-label="Camera elevation. Drag vertically or press up and down" aria-valuemin="-15" aria-valuemax="15"></canvas>
+        <div id="transport" hidden>
+          <button id="playToggle" class="icon" aria-label="Play"><svg><use href="#play"/></svg></button>
+          <output id="time">0.0</output><input type="range" id="seek" aria-label="Video time in seconds" min="0" max="20.7" step="0.001" value="0"><span>20.7 s</span>
+          <button id="sound" class="icon" aria-label="Unmute"><svg><use href="#muted"/></svg></button>
+        </div>
+        <div id="simBar" hidden>
+          <span>↑ ↓ to tilt · Shift for fine steps</span>
+          <button id="flat"><svg><use href="#level"/></svg>Level</button>
+          <button id="aimBtn"><svg><use href="#aim"/></svg>Aim at horizon</button>
+        </div>
+        <div id="warning" hidden role="alert"></div>
+      </div>
+      <div class="under">
+        <div id="captures" role="group" aria-label="Choose a capture">
+          <button data-shot="0" aria-pressed="false"><img alt=""><span>Still 1<small>14:01:55 UTC</small></span></button>
+          <button data-shot="1" aria-pressed="true"><img alt=""><span>Still 2<small>14:02:30 UTC</small></span></button>
+          <button data-shot="2" aria-pressed="false"><span class="thumbnail"><canvas width="108" height="80"></canvas><svg><use href="#play"/></svg></span><span>Video<small>20.7 seconds</small></span></button>
+        </div>
+        <div id="altControls" hidden><div class="altTop"><label for="height">Altitude above sea level</label><span><input id="ft" type="number" min="0" max="65000" step="1" aria-label="Altitude in feet" value="40000"> ft</span></div>
+          <input type="range" id="height" min="0" max="65000" step="1" value="40000">
+          <div class="scale"><span>0 ft</span><span>65,000 ft</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="panel geometry">
+      <div class="head"><h2>Earth geometry</h2><div class="row zoomtools">
+        <button id="focus" title="Focus on aircraft"><svg><use href="#plane"/></svg><span>Focus on aircraft</span></button>
+        <div class="zoombar"><button id="less" class="icon" aria-label="Zoom out"><svg><use href="#minus"/></svg></button>
+        <button id="zoomText" title="Whole Earth" aria-label="Whole Earth">1×</button>
+        <button id="more" class="icon" aria-label="Zoom in"><svg><use href="#plus"/></svg></button></div>
+      </div></div>
+      <div id="space"><canvas id="globeView" tabindex="0" aria-label="Globe to scale. Scroll, pinch, or press plus and minus to zoom. Home restores the whole Earth."></canvas>
+        <div class="spaceLabel">Globe to scale</div>
+        <button id="focusPoint" title="Zoom to aircraft" aria-label="Zoom to aircraft"></button>
+      </div>
+      <div id="detail"><div class="detailHead"><h3>Magnified inset</h3><span id="gain"></span></div>
+        <canvas id="inset" role="img" aria-label="Magnified side view of local level, camera elevation, and the tangent to the sea horizon"></canvas>
+      </div>
+    </section>
+  </div>
+  <section class="panel readouts" aria-label="Measurements and prediction">
+    <div class="values">
+      <div class="measure"><h3>Altitude <span>MSL</span></h3><div><output id="alt">39,969</output> <small>ft</small></div></div>
+      <div class="measure orange"><h3>Camera elevation</h3><output id="cam">−3.6°</output></div>
+      <div class="measure green"><h3>Predicted horizon</h3><output id="pred">−3.54°</output></div>
+      <button id="formula" title="See the geometry and calculation"><h3>Geometric dip <svg><use href="#info"/></svg></h3>
+        <span class="equation"><i>δ</i> = cos<sup>−1</sup><span class="paren">(</span><span class="frac"><span>6,371</span><span>6,371 + <span id="km">12.183</span></span></span><span class="paren">)</span> = <strong id="dip">3.54°</strong></span>
+      </button>
+    </div>
+    <div class="note"><svg><use href="#info"/></svg><span id="note"></span></div>
+  </section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="head"><h2 id="guideTitle">How horizon dip works</h2><button class="icon" id="closeHelp" aria-label="Close"><svg><use href="#cross"/></svg></button></div>
+  <article>
+    <h3>Does the horizon rise to eye level?</h3>
+    <p>Eye level is the astronomical horizon, a plane through the observer perpendicular to local down. It defines 0°. From above a sphere, the line of sight that just touches the sea slopes down. That angle is the <b>dip</b>.</p>
+    <h3>Read the flight</h3>
+    <p>On 30 October 2024 the photographer took two Dioptra stills 35 seconds apart during reported level flight at constant cruising speed. The camera points 4.6° lower in Still 2. The 40 ft altitude change shifts the prediction by less than 0.002°.</p>
+    <p>The crosshair marks the camera’s aim. The <b class="orange">right scale</b> gives elevation relative to the phone’s estimate of level. The left scale shows roll. Only when the crosshair is aimed at the horizon can the elevation be read as a horizon sighting.</p>
+    <p>In Still 2 the photographer sighted the apparent horizon through haze at −3.6°. The geometric prediction is −3.54°. The 0.06° difference between displayed numbers is smaller than the HUD’s 0.1° display step. Haze, clouds, atmospheric refraction, calibration and aircraft acceleration can all affect the comparison. The phone uses its accelerometer to estimate down.</p>
+    <p>The earlier video starts at 13:38:01 UTC. Altitude, position and camera angles follow the recorded HUD. Watch the sightline move as you seek. Azimuth orients the globe. The window view is a separate capture from the stills.</p>
+    <h3>The tangent triangle</h3>
+    <figure>
+      <svg class="triangle" viewBox="0 0 400 258" role="img" aria-label="An observer at distance R plus h from Earth’s center looks down along a tangent. The tangent is perpendicular to the radius at the horizon. Dip equals the angle at the center.">
+        <defs><radialGradient id="sphere" cx=".33" cy=".13" r=".92"><stop stop-color="#235b85"/><stop offset="1" stop-color="#0b1e38"/></radialGradient></defs>
+        <circle cx="314" cy="234" r="160" fill="url(#sphere)" stroke="#79bffa"/>
+        <path d="M31 34H358" stroke-dasharray="5 5"/>
+        <path d="M314 34V234L218 106" stroke="#d1e5ff"/>
+        <path d="M309 74H319"/>
+        <path d="M314 34L218 106" stroke="#5ce0bd" stroke-width="2.5"/>
+        <path d="M218 106L65 220.75" stroke="#5ce0bd" stroke-dasharray="5 5"/>
+        <path d="M225.8 116.4L236.2 108.6 228.4 98.2" stroke="#b4f7e8" stroke-width="1.3"/>
+        <path d="M267 34A47 47 0 0 0 276.4 62.2M314 187A47 47 0 0 0 285.8 196.4" stroke="#5ce0bd"/>
+        <g stroke="none" fill="#f1f6fe" font-size="14">
+          <circle cx="314" cy="34" r="4"/><circle cx="218" cy="106" r="4" fill="#5ce0bd"/><circle cx="314" cy="234" r="4"/>
+          <text x="34" y="23">Eye level · 0°</text><text x="281" y="23">Observer</text>
+          <text x="324" y="60">h</text><text x="324" y="160">R</text><text x="240" y="165">R</text>
+          <text x="324" y="239">Center</text>
+          <g fill="#5ce0bd"><text x="76" y="102">Horizon</text><path d="M137 106H206" stroke="#5ce0bd" stroke-width="1"/>
+          <text x="251" y="57" font-size="17">δ</text><text x="290" y="182" font-size="17">δ</text></g>
+        </g>
+      </svg>
+      <figcaption>Height exaggerated to show the two equal angles.</figcaption>
+    </figure>
+    <p>Let <i>R</i> be Earth’s mean radius, 6,371 km, and <i>h</i> the observer’s height above sea level in km. The radius to the tangent point is perpendicular to the sightline. The angle at Earth’s center equals the dip <i>δ</i>, so cos <i>δ</i> = <i>R</i> / (<i>R</i> + <i>h</i>).</p>
+    <div class="working" id="working"></div>
+    <p>The predicted elevation is <b class="green">−δ</b>. This calculation assumes a sphere and straight rays. It excludes atmospheric refraction. The main globe keeps height and radius to scale. The aircraft icon marks the observer’s position and stays large enough to see. The inset magnifies vertical distances for clarity. Its labels give the actual angles.</p>
+    <h3>Try a climb</h3>
+    <p>In Simulation, set 10,000 ft and select <b>Aim at horizon</b>. Increase the altitude to 40,000 ft without tilting. The camera stays at −1.77° and the horizon falls to −3.54°. Select <b>Level</b> to return to 0°. The simulated scenery illustrates the model. It is not an additional observation.</p>
+    <p>Drag the simulated view or use ↑ and ↓ to aim. Use Shift for fine steps. On the globe, scroll or pinch to zoom. The + and − keys also zoom. Press Home to return to the whole Earth.</p>
+    <h3>References and imagery</h3>
+    <p><a href="https://thatsmaths.com/2021/06/10/al-biruni-and-the-size-of-the-earth/" target="_blank" rel="noopener">Al-Biruni’s geometry</a> · <a href="https://www.analog.com/en/resources/app-notes/an-1057.html" target="_blank" rel="noopener">Accelerometer tilt sensing</a> · <a href="https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-1/" target="_blank" rel="noopener">Natural Earth I</a></p>
+    <p>Original Dioptra flight captures supplied by the photographer. Earth relief from Facing South. Simulated scenery uses the project’s Solar Angular Diameter ocean panorama. External readings are optional.</p>
+    <details><summary>Inter typeface license</summary><pre>@@license@@</pre></details>
+  </article>
+</dialog>
+<script type="application/json" id="data">@@track@@</script>
+<script type="application/json" id="assets">@@media@@</script>
+<script>@@sources@@</script>
+</body></html>
