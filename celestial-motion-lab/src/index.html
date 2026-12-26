@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Celestial Motion Lab</title>
+<style>{{css}}</style>
+</head>
+<body>
+<header><div class="bar wrap">
+<div class="brand"><svg width="38" height="38" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle r="13"/><ellipse rx="20" ry="6" transform="rotate(-36)"/><circle cx="10" cy="-9" r="3.4" fill="currentColor" stroke="#081321"/><circle r="2" fill="currentColor"/></svg>Celestial Motion Lab</div>
+<nav aria-label="View" id="tabs"><button>Astrophotography</button><button>Planetarium</button><button>External 3D view</button><button>Multi-observer</button></nav>
+<div class="actions"><button id="exports">Export / load</button><button id="full" aria-label="Fullscreen" title="Fullscreen"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg></button></div>
+</div></header>
+<main class="wrap">
+<div id="warning" role="alert" hidden></div>
+<div class="hero">
+<div><h1 id="heading">Star trails looking south</h1><div id="subtitle" class="sub"></div></div>
+<div class="row"><label>Experiment<select id="preset"><option value="Opening">Four-hour exposure</option><option>Southern trails</option><option>Cape Town sketch</option><option>Southern Cross</option><option>Meridian crossing</option><option>Challenge mode</option></select></label>
+<label>Observer<select id="site"></select></label>
+<label>Lens<select id="lens"><option>Rectilinear</option><option>Equidistant fisheye</option></select></label></div>
+</div>
+<div id="lightMode" class="help" hidden>Approximate daylight active · stars fade as the globe Sun climbs from −18° to 0°. <button id="lightOff">Use geometry only</button></div>
+<div id="viewHelp" class="help" hidden></div>
+<div id="skies" class="two">
+<section><div class="skytitle disk"><span class="kicker">01</span><h2>Gleason disk</h2><span id="diskLabel"></span></div>
+<canvas id="disk" tabindex="0" aria-label="Gleason disk simulation. Select a trail or use the catalog search."></canvas><div class="caption" id="diskRead"></div></section>
+<section><div class="skytitle"><span class="kicker">02</span><h2>Globe prediction</h2><span id="globeLabel"></span></div>
+<canvas id="globe" tabindex="0" aria-label="Globe simulation. Select a trail or use the catalog search."></canvas><div class="caption" id="globeRead"></div></section>
+</div>
+<div id="multi" hidden></div>
+<section id="deck" class="panel">
+<div class="row playback"><button class="primary" id="play">▶　Start exposure</button><button id="reset" title="Reset to start" aria-label="Reset to start">↺</button>
+<button id="prev" aria-label="Step backward" title="Step backward one percent">◀</button>
+<input id="time" type="range" min="0" max="10000" aria-label="Exposure progress" step="1">
+<button id="next" aria-label="Step forward" title="Step forward one percent">▶</button>
+<output id="elapsed"></output>
+<select id="rate" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option></select></div>
+<div class="row clocks"><span id="utc"></span><span id="lmst"></span></div>
+<div class="row quick"><div id="interval"></div><button id="quickCamera">Tripod &amp; time</button><button id="quickModel">Match &amp; lock sky</button></div><div id="layers" class="row"><label><input type="checkbox">Show perspective</label><label><input type="checkbox">Show catalog grid</label><label><input type="checkbox">Show constellation changes</label><label><input type="checkbox">Show motion arrows</label>
+<button id="clean">Hide all</button><button id="restore">Restore</button></div>
+<div class="help" id="layerNote" hidden></div>
+</section>
+<section class="panel" id="meridianPanel" hidden><h2>Meridian crossing</h2>
+<p>On the globe one star crosses above the southern pole and one below it at Cape Town. Find where the same HIPs cross the local north–south plane on the disk. Select a transit or step through the exposure. Arrow lengths are illustrative.</p>
+<div class="row" id="transits"></div><div id="meridian"></div></section>
+<div id="south" class="panel" hidden><label>Move the stationary observer along this meridian, from disk center to rim<input aria-label="Observer radius" id="radiusSite" type="range" min="0" max="180" step=".01"></label><div id="southText"></div></div>
+<div id="inset" hidden class="two panel">
+<div><h2>Perspective · Gleason disk</h2><canvas id="orbit" tabindex="0" aria-label="Orbit the disk with arrow keys. Select a catalog orbit by clicking a star or the buttons beside this diagram."></canvas></div>
+<div><h2 id="orbitName"></h2><div id="markers"></div><div class="row" id="orbitChoices"></div><p class="sub">Drag or use arrow keys to orbit. Scroll or use + and − to zoom. The camera stays fixed. Solid gold shows the exposure, dashed lines complete the orbit. Distances use disk radii R.</p></div>
+</div>
+<div id="cross" hidden class="panel">
+<div class="sectiontitle"><h2>Constellation changes</h2><button id="crux">Southern Cross</button><button id="usePair">Use selection as first star</button><button id="useSecond">Use as second star</button></div>
+<div class="two"><div><h3>Crux · equal angular scale</h3><canvas id="closeups" aria-label="Crux close-ups, start and current, disk above globe"></canvas></div>
+<div><h3 id="pairTitle"></h3><canvas id="plot" aria-label="Geometric separation in degrees over exposure"></canvas>
+<div id="pairs"></div></div></div>
+<div class="sub" id="pairHelp"></div>
+</div>
+<div class="two lower">
+<section class="panel">
+<div class="sectiontitle"><h2>Inspect a star</h2><button id="southernCross">Southern Cross</button></div>
+<form class="row" id="search"><input aria-label="Star name or HIP number" id="query" placeholder="Star name or HIP number" list="known" autocomplete="off"><datalist id="known"></datalist><button>Find star</button></form>
+<div id="starMessage" role="status"></div><div id="record"></div>
+<div id="directions"></div>
+</section>
+<section class="panel observation">
+<h2>Observation · Visual comparison only</h2>
+<div class="photoWrap"><div><img alt="Recorded star trails at La Silla" id="photo" src="data:image/jpeg;base64,{{photo}}"><p id="photoError" hidden>No image available. Both simulations are independent of this panel.</p></div>
+<div><strong id="siteFlag"></strong><div id="eso">
+<p>La Silla, Chile · Zdeněk Bardon/ESO. Do the arcs appear to curve around a common point? This still image alone cannot tell us which way the stars moved. The simulations use their own camera and time settings.</p>
+<a href="https://www.eso.org/public/images/potw2150a/" target="_blank" rel="noopener">Into the vortex</a> · Zdeněk Bardon (<a href="https://bardon.cz/">bardon.cz</a>)/ESO · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+<p>Capture UTC, duration, pointing and lens unknown.</p></div><p id="importNote" hidden></p></div></div>
+<div class="row"><label class="file">Import photo<input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp"></label><button id="photoZoom">Enlarge</button><button id="photoReset">ESO photo</button><button id="photoRemove">Remove</button></div>
+</section></div>
+<details class="panel" id="cameraPanel"><summary>Tripod, time &amp; sky</summary>
+<div class="fields"><label>Start · UTC<input type="datetime-local" step=".001" id="start" min="2017-01-01T00:00" max="2050-12-31T23:59:59.999"></label><button id="now">Now</button>
+<label>Exposure · seconds<input id="duration" type="number" min="1" max="86400" step=".001"></label>
+<label>Azimuth · ° true<input id="az" type="number" min="0" max="360" step="any"></label>
+<label>Elevation · °<input id="el" type="number" min="-90" max="90" step="any"></label>
+<label>Roll · °<input id="roll" type="number" min="-180" max="180" step="any"></label>
+<label>Sensor height · mm<select id="sensor"><option>24</option><option>16</option><option>13</option><option>9</option></select></label>
+<label>Focal length · mm<input id="focal" type="number" min="14" max="200" step="any"></label>
+<label>Aperture · f/<input id="aperture" type="number" min="1" max="22" step=".1"></label>
+<label>ISO<input id="iso" type="number" min="50" max="25600"></label>
+<label>Limiting V magnitude<input id="limit" type="number" step=".1" min="-1" max="8.5"></label></div>
+<p id="optics"></p>
+<div class="row toggles"><label><input type="checkbox" id="refraction">Refraction</label><label><input type="checkbox" id="extinction">Extinction</label><label><input type="checkbox" id="twinkle">Scintillation</label><label><input type="checkbox" id="noise">Sensor noise</label><label><input type="checkbox" id="bloom">Bloom</label><label><input type="checkbox" id="pollution">Light pollution</label><label><input type="checkbox" id="milky">Milky Way density</label><button id="geometry">Geometric baseline</button></div>
+<p>Illustrative effects share one exposure scale. Refraction lifts geometric altitudes from 0° to 90° using a softened tangent approximation. Below-ground rays stay clipped. Measurements use the original directions.</p>
+<div class="two"><div><h3>Pick a point on the map</h3><canvas id="map" aria-label="Choose observer on map. Numeric coordinates follow."></canvas></div>
+<div><div class="fields"><label>Latitude · ° north<input id="lat" type="number" min="-90" max="90" step="any"></label><label>Longitude · ° east<input id="lon" type="number" min="-180" max="180" step="any"></label></div>
+<p>Each move recomputes the full exposure for a stationary tripod. Longitude chooses a reference meridian at the poles and a specific disk rim point at the South Pole. True bearings are undefined at both poles.</p></div></div>
+</details>
+<details class="panel" id="model"><summary>Firmament &amp; challenge</summary>
+<h3>Can one rotating sky reproduce the trails from different sites?</h3><p>One north-polar equidistant map, a common vertical and straight rays. A map alone cannot determine stellar motion. The illustrative hemisphere halves each star’s angular distance from the north celestial pole. Right ascension sets its longitude at the reference epoch. The globe uses a rotating local horizon and date-corrected catalog directions.</p>
+<div class="row"><label>Disk hypothesis<select id="mode"><option value="Conventional">Conventional firmament</option><option value="Experimental">Experimental firmament</option></select></label><button id="match">Match sky at start</button><button id="lock">Lock configuration</button><button id="returnFit">Return to fit</button><button id="baseline">Compare uncalibrated preset</button><button id="discard">Clear fit</button></div>
+<p id="fitInfo"></p>
+<div class="row"><label><input id="challenge" type="checkbox">Challenge mode</label><span id="task"></span></div>
+<fieldset id="experiment"><legend>Experimental firmament · R = one map radius</legend>
+<div class="fields">
+<label>Surface<select id="shape"><option>Hemisphere</option><option>Ellipsoid</option><option>Paraboloid</option><option value="Plane">Horizontal plane</option></select></label>
+<label>Base radius · R<input type="number" step="any" min=".05" max="5" id="radius"></label>
+<label>Apex height · R<input type="number" step="any" min=".05" max="5" id="height"></label>
+<label>Axis tilt from +Z · °<input type="number" step="any" min="0" max="180" id="tilt"></label>
+<label>Axis from +X · °<input type="number" step="any" min="0" max="360" id="node"></label>
+<label>Pivot X · R<input type="number" step="any" min="-5" max="5" id="x"></label>
+<label>Pivot Y · R<input type="number" step="any" min="-5" max="5" id="y"></label>
+<label>Pivot Z · R<input type="number" step="any" min="-5" max="5" id="z"></label>
+<label>Turns / sidereal day<input type="number" step="any" min="0" max="4" id="speed"></label>
+<label>Direction<select id="sign"><option value="-1">Westward (−)</option><option value="1">Eastward (+)</option></select></label></div>
+<p id="curvature"></p>
+<div class="row"><label><input type="checkbox" id="variable">Variable stellar distances</label><label>Selected distance from center · R<input id="distance" type="number" step="any" min=".01" max="10"></label><button id="setDistance">Set distance</button></div>
+<p>Unassigned stars stay on the initial surface. A new fit replaces distance overrides with intersections. Editing geometry or motion clears a fit. Refit explicitly.</p>
+<details><summary>Independent rotation group</summary>
+<div class="fields"><label>Member HIP numbers, comma separated<input id="group" placeholder="60718, 61084"></label><label>Turns / sidereal day<input type="number" step="any" min="0" max="4" id="groupSpeed"></label>
+<label>Group direction<select id="groupSign"><option value="-1">Westward (−)</option><option value="1">Eastward (+)</option></select></label></div>
+<p>All other IDs belong to the main group. Both groups turn around the same world axis and pivot.</p></details>
+<button id="resetConfig">Reset experimental settings</button>
+</fieldset><div id="surfaceInfo"></div></details>
+<details class="panel" id="validation"><summary>Validation · Model-to-model differences</summary>
+<div id="metrics"></div></details>
+<details class="panel"><summary>Sources &amp; limits</summary>
+<p>ESA (1997), The Hipparcos and Tycho Catalogues, SP-1200 via <a href="https://vizier.cfa.harvard.edu/ftp/cats/I/239/ReadMe">CDS VizieR I/239</a>. Filtered, repacked V ≤ 8.5 extract · <a href="https://creativecommons.org/licenses/by-nc/3.0/igo/">CC BY-NC 3.0 IGO</a>. 61,701 records, no completeness guarantee. GeoNames coordinates (CC BY), ESO La Silla site, Natural Earth relief (public domain). Star identifiers checked with Stellarium.</p>
+<p>IAU 2006 precession, 2000B nutation, UTC ≈ UT1 and TT ≈ UTC + 69.184 s. Approximate annual aberration and positive parallaxes, no polar motion. The UTC control covers 2017–2050 with frozen leap seconds. Read the README for data preparation, checks and limitations. Links require a connection.</p>
+<pre>{{notice}}</pre></details>
+</main>
+<dialog id="viewer"><button id="photoClose">Close</button><div id="largePhoto"></div></dialog>
+<dialog id="io"><button id="close" aria-label="Close">×</button><h2>Export / load</h2><p>Save both cameras together or inspect the underlying measurements.</p>
+<div class="stack"><button id="png">High-resolution PNG · 3840 px</button><button id="frames">Time-lapse · 24 PNGs in ZIP</button><button id="csv">Measurements · CSV</button><button id="json">Save experiment · JSON</button><label class="file">Load experiment<input id="load" type="file" accept=".json,application/json"></label></div>
+<p id="progress" role="status">JSON excludes the observation. Image exports use the two exposure cameras.</p></dialog>
+<script>{{script}}</script>
+</body></html>

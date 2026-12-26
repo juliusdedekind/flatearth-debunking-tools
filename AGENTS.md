@@ -78,6 +78,7 @@ current builds and core tests without a package install.
 | --- | --- | --- | --- |
 | `airplane-horizon-dip` | `src/index.html` | `Horizon_Dip.html` | `node --test tests/model.test.cjs` then `node scripts/build.cjs` |
 | `angular-sun-size` | `src/index.template.html` | `index.html` | `npm run check` |
+| `celestial-motion-lab` | `src/index.html` | `Celestial_Motion_Lab.html` | `npm run check` |
 | `flat-earth-moon-face` | `src/index.template.html` | `index.html` | `npm test` |
 | `four-cities-problem` | `src/index.template.html` | `Four_Cities.html` | `npm run check` |
 | `gravity-lab` | `index.html` | `gravity-lab.html` | `node tools/build.mjs` then `node tools/test.cjs` |
@@ -88,12 +89,13 @@ Edit sources and regenerate tracked outputs when their inputs change. Skip
 rebuilds for README-only edits. Avoid unrelated line-ending changes in large
 exports. Keep this reference current when changing the listed workflows.
 
-For Lunar Parallax, `python tests/browser.py` adds offline browser coverage
+For Lunar Parallax and Celestial Motion Lab, `python tests/browser.py` adds offline browser coverage
 when Python Playwright and Chromium are available.
 
 When changing shared assets, rebuild and test every tool that embeds them.
 
-- Four Cities and Horizon Dip both embed `looking-south-problem/assets/natural-earth.jpg`.
+- Four Cities, Horizon Dip and Celestial Motion Lab embed `looking-south-problem/assets/natural-earth.jpg`.
+  Verify and update the map checksum in the lab build when replacing it.
 - Horizon Dip also embeds `ocean.png`, `inter.woff2` and `INTER-LICENSE.txt` from
   `angular-sun-size/assets/`.
 - If Gravity Lab uses `probe-maps.js`, refresh it with `node tools/build.mjs --refresh-maps`

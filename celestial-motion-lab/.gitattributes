@@ -1,0 +1,4 @@
+*.bin binary
+*.jpg binary
+Celestial_Motion_Lab.html text eol=lf -diff
+assets/*.txt -text
