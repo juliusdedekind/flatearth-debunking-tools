@@ -198,7 +198,7 @@ export function effects(scene,root,noise) {
 export function lens(renderer,noise){
   const scene=new T.Scene(), camera=new T.Camera(),vp=new T.Vector4()
   const u={frame:{value:null},engine:{value:new T.Vector2()},axis:{value:new T.Vector2()},t:{value:0},speed:{value:0},
-    noise:{value:noise},heat:{value:0},glass:{value:0},ratio:{value:1}}
+    noise:{value:noise},heat:{value:0},clearance:{value:0},glass:{value:0},ratio:{value:1}}
   const mat=new T.ShaderMaterial({
     uniforms:u,depthTest:false,depthWrite:false,
     vertexShader:`varying vec2 st;
@@ -206,13 +206,13 @@ export function lens(renderer,noise){
     fragmentShader:`varying vec2 st;
     uniform sampler2D frame,noise;
     uniform vec2 engine,axis;
-    uniform float t,heat,speed,glass,ratio;
+    uniform float t,heat,clearance,speed,glass,ratio;
     void main(){
       vec2 d=(st-engine)*vec2(ratio,1.);
       float span=max(.001,length(axis));
       float along=dot(d,axis)/(span*span);
       float side=length(d-axis*along)/span;
-      float f=heat*smoothstep(.02,.21,along)*(1.-smoothstep(.68,1.8,along))
+      float f=heat*smoothstep(.02,.21,along-clearance/span)*(1.-smoothstep(.68,1.8,along))
         *(1.-smoothstep(.03,.17+.12*max(along,0.),side));
       vec2 warp=vec2(0.);
       if(f>0.){
@@ -250,11 +250,20 @@ export function lens(renderer,noise){
     u.frame.value=buffers.get(key)
     renderer.copyFramebufferToTexture(u.frame.value,new T.Vector2(vp.x,vp.y))
     const engine=s.t<155||m.straight?booster:upper
-    const project=d=>V(0,engine.exit-d,0).applyMatrix4(root.matrixWorld).project(eye)
-    const e=project(0),tail=project(36)
-    u.engine.value.set(.5+e.x*.5,.5+e.y*.5)
-    u.axis.value.set((tail.x-e.x)*vp.z/vp.w*.5,(tail.y-e.y)*.5)
-    u.heat.value=clamp(s.thrust/7500000)*clamp(s.rho)**.5
+    const inView=d=>V(0,engine.exit-d,0).applyMatrix4(root.matrixWorld).applyMatrix4(eye.matrixWorldInverse)
+    const e=inView(0),tail=inView(36),radius=engine.ring+engine.radius
+    // A plume crossing the camera plane would project back over the rocket.
+    u.heat.value=0
+    if(-e.z>radius+eye.near && -tail.z>eye.near){
+      // Protect the whole bell cluster, including the near rim in oblique
+      // views. Measure its radius at the nearest depth in viewport heights.
+      u.clearance.value=.5*eye.projectionMatrix.elements[5]*radius/(-e.z-radius)
+      e.applyMatrix4(eye.projectionMatrix)
+      tail.applyMatrix4(eye.projectionMatrix)
+      u.engine.value.set(.5+e.x*.5,.5+e.y*.5)
+      u.axis.value.set((tail.x-e.x)*vp.z/vp.w*.5,(tail.y-e.y)*.5)
+      u.heat.value=clamp(s.thrust/7500000)*clamp(s.rho)**.5
+    }
     u.speed.value=clamp(s.speed/3000)
     u.glass.value=m.globe?0:clamp(1-s.gap/1400)*(1-m.opts.transparency/100)*2
     u.t.value=s.t;u.ratio.value=vp.z/vp.w

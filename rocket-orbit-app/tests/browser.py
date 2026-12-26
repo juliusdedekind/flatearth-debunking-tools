@@ -35,6 +35,40 @@ def check(page):
     snapshot('desktop')
     profile('Desktop high')
     press('#sound')
+    # High enables heat shimmer. Trace the left edge of the white booster
+    # against blue sky, then the dark nozzle rim against the bright plume.
+    press('#launch')
+    def edge(t,engine=False):
+        seek(t)
+        return page.locator('#screen').evaluate("""(screen,engine)=>new Promise(resolve=>{
+          requestAnimationFrame(()=>{
+            const crop=document.createElement('canvas'),w=screen.width,h=screen.height
+            const [left,top,width,height]=engine ? [.78,.46,.12,.05] : [.48,.48,.04,.06]
+            crop.width=w*width
+            crop.height=h*height
+            const ctx=crop.getContext('2d')
+            ctx.drawImage(screen,-Math.floor(w*left),-Math.floor(h*top))
+            const pixels=ctx.getImageData(0,0,crop.width,crop.height).data
+            const rows=[]
+            for(let y=0;y<crop.height;y++){
+              let x=0
+              for(;x<crop.width;x++){
+                const red=pixels[4*(y*crop.width+x)]
+                if(engine ? red<150 : red>100)break
+              }
+              rows.push(x>0 && x<crop.width ? x : null)
+            }
+            resolve(rows)
+          })
+        })""",engine)
+    body=edge(10)
+    # Allow two pixels for perspective and antialiasing on the vertical tank.
+    assert None not in body and max(body)-min(body)<=2,body
+    page.select_option('.camera select','Engine')
+    rim1,rim2=edge(9,True),edge(12,True)
+    # The mounted camera and bell stay fixed as the plume changes.
+    assert None not in rim1+rim2 and max(abs(a-b) for a,b in zip(rim1,rim2))<=1,(rim1,rim2)
+    press('#back')
     press('#guide')
     await_text('dialog','Flat Earth')
     page.keyboard.press('Escape')

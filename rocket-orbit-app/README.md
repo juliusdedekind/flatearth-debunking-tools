@@ -34,7 +34,7 @@ The launchpad and tracking cameras follow the rocket after it gets far from the 
 
 Launch **Globe Earth** and choose **Engine**. Compare the nine booster jets at 60 and 130 seconds. As the modeled ambient pressure falls, the plume spreads and becomes more transparent. At 152 seconds the booster cuts off. At 163 seconds the upper stage lights its single engine. Switch to **Cinematic** to see the plume from farther away.
 
-[The exhaust renderer](src/exhaust.js) uses the recorded pressure, thrust and mission time. Its colors, dimensions and turbulence are illustrative. The effect does not calculate gas temperatures or feed back into the flight model. Seeking to the same time reproduces the flow. Higher graphics presets sample the plume in more detail, and High and Ultra add heat shimmer.
+[The exhaust renderer](src/exhaust.js) uses the recorded pressure, thrust and mission time. Its colors, dimensions and turbulence are illustrative. The effect does not calculate gas temperatures or feed back into the flight model. Seeking to the same time reproduces the flow. Higher graphics presets sample the plume in more detail. High and Ultra add heat shimmer downstream of the engine bells. At 10 seconds in **Cinematic**, the rocket should stay straight while the exhaust ripples.
 
 ## How the flights are calculated
 
