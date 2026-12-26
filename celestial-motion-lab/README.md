@@ -1,70 +1,163 @@
 # Celestial Motion Lab
 
-[Open the standalone lab](Celestial_Motion_Lab.html) in a recent browser with JavaScript and Canvas 2D. You can save just the HTML and open it from `file://`. No server, network, GPU, installation or account is required. External credit links and optional reference-data refreshes use the internet.
+Can one rotating sky above a north-centered disk reproduce a globe's star trails at different places and times? Compare two models with the same star catalog, clock, and camera settings.
 
-**Can one rotating sky over a north-centered disk predict the trails seen from different places?** Keep the same catalog, clock and camera settings, change the physical model and inspect the sightlines. The map supplies coordinates. The choice of vertical, stellar positions, motion and light paths makes a physical prediction possible.
+Save [Celestial_Motion_Lab.html](Celestial_Motion_Lab.html) and open it in a recent browser with JavaScript and Canvas 2D. It runs offline from `file://` without a server, installation, account, or dedicated graphics hardware. External links and optional downloads require a connection.
 
-The opening frame previews **2026-03-21 20:00 through March 22 00:00 UTC**, Cape Town, true south, elevation 34°, roll 0°, rectilinear 14 mm, 24 mm sensor height, V ≤ 5.6. The [USNO approximate Sun](https://aa.usno.navy.mil/faq/sun_approx) has geometric altitude −56.60° to −37.45° at one-minute samples throughout, safely below the [−18° astronomical twilight boundary](https://aa.usno.navy.mil/faq/RST_defs). This establishes solar darkness only. Start exposure takes about 20 seconds at 1×. Pause, drag the scrubber or step by 1% of the interval. Reset returns to the first instant. **Now** records the computer clock in UTC.
+The lab opens with a finished **Four-hour exposure** in Cape Town. Select **Start exposure** to replay it in about 20 seconds at 1×. **Pause** stops the clock, **Reset to start** rewinds it, and the step buttons move by 1% of the interval.
+
+Both panels show predictions. The **Gleason disk** assumes a common vertical, straight light rays, and a rotating firmament. The **Globe prediction** uses a local vertical that varies by site and catalog directions corrected for the date. A map alone specifies neither light paths nor the direction of up. The [La Silla photograph](#observation) is a separate observation for visual comparison.
+
+[Repeat the experiments](#two-experiments-to-repeat) · [Export measurements](#export-or-reload-an-experiment) · [Check the math](#geometry-and-clocks) · [Find the sources](#evidence-credits-and-reproducibility) · [Build and verify](#build-and-verify)
 
 ## Two experiments to repeat
 
 ### 1. Does the Southern Cross hold its shape?
 
-1. Choose **Cape Town sketch** and **Show constellation changes**. Leave the dome uncalibrated. The starting pair is Acrux and Gacrux. Scrub to the start, halfway point and end. Check the CSV under **Export / load**.
-2. The close-ups have their own centers and a common angular scale. Changing the exposure lens leaves the graph unchanged. The pairs of unit directions give the following angles in degrees.
+Measure the angle between Acrux and Gacrux in the Southern Cross (Crux). Their Hipparcos catalog numbers (HIP) are 60718 and 61084. Keep the camera and observer fixed as you advance the clock.
 
-| Cape Town LMST | UTC, 2026 | Gleason disk | Globe prediction |
-| --- | --- | ---: | ---: |
-| 12:00 | Mar 21 22:48:27.149 | 7.031816 | 6.010619 |
-| 13:00 | Mar 21 23:48:17.320 | 7.629475 | 6.010619 |
-| 14:00 | Mar 22 00:48:07.490 | 6.403034 | 6.010620 |
+1. In **Experiment**, select **Cape Town sketch**. Leave the conventional dome uncalibrated. The **Southern Cross** preset uses a different, four-hour interval.
+2. Select **Show constellation changes**. Find the **Acrux ↔ Gacrux** graph and the **Current** column. The close-ups have separate centers and a common angular scale.
+3. Select **Reset to start**. Read the angles at the start, midpoint, and end using the **Exposure progress** slider. In Chromium, focus the slider and press Home for the start, Page Up five times for the midpoint, and End for the finish.
+4. To check the results in a *comma-separated values (CSV)* file, open **Export / load** and select **Measurements · CSV**. Compare the two columns ending in `separation_deg` at `fraction` values `0`, `0.5`, and `1`.
 
-The disk angle first grows and then shrinks. The physical distance between those stars stays fixed on the rigid shell. The observer sees that distance from a changing perspective. The globe angle changes by about +0.00000042° in this calculation. That tiny change includes the approximate time-dependent astrometric corrections and lies below the accuracy of the absolute directions. Display digits help reproduce the computation.
+Check the **Local mean sidereal** clock against the table. The sketch spans two hours of *local mean sidereal time (LMST)*. In *Coordinated Universal Time (UTC)*, the interval crosses midnight.
+
+| Progress | Cape Town LMST | UTC in 2026 | Gleason disk | Globe prediction |
+| --- | --- | --- | ---: | ---: |
+| 0% | 12:00 | March 21, 22:48:27.149 | 7.031816° | 6.010619° |
+| 50% | 13:00 | March 21, 23:48:17.320 | 7.629475° | 6.010619° |
+| 100% | 14:00 | March 22, 00:48:07.490 | 6.403034° | 6.010620° |
+
+The disk separation grows and then shrinks. The stars stay a fixed distance apart on the rigid dome, but the observer sees them from a changing angle. Switch **Lens** to **Equidistant fisheye**. The trails change shape while the graph stays the same because the lab measures directions before lens projection.
+
+The globe separation changes by about +0.00000042° from start to end. This small difference includes time-dependent corrections and falls below the accuracy of the absolute directions. The lab subtracts before rounding. That's why **Change** shows +0.000000° even though the last digit of **Current** changes.
 
 ### 2. Can a fitted sky travel?
 
-1. Select **Challenge mode**, keep the default hemisphere and Cape Town, then use **Match & lock sky** to open the controls. Select **Match sky at start**, then **Lock configuration**. This uses the four-hour opening interval. The ray cast places 31,707 stars and records 29,994 below the starting globe horizon. There are zero misses or degenerate rays in this setup.
-2. Open **Validation** at the initial instant. With V ≤ 5.6 the expected **model-to-model differences** are below. Play forward to 50%, then return with **Return to fit**. **Compare uncalibrated preset** temporarily switches to the conventional model and retains the fit.
+Match the disk sky to the globe prediction once. Then vary the site or time while keeping the initial positions and rotation fixed.
 
-| Site at 20:00 UTC | Shared | Disk missing | Disk extra | Angular RMS | RMS at 22:00 UTC |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Cape Town | 1,707 | 0 | 0 | 0.00000° | 49.73976° |
-| Sydney | 785 | 848 | 922 | 105.12514° | 120.12031° |
-| Ushuaia | 1,289 | 478 | 418 | 87.93288° | 75.30169° |
+1. In **Experiment**, select **Challenge mode**. Keep **Cape Town**, **Hemisphere**, and the default rotation. The clock starts at 20:00 UTC on March 21, 2026.
+2. Select **Match & lock sky** to open **Firmament & challenge**, then **Match sky at start**. The lab places 31,707 stars on the hemisphere. The remaining 29,994 are below the starting globe horizon. This setup has zero misses and zero degenerate rays.
+3. Select **Lock configuration** to switch to **Multi-observer**. Open **Validation · Model-to-model differences** and check the three rows at 20:00 UTC.
+4. Move **Exposure progress** to 50% (22:00 UTC) and check all three sites again. Select **Return to fit** to restore the original site and instant.
 
-The initial Cape Town agreement is imposed. The other rows test that particular frozen set of points and motion. IDs excluded at calibration can contribute to later missing counts. The photograph supplies no constraint or score. These results concern the stated hypotheses only.
+The fit considers all 61,701 catalog entries. Validation applies the visual magnitude limit (V ≤ 5.6 here). Smaller V values indicate brighter stars. The photograph plays no part in either calculation.
+
+For each **Shared** star at or above both horizons, the lab measures the angle between its two predicted directions. The *root mean square (RMS)* of those angles appears under **Angular RMS**. **Missing** counts stars visible only on the globe. **Extra** counts stars visible only on the disk.
+
+| UTC | Site | Angular RMS | Shared | Missing | Extra |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 20:00 | Cape Town | 0.00000° | 1,707 | 0 | 0 |
+| 20:00 | Sydney | 105.12514° | 785 | 848 | 922 |
+| 20:00 | Ushuaia | 87.93288° | 1,289 | 478 | 418 |
+| 22:00 | Cape Town | 49.73976° | 1,475 | 202 | 232 |
+| 22:00 | Sydney | 120.12031° | 705 | 903 | 1,002 |
+| 22:00 | Ushuaia | 75.30169° | 1,405 | 332 | 302 |
+
+Read the counts alongside the RMS. The shared set changes with time and location. Stars below Cape Town's horizon at the fit have no disk position and can count as missing elsewhere or later.
+
+The match in Cape Town at 20:00 is built into the fit. The other rows test this particular placement and rotation at other sites or times. To inspect the conventional model without losing the fit, select **Compare uncalibrated preset**, then **Return to fitted model**.
 
 ## Recreate the six views in the sketch
 
-Load **Cape Town sketch**. The observer is at −33.92584°, +18.42322°. The framing uses true azimuth 180°, elevation 34°, roll 0°, refraction off and a virtual sensor 25.211313 mm tall at 14 mm. Its 1.8 aspect gives an 84° rectilinear vertical field through `2 atan(height / (2 focal length))`. Changing focal length or sensor restores the nominal sensor dimensions. Selecting fisheye changes only projection.
+Select **Cape Town sketch** again to restore its settings. It places the observer at 33.92584° S, 18.42322° E, facing true south (azimuth 180°) at 34° elevation and 0° roll, with refraction off.
 
-| Sketch view | Action |
+| View | What to do |
 | --- | --- |
-| Globe prediction | Inspect the right camera at the end. The south celestial pole is marked when in frame. |
-| Physical firmament | Inspect the left camera. Follow the gold Acrux track. |
-| Perspective | The inset starts enabled. Rotate by dragging. Square, diamond and circle identify start, midpoint and end. |
-| Catalog grid | Enable **Show catalog grid** and scrub to the end. Lines are spaced 15° in mean coordinates at the initial epoch. |
-| Constellation changes | Enable that layer or press **Southern Cross** in the inspector. Read the two start/current rows. |
-| Motion arrows | Select **Equidistant fisheye** and enable **Show motion arrows**. Arrows mark elapsed quarters for bright and tracked stars. |
+| Globe prediction | At the end of the exposure, find the south celestial pole label in **Globe prediction**. |
+| Physical firmament | In **Gleason disk**, follow the trail labeled **Acrux**. |
+| Perspective | **Show perspective** starts on. Drag the diagram or use the arrow keys. The square, diamond, and circle mark the start, midpoint, and end. |
+| Catalog grid | Select **Show catalog grid**. The lines are spaced 15° apart in mean coordinates at the starting epoch. |
+| Constellation changes | Select **Show constellation changes**. To restore the Acrux and Gacrux pair without changing the interval, select **Southern Cross** in **Inspect a star**. |
+| Motion arrows | Select **Equidistant fisheye** and **Show motion arrows**. Arrows mark quarters of the elapsed time for bright and tracked stars. |
 
-Combine any layers. **Hide all** also removes tracking labels and moving heads from long exposures. **Restore** returns the combination. The brief's drawing is a design reference only. Real HIP positions, the date, the limiting magnitude, clipping, aspect ratio, lens and exposure model determine star density, curvature, placement and measured angles. The reference drawing is absent from the calculations, tests and download.
+You can combine the layers. **Hide all** also hides tracking labels and moving markers on long trails. **Restore** brings back the previous combination.
+
+The sketch uses a 14 mm rectilinear lens and a virtual sensor 25.211313 mm tall with a width-to-height ratio of 1.8. Its vertical field of view is 84°, given by `2 atan(sensor height / (2 × focal length))`. Changing the focal length or sensor height resets the virtual crop. Changing the lens projection alone preserves it.
+
+The [original sketch](star-trail-modes.png) illustrates the layout. Its example angles differ from the [catalog predictions](#1-does-the-southern-cross-hold-its-shape). The drawing plays no role in calculations, tests, or the standalone file.
 
 ## Other controls
 
-- **Southern trails** uses 2026-09-21 18:30–22:30 UTC, V ≤ 6.2, the opening tripod, equal disk and dome radii and no refraction. The interval brings HIP 104382 through the south-facing disk field. Mint identifies stars with J1991.25 declination ≤ −85°. Lock, scrub halfway, toggle perspective, then try both lenses. At Cape Town Sigma Octantis is at **1.824°** on the disk and **35.077°** on the globe at midpoint. It leaves the rectilinear disk frame by the end while still above the geometric horizon. Drag the observer radius from center to rim. Each position recomputes the exposure for a stationary camera. Projection can bend a trace without changing a single measured angle.
-- **Meridian crossing** starts near transit. Jump to each first sign-changing crossing of local east zero and step either way. On the globe HIP 58484 reaches south at 45.56° and HIP 122 at 20.85°, on opposite sides of the pole. On the conventional disk the first crosses south at 18.30°, the second north at 3.87°, outside this camera. Signed horizontal speed means the component toward increasing azimuth. Arrows indicate direction with illustrative lengths. A stationary, polar or unavailable crossing has no jump target.
-- **Planetarium** shows instantaneous positions, cardinal directions, altitude and azimuth lines, and Crux and Orion guides. The yellow **zenith** label marks 90° altitude where the azimuth lines meet. Drag or use arrow keys to pan. Scroll or use +/− for zoom. Search by a listed name, HIP number or `HIP 60718`, or click a point or trail. **External 3D view** and the perspective inset use independent orbit/zoom controls. Pick a plotted orbit or Crux star. Transparent diagrams show axes, tripod frustum and rays, including paths hidden by the body. The globe's 1.55-radius shell is a direction guide. Its parallel rays start at the observer.
-- **Multi-observer** uses one UTC and three simultaneous stationary tripods. The optional daylight approximation applies the same globe Sun to both views. It fades stars between −18° and 0° and leaves annotations as guides. The illumination setting follows view changes. Comparing separate local nights would require different UTCs. The map, site menu and numeric coordinates set the primary observer. The three simultaneous sites stay fixed.
-- **Tripod & time** links both cameras. Camera changes redraw the whole exposure. In the planetarium they change the current pointing. Reduced-motion mode waits for user playback and presents fewer animation updates. The clock still advances at the selected speed. Fullscreen requires browser permission.
-- **Export / load** offers the two exposure cameras as a 3840-pixel-wide PNG or 24 cumulative PNGs in a ZIP, sampled from 1/24 through 24/24. CSV holds 121 evenly spaced samples plus the exact current fraction if different. It includes UTC, LMST, site, selected HIP directions, tracked IDs, pair angles, signed changes and geometric horizon flags. Undefined numbers are blank. CSV angles are unrounded. The graph inserts the same current sample. JSON carries catalog version, both clocks, camera, sites, IDs, group membership, exposure fraction, layers, seed, configuration, fit points and rejected IDs. Reload checks IDs and fitted coordinates. Local photos stay outside the experiment.
+### Set the site, time, and camera
+
+Select **Observer** to choose a site. For coordinates, select **Custom site** or open **Tripod & time** and use the map or numeric fields. Each move recomputes the exposure for a stationary tripod. **Now** sets the start from your computer's clock in UTC. The cameras share the same settings. Selecting another preset resets the experiment, including any fit.
+
+**Four-hour exposure** runs from March 21, 2026, at 20:00 UTC to March 22 at 00:00 UTC. Both cameras face true south at 34° elevation and 0° roll with a 14 mm rectilinear lens, a 24 mm sensor height, and V ≤ 5.6. The [U.S. Naval Observatory's approximate Sun calculation](https://aa.usno.navy.mil/faq/sun_approx) gives solar altitudes from −56.60° to −37.45° at one-minute intervals in Cape Town. All samples are below the [−18° astronomical twilight boundary](https://aa.usno.navy.mil/faq/RST_defs). This check establishes solar darkness only.
+
+With reduced motion enabled, the lab waits for you to start playback and updates the display less often. The clock advances at the selected speed. Your browser controls access to **Fullscreen**.
+
+### Track Sigma Octantis
+
+In **Southern trails**, select **Show perspective**. Read the **Mid** row for Sigma Octantis (HIP 104382). At 20:30 UTC on September 21, 2026, the disk predicts 1.824° altitude and the globe predicts 35.077°. At the end, the star is still above the disk horizon but outside the rectilinear frame. Try both lenses or move **Observer radius** from center to rim.
+
+This preset runs from 18:30 to 22:30 UTC with V ≤ 6.2, the opening tripod, equal disk and dome radii, and no refraction. Mint tracks identify stars with declination ≤ −85° at catalog epoch J1991.25.
+
+### Check meridian crossings
+
+In **Meridian crossing**, select each transit button and step forward or backward. Each button finds the first crossing where the local east component changes sign. At Cape Town, the globe predicts two southern crossings on opposite sides of the celestial pole.
+
+| Star | Disk crossing | Globe crossing |
+| --- | --- | --- |
+| HIP 58484 | South at 18.30° | South at 45.56° |
+| HIP 122 | North at 3.87°, outside the frame | South at 20.85° |
+
+Positive horizontal speed points toward increasing azimuth. Arrow lengths are illustrative. The lab disables the button if it finds no crossing, the disk star is stationary, or the observer is at a pole.
+
+### Inspect a star or change the view
+
+In **Inspect a star**, enter a listed name, a catalog number, or `HIP 60718`, then select **Find star**. You can also select a plotted point or trail. To change the measured pair, turn on **Show constellation changes** and select **Use selection as first star** or **Use as second star**. The Crux close-ups keep showing the Southern Cross.
+
+| View | What changes |
+| --- | --- |
+| **Astrophotography** | Trails accumulate from the start to the current instant. Changing the camera redraws the exposure. |
+| **Planetarium** | Positions are instantaneous. Use the altitude and azimuth grid, cardinal directions, and Crux and Orion guides. The **zenith** label marks 90° altitude when in frame. Panning and zooming change the linked cameras. |
+| **External 3D view** | Rotate the diagrams to inspect the axes, field of view, and rays, including paths behind the surface. The globe's shell at 1.55 globe radii illustrates directions. Parallel rays start at each observer. Rotating the disk also rotates the perspective inset and leaves the tripod fixed. |
+| **Multi-observer** | Three stationary tripods show the same UTC instant in Cape Town, Sydney, and Ushuaia. Changing **Observer** changes the primary site for measurements and exports. The three displayed sites stay fixed. |
+
+In **Planetarium**, **External 3D view**, or the perspective inset, drag to move the view. For keyboard control, focus the view and press the arrow keys. Scroll or press + or − to zoom. You can select an orbit or a Crux star in the diagrams.
+
+In **Multi-observer**, **Realistic visibility · approximate daylight** fades stars as the globe Sun rises from −18° to 0°. Both models use the same solar altitude. The filter stays on when you change views and applies the current sunlight to the entire accumulated image. Select **Use geometry only** to turn it off. Separate local nights would require different UTC instants.
+
+### Export or reload an experiment
+
+Open **Export / load**. Image exports always use the primary observer's two exposure cameras. To reproduce the experiment later, save the settings in *JavaScript Object Notation (JSON)*.
+
+| Control | Contents |
+| --- | --- |
+| **High-resolution PNG · 3840 px** | Both cameras at the current exposure fraction in one 3,840-pixel-wide image. |
+| **Time-lapse · 24 PNGs in ZIP** | An archive of cumulative frames from 1/24 through 24/24 of the full exposure. |
+| **Measurements · CSV** | `celestial.csv` contains 121 equally spaced samples and the exact current fraction if it falls between samples. The graph includes the same current sample. |
+| **Save experiment · JSON** | `celestial.json` stores the catalog version, both clocks, site, camera, progress, layers, seed, star numbers, groups, configuration, fitted points, and unmatched stars. |
+| **Load experiment** | Select a saved lab JSON file. The lab checks the catalog version, identifiers, and fitted coordinates. If the file is incompatible, the current settings stay in place. |
+
+Each CSV row gives UTC, LMST, and the primary site's coordinates. `HIP` identifies the star used for altitude and azimuth. `pair_HIP_1` and `pair_HIP_2` identify the pair used for separation, change since the start, and the two geometric horizon flags. Those flags ignore the camera frame and brightness limit. Angles retain their calculation precision. Blank fields indicate undefined or inactive values, such as refracted altitude when refraction is off. The exports exclude the comparison photograph.
 
 ## Geometry and clocks
 
 ### Disk
 
-All lengths use one map radius R, so one degree of latitude spans R/180 along a radius. A common rescaling of the map and firmament cancels in each unit sightline. Longitude λ is east-positive, +X is the Greenwich radius, +Y is 90° E, +Z is up. At latitude φ in degrees, the stationary position is `(90−φ)/180 × (cos λ, sin λ, 0)`. East is tangent toward increasing λ, north is radially inward. At either geographic pole, longitude specifies a reference meridian for rendering and true bearing is undefined. The South Pole corresponds to an entire rim. The selected longitude chooses one representative.
+The [disk model](src/model.js) measures lengths in units of one map radius *R*. One degree of latitude spans *R*/180 along a radius. Scaling the map and the firmament together leaves unit sightlines unchanged.
 
-For mean-of-start equatorial coordinates α, δ, set `t = (90°−δ)/2`, disk azimuth `a = α−GMST(start)`, and cylindrical radius `r = A sin t` for base radius A. Thus the westward phase from the outward radius is `λ−a = LMST−α` with LMST in angle units. The apex holds the north celestial pole. Polaris retains its offset under this mapping. The limit at −90° depends on RA, which is undefined there. The grid ends short of this singularity.
+#### Locate the observer
+
+Longitude λ increases eastward. The +X axis points along the Greenwich radius, +Y toward 90° E, and +Z up. For latitude φ in degrees, the stationary observer's position in map radii is `O = (90−φ)/180 × (cos λ, sin λ, 0)`. East is tangent toward increasing λ. North points radially inward.
+
+At either geographic pole, true bearing is undefined. Longitude chooses a reference meridian for the diagram. On the disk, the South Pole corresponds to the entire rim, so longitude also chooses a specific point on that rim.
+
+#### Place and rotate the stars
+
+Use each star's mean *right ascension (RA)* α and *declination (Dec)* δ at the start of the exposure. Let *A* be the base radius and *H* the apex height. Express *Greenwich mean sidereal time (GMST)* as an angle. The conventional hemisphere halves each star's angular distance from the north celestial pole.
+
+```text
+t = (90° − δ) / 2
+a = α − GMST(start)
+r = A sin t
+S₀ = (r cos a, r sin a, height(r))
+```
+
+The initial westward phase from the observer's outward radius is `λ − a = LMST − α`, with LMST expressed as an angle. The north celestial pole lies at the apex. Polaris retains its offset. At δ = −90°, RA is undefined and different approaches give different rim points. The grid stops short of that limit.
 
 | Initial surface | Height at radius r, 0 ≤ r ≤ A |
 | --- | --- |
@@ -73,44 +166,94 @@ For mean-of-start equatorial coordinates α, δ, set `t = (90°−δ)/2`, disk a
 | Paraboloid | H (1−r²/A²) |
 | Finite horizontal plane | H |
 
-A and H determine the displayed apex curvature. The experimental distance field assigns an absolute distance from the map center to the selected HIP along its initial radial vector. Unassigned stars keep the surface placement. Membership in a second rotation group is an explicit list of HIPs with independent rate and direction around the same world axis. The grid depicts the main group before discrete overrides. Changing hypothesis starts fresh. Experimental reset restores conventional parameters.
+The lab uses right-handed Rodrigues rotation about axis *n* through pivot *P*. After elapsed time Δt at signed angular rate ω, the star is at `S = P + Rot(n, ωΔt)(S₀ − P)`. Positive rotation about +Z runs from +X toward +Y. The default is one negative turn per mean sidereal day.
 
-Using right-handed Rodrigues rotation, a point advances as `S = P + Rot(n,ωΔt)(S₀−P)`. Positive turns run from +X to +Y about +Z. The default is negative one turn per mean sidereal day. The observer O sees `normalize(S−O)` along a straight ray. Surface crossings are allowed. Below-ground stars disappear from the photograph, and coincident points have no direction. No observer parameter enters a star's orbit.
+The observer sees the straight ray `normalize(S − O)`. Moving the observer leaves the orbit unchanged. A star can move off the initial surface. The renderer clips stars below ground. If the star and observer coincide, the direction is undefined.
 
-**Match sky at start** transforms each above-horizon globe ray from local east/north/up into disk coordinates at the chosen site and solves for the nearest positive intersection. Quadratic roots are sorted and checked against the upper surface and footprint. The plane uses a linear solve. Parallel, zero-distance-only and missing intersections stay unmatched. The fit supersedes distance overrides. A fit supplies discrete positions only, so its catalog grid is unavailable. Lock freezes epoch and physics. Editing unlocked geometry, motion or epoch clears the fit and requires an explicit new one. Changing exposure length, speed, site, lens, overlays or viewport never fits new points.
+#### Change or fit the firmament
+
+- In **Experimental firmament**, *A* and *H* determine the apex curvature. **Variable stellar distances** lets you place a selected star at an absolute distance from the center along its initial radial vector. Other stars retain their surface positions.
+- **Independent rotation group** takes a list of HIP numbers. Those stars have their own rate and direction around the same axis and pivot. The catalog grid depicts the main group before individual overrides. Changing **Disk hypothesis** starts fresh. **Reset experimental settings** restores conventional parameters.
+- **Match sky at start** converts each globe ray at or above the horizon from local east, north, and up into disk coordinates. It takes the nearest positive intersection on the upper surface within its footprint. The solver sorts the quadratic roots or solves a linear equation for a plane. Parallel rays, zero-distance-only contacts, and misses stay unmatched. The fitted positions take precedence over distance overrides. The catalog grid is unavailable for this discrete set of points.
+- **Lock configuration** freezes the starting time and physics. After unlocking, changing the start, geometry, or rotation clears the fit. You must match again to create a new fit. Changing the site, exposure duration, playback speed, lens, layers, or viewport never refits the sky.
 
 ### Globe
 
-1. Decode ICRS coordinates at **J1991.25**. Add elapsed Julian years times the east/north tangent-vector proper motion and normalize. The RA rate already contains cos δ. The disk initializes from these positions rotated into mean coordinates of the reference date.
-2. The globe uses IAU 2006 Fukushima–Williams bias/precession, 77-term IAU 2000B nutation and GAST approximated by GMST06 + Δψ cos ε. The implementation adapts [ERFA 2.0.1](https://github.com/liberfa/erfa/tree/v2.0.1/src) routines `pfw06`, `obl06`, `nut00b`, `era00` and `gmst06` derived from [IAU SOFA](https://www.iausofa.org/current-software). [ERFA license and disclaimer](assets/ERFA-LICENSE.txt) are embedded. The disk's 86,164.0905 s period follows from the J2000 GMST06 slope, `86400 / (1.00273781191135448 + 4612.156534 / 1296000 / 36525)`. The sketch solves for the first LMST 12 h after UTC midnight, then the next 14 h, correcting the sidereal-day estimate against GMST06 to millisecond precision.
-3. UTC uses milliseconds without leap-second labels. UT1 = UTC, with no live Earth-orientation data. From 2017 the lab fixes TT − UTC at [32.184 s](https://github.com/liberfa/erfa/blob/v2.0.1/src/erfam.h) + [37 s](https://datacenter.iers.org/data/html/bulletinc-072.html). Future leap seconds through the 2050 input limit are unknown to the lab. A 1 s UT1 error would rotate the sky about 15 arcseconds.
-4. The approximate Sun supplies a circular one-AU parallax baseline and velocity direction. Only positive parallax enters the globe correction. First-order annual aberration uses 20.5 arcseconds, the rounded ratio of circular orbital speed to light speed, `2π AU / (365.25 days × c)`, with [ERFA constants](https://github.com/liberfa/erfa/blob/v2.0.1/src/erfam.h). The model neglects radial velocity, perspective acceleration, diurnal parallax and aberration, light deflection, polar motion and observer height. Within one exposure it interpolates and renormalizes slow celestial vectors and interpolates the equation of the equinoxes. Earth rotation is evaluated at each instant.
-5. Rotate by negative apparent sidereal angle into Earth-fixed space. Resolve into local east, north, up. Altitude is the angle above the local horizontal and azimuth increases clockwise from true north. At zenith and nadir azimuth is undefined. A geometric direction can exist below the horizon. Crux close-ups retain those directions as open circles and omit missing ones.
+The [astronomy code](src/astronomy.js) converts each catalog direction into a local sightline.
+
+1. Start with *International Celestial Reference System (ICRS)* coordinates at epoch J1991.25. Add the east and north components of proper motion multiplied by the elapsed Julian years, then normalize. The catalog RA component already includes cos δ. Both models use these positions in the mean frame of the starting date.
+2. Apply the *International Astronomical Union (IAU)* 2006 Fukushima–Williams frame bias and precession. For the globe, include annual parallax for positive catalog parallaxes, first-order annual aberration, and the 77-term IAU 2000B nutation model.
+3. Rotate into Earth-fixed coordinates by the negative *Greenwich apparent sidereal time (GAST)* angle. Resolve the direction into local east, north, and up. Altitude measures the angle above the local horizontal. Azimuth increases clockwise from true north and is undefined at the zenith and nadir.
+
+The implementation adapts `pfw06`, `obl06`, `nut00b`, `era00`, and `gmst06` from [Essential Routines for Fundamental Astronomy (ERFA) 2.0.1](https://github.com/liberfa/erfa/tree/v2.0.1/src), derived from the IAU's [Standards of Fundamental Astronomy](https://www.iausofa.org/current-software). The standalone file includes the [ERFA license and disclaimer](assets/ERFA-LICENSE.txt).
+
+The lab uses the approximate Sun to estimate Earth's orbital velocity direction and a circular parallax baseline of one *astronomical unit (AU)*. The aberration coefficient of 20.5 arcseconds comes from the ratio of orbital speed to light speed, `2π AU / (365.25 days × c)`, using [ERFA constants](https://github.com/liberfa/erfa/blob/v2.0.1/src/erfam.h). The lab interpolates and renormalizes slowly changing celestial vectors over each exposure. It omits radial velocity, perspective acceleration, diurnal parallax and aberration, light deflection, polar motion, and observer height.
+
+#### Time and reference algorithms
+
+- The lab records UTC to milliseconds without leap-second labels. It sets *Universal Time 1 (UT1)*, which tracks Earth rotation, equal to UTC. For start dates from 2017 through 2050, it fixes *Terrestrial Time (TT)* minus UTC at [32.184 s](https://github.com/liberfa/erfa/blob/v2.0.1/src/erfam.h) + [37 s](https://datacenter.iers.org/data/html/bulletinc-072.html). It uses no live Earth-orientation data or future leap seconds. A 1 s UT1 error rotates the sky by about 15 arcseconds.
+- At each instant, the lab evaluates Earth rotation and approximates GAST as `GMST06 + Δψ cos ε`. GMST06 is the IAU 2006 expression for GMST. The lab interpolates the correction `Δψ cos ε` between endpoints, where Δψ is nutation in longitude and ε is obliquity.
+- The disk's 86,164.0905 s period follows from the J2000 GMST06 slope, `86400 / (1.00273781191135448 + 4612.156534 / 1296000 / 36525)`. The sketch finds the first 12:00 LMST after UTC midnight on March 21 and the following 14:00 LMST. It corrects the sidereal-day estimate against GMST06 to millisecond precision.
 
 ### What the numbers mean
 
-Separation is `atan2(|u × v|, u · v)` converted to degrees before refraction or lens projection. Only above-horizon directions in both models enter `sqrt(mean(separation²))` for a given site and magnitude cut. Visibility counts are independent of framing, weather and daylight. Validation separates the physical axis rate from the selected star's angular speed across the sky, estimated with a centered one-second interval. Pole senses refer to an upright observer looking toward the visible pole. The equator places both poles on the horizon.
+For unit directions *u* and *v*, the lab converts `atan2(|u × v|, u · v)` to degrees before refraction or lens projection. The meaning depends on which directions you compare.
 
-An off-axis tripod generally sees different apparent rates even when the shell is rigid. For each visible disk star the lab differentiates its unit sightline using `du/dt = (v−u(u·v))/|S−O|`, with v the world velocity. It reports the RMS angular-speed residual relative to the main group's uniform rotation `ω × u`. This residual is zero to numerical precision for the default observer at the disk center. It diagnoses the proposed rotation and imposes no circular fit on a photograph.
+| Readout | Directions compared | Which stars count |
+| --- | --- | --- |
+| **Constellation changes** | Two stars in the same model | The selected pair, even outside the frame or below the horizon. The Crux close-ups mark below-horizon directions with open circles and omit unavailable directions. |
+| **Angular RMS** | One star in both models | For each site, compute `sqrt(mean(angle²))` over shared stars within the magnitude limit. An empty shared set gives an undefined RMS. Framing, weather, and daylight do not affect the counts. |
+
+**Axis rate** describes physical rotation. **Star speed** estimates the selected star's angular speed across the local sky over a centered one-second interval. The pole rotation sense assumes an upright observer facing the visible pole. At the globe's equator both celestial poles lie on the horizon.
+
+Even a rigid shell can appear to rotate at different rates away from the disk axis. For a disk star with unit sightline *u* and world velocity *v*, the lab computes `du/dt = (v − u(u · v)) / |S − O|`. **Disk motion residual** reports the RMS size of the difference from the main group's uniform rotation `ω × u` over all visible disk stars, in degrees per hour. Here ω is the angular velocity vector. With default rotation and the observer at the disk center, the residual is zero to numerical precision.
 
 ### Image formation and limits
 
-- Rectilinear radius is `f tan θ`, equidistant radius is `f θ` for angle θ off the camera axis. Both stop at the front hemisphere and crop to the sensor. Exposure tracks have at least two time intervals and at most about 1.5° of axis rotation per base interval. Segments are recursively refined at rapid projected motion and clipping boundaries, then drawn continuously. The renderer integrates time per projected length in short stretches on a 900 × 500 virtual sensor. Near grazing contacts, very fast near-coincident paths or extreme zoom, finite sampling can miss brief appearances. Angular measurements use the full direction calculation.
-- Catalog flux is `10^(−0.4 V)`. Dwell, ISO and inverse aperture squared feed a shared asinh tone curve and additive trails. The eight blue-to-amber swatches use `floor(4.3 (B−V+0.31))` clipped to 0–7. Missing color is neutral. Moving heads, seeded grain, optional bloom, extinction, scintillation, light pollution and the low ridge are illustrative. The diffuse Milky Way proxy smooths projected star counts at sampled times using the same magnitude threshold and model. It has no independent point sources or role in measurements. It cannot recover unresolved Galactic structure or dust.
-- The optional refraction demonstration adds `cos(h)/(sin(h)+1/34)` arcminutes for geometric h from 0° to 90°. This softened tangent law is an illustrative interpolation anchored to [USNO's average 34′ horizon value](https://aa.usno.navy.mil/faq/RST_defs) and zero at zenith. It makes no prediction below the horizon. No pressure, temperature or atmospheric profile is inferred. **Geometric baseline** disables these effects. The visibility filter uses the current Sun even for the accumulated image, so it is best inspected in instantaneous multi-observer mode.
-- The fixed sampling grid and seed make scrubbing and replay reproducible without relying on frame count. Canvas antialiasing, fonts and PNG encoding can vary across browsers. High limiting magnitudes, 24-hour exposures and fast rotations increase CPU time and memory use. Wait for the redraw after changing them.
+The [renderer](src/photo.js) draws the exposure separately from the geometric measurements.
+
+- For focal length *f* and angle θ from the camera axis, the rectilinear image radius is `f tan θ` and the equidistant radius is `f θ` with θ in radians. Both lenses use the front hemisphere and crop to the sensor.
+- The renderer samples each exposure in at least two base intervals, with at most about 1.5° of axis rotation per interval. It subdivides intervals near rapid motion and clipping boundaries, then integrates time per projected length on a 900 × 500 virtual sensor. Brief appearances can be missed near grazing contacts, near-coincident paths, or extreme zoom.
+- Catalog flux is `10^(−0.4 V)`. Time per projected length, **ISO**, and the inverse square of the f-number feed a shared inverse hyperbolic sine tone curve. Trails add together. The color index B−V selects one of eight blue-to-amber colors using `floor(4.3 (B−V+0.31))` clipped to 0–7. Missing color is neutral.
+- Moving markers, seeded grain, bloom, extinction, scintillation, light pollution, and the low ridge are illustrative. **Milky Way density** smooths projected counts of the same magnitude-limited stars at sampled times. It adds no stars and cannot recover unresolved Galactic structure or dust.
+- **Refraction** adds `cos(h)/(sin(h)+1/34)` arcminutes for geometric altitude *h* from 0° to 90°. This illustration interpolates between the [average horizon value of 34′](https://aa.usno.navy.mil/faq/RST_defs) and zero at zenith. It gives no result below the horizon and assumes no measured atmospheric profile. **Geometric baseline** disables the optional effects and daylight filter.
+
+The fixed sampling grid and seed make replay independent of animation frame count. Antialiasing, fonts, and image encoding can vary by browser. Higher magnitude limits, 24-hour exposures, and fast rotations require more processing time and memory.
 
 ## Evidence, credits and reproducibility
 
-**Catalog.** ESA 1997, *The Hipparcos and Tycho Catalogues*, ESA SP-1200, [CDS VizieR I/239/hip_main](https://vizier.cds.unistra.fr/cgi-bin/VizieR?-source=I%2F239%2Fhip_main). The [CDS ReadMe](assets/Hipparcos-ReadMe.txt) specifies [CC BY-NC 3.0 IGO](https://creativecommons.org/licenses/by-nc/3.0/igo/). Preserve this attribution and the noncommercial terms when sharing the extract or standalone HTML. See the [ESA field descriptions](https://hipparcos-tools.cosmos.esa.int/pstex/sect2_01.pdf) and [NASA HEASARC mapping](https://heasarc.gsfc.nasa.gov/W3Browse/all/hipparcos.html). Numeric H8/H9 are the original ICRS degree columns. No J2000-propagated catalog or Gaia supplement is used.
+### Observation
 
-[Catalog manifest](assets/catalog.json) records the source and derived SHA-256 checksums, retrieval date, rejection counts and missing-position IDs. The 2026-12-25 download from the [Harvard VizieR mirror](https://vizier.cfa.harvard.edu/ftp/cats/I/239/hip_main.dat) contained 118,218 unique HIPs. One lacked V, 56,489 exceeded 8.5, and 27 remaining entries lacked usable positions. The 61,701 retained records include 30,467 at nonnegative declination and 31,234 south. There are 72 missing colors, 868 nonpositive parallaxes and no missing parallaxes or motions in this extract. The cutoff controls download size and implies no completeness guarantee.
+The [European Southern Observatory (ESO) photograph *Into the vortex*, potw2150a](https://www.eso.org/public/images/potw2150a/) shows star trails at La Silla, Chile. Zdeněk Bardon ([bardon.cz](https://bardon.cz/))/ESO provided the photo under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [ESO's terms](https://www.eso.org/public/outreach/copyright/). The lab embeds the [screen JPEG](https://cdn.eso.org/images/screen/potw2150a.jpg) byte-for-byte with its metadata.
 
-The [preparation script](scripts/catalog.cjs) sorts by V then HIP and writes 36-byte little-endian records. HIP is uint32, RA and Dec are float64 degrees. μα*, μδ in mas/year and parallax in mas are int32 scaled by 100. V and B−V are int16 scaled by 100 and 1,000. The minimum signed integer marks missing values. Unknown motion components contribute no propagation in that component and remain flagged. Parallax never sets firmament distance. The script rejects changed checksums or truncated input before writing. The [test rows](tests/original.json) preserve original field text.
+ESO published the image on December 13, 2021. Neither the release date nor the file timestamps establish the capture time. The duration, pointing, and lens are also unknown. You can compare the curvature and possible centers of the arcs. A still alone cannot reveal the direction of motion or synchronize the photograph with a simulation.
 
-**Names and sites.** Individual HIP/name identifications were checked against [Stellarium's modern sky culture](https://github.com/Stellarium/stellarium/blob/master/skycultures/modern/index.json) and the [IAU star name list](https://www.iau.org/static/science/scientific_bodies/working_groups/280/WGSN_bulletin2.pdf). Sigma Octantis is HIP 104382, also called Polaris Australis. Crux uses HIP 60718, 61084, 62434, 59747 and 60260. The simple guide segments are defined locally.
+**Import photo** accepts local JPEG, PNG, and WebP files. You can enlarge, remove, or replace the image. Select **ESO photo** to restore the original. The lab never uploads the image or uses its pixels or metadata in calculations.
 
-The **Observer** menu groups cities by continent. Coordinates in [astronomy.js](src/astronomy.js) are latitude and longitude in degrees, positive north and east, from [GeoNames cities15000](https://download.geonames.org/export/dump/readme.txt) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+### Catalog
+
+The lab uses the European Space Agency (ESA) publication *The Hipparcos and Tycho Catalogues* (1997, ESA SP-1200). The Centre de données astronomiques de Strasbourg (CDS) distributes the data through [VizieR I/239/hip_main](https://vizier.cds.unistra.fr/cgi-bin/VizieR?-source=I%2F239%2Fhip_main). The [catalog ReadMe](assets/Hipparcos-ReadMe.txt) specifies [CC BY-NC 3.0 IGO](https://creativecommons.org/licenses/by-nc/3.0/igo/). Preserve the attribution and noncommercial terms when sharing the extract or standalone HTML.
+
+The [catalog manifest](assets/catalog.json) records the source and derived SHA-256 checksums, retrieval date, rejection counts, and identifiers with missing positions. The December 25, 2026, download from the [Harvard VizieR mirror](https://vizier.cfa.harvard.edu/ftp/cats/I/239/hip_main.dat) contained 118,218 unique HIP numbers. One record lacked V, 56,489 were fainter than V = 8.5, and 27 remaining records lacked usable positions.
+
+The extract retains 61,701 stars, including 30,467 at nonnegative declination and 31,234 south of the celestial equator. Of those, 72 lack color and 868 have nonpositive parallax. All have parallax and proper motion fields. The magnitude cutoff limits download size and carries no completeness guarantee.
+
+The [preparation script](scripts/catalog.cjs) sorts by V, then HIP number, and writes 36-byte little-endian records. It reads the original ICRS degree columns H8 and H9, without a J2000 propagation step or Gaia supplement. See the [ESA field descriptions](https://hipparcos-tools.cosmos.esa.int/pstex/sect2_01.pdf), [NASA archive field mapping](https://heasarc.gsfc.nasa.gov/W3Browse/all/hipparcos.html), and [original test rows](tests/original.json).
+
+| Field | Storage | Units and scale |
+| --- | --- | --- |
+| HIP number | `uint32` | Catalog identifier |
+| RA, Dec | Two `float64` values | Degrees |
+| Proper motions μα\* and μδ, and parallax | Three `int32` values | Milliarcseconds (mas) per year for motion and mas for parallax, each multiplied by 100 |
+| V and B−V | Two `int16` values | Magnitudes multiplied by 100 and 1,000, respectively |
+
+The minimum signed integer marks missing values. An unknown motion component contributes no propagation and stays flagged. Catalog parallax never sets firmament distance.
+
+### Names and sites
+
+The star names and HIP numbers follow [Stellarium's modern sky culture](https://github.com/Stellarium/stellarium/blob/master/skycultures/modern/index.json) and the [IAU star name list](https://www.iau.org/static/science/scientific_bodies/working_groups/280/WGSN_bulletin2.pdf). Sigma Octantis is also called Polaris Australis. Crux uses HIP 60718, 61084, 62434, 59747, and 60260. The lab defines its own guide segments.
+
+The **Observer** menu groups cities by continent. The coordinates in [astronomy.js](src/astronomy.js) use degrees north and east as positive values. The cities come from [GeoNames cities15000](https://download.geonames.org/export/dump/readme.txt) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 | Region | GeoNames records |
 | --- | --- |
@@ -121,38 +264,80 @@ The **Observer** menu groups cities by continent. Coordinates in [astronomy.js](
 | Oceania | [Auckland](https://www.geonames.org/2193733), [Sydney](https://www.geonames.org/2147714) |
 | South America | [Quito](https://www.geonames.org/3652462), [Rio de Janeiro](https://www.geonames.org/3451190), [Ushuaia](https://www.geonames.org/3833367) |
 
-The independent [ESO La Silla facility coordinates](https://www.eso.org/sci/facilities/lasilla/site/aboutls.html) are 29°15′ S, 70°44′ W. The menu also offers both poles, the equator at the Greenwich meridian and **Custom site**. If a saved experiment's coordinates don't match a preset, the lab keeps the coordinates and displays **Custom site**.
+[ESO's La Silla facility coordinates](https://www.eso.org/sci/facilities/lasilla/site/aboutls.html) are 29°15′ S, 70°44′ W. The menu also offers both poles, the equator at the Greenwich meridian, and **Custom site**. If a saved experiment's coordinates don't match a preset, the lab keeps the coordinates and displays **Custom site**.
 
-**Map.** Made with [Natural Earth I shaded relief and water](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-1/), [public domain](https://www.naturalearthdata.com/about/terms-of-use/). The build reads Facing South's existing color-adjusted 4096 × 2048 JPEG unchanged. Runtime samples a 1024 × 512 copy on each illustrated surface. The map has no effect on the star calculations.
+### Map
 
-**Observation.** [*Into the vortex*, potw2150a](https://www.eso.org/public/images/potw2150a/), Zdeněk Bardon ([bardon.cz](https://bardon.cz/))/ESO, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) under [ESO's terms](https://www.eso.org/public/outreach/copyright/). The downloaded [screen JPEG](https://cdn.eso.org/images/screen/potw2150a.jpg) is embedded byte-for-byte with metadata intact. ESO identifies the site as La Silla and published the image on 13 December 2021. The listed release date and file timestamps do not establish capture UTC. Precise exposure duration, pointing and lens remain unknown. The viewer invites a visual comparison of curvature and possible centers. It cannot determine direction of motion or synchronize a still to the models. The numerical code never reads photo pixels or metadata. **Import photo** accepts local JPEG, PNG or WebP files. Remove or replace the image at any time. No upload occurs.
+The [Natural Earth I shaded relief and water map](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-1/) is in the [public domain](https://www.naturalearthdata.com/about/terms-of-use/). The build embeds the existing color-adjusted 4096 × 2048 JPEG from Facing South unchanged. The diagrams sample a 1024 × 512 copy. The texture has no effect on the calculations.
 
 ## Build and verify
 
-Run from this folder with Node.js 22 or newer. The build uses built-in modules. It validates asset hashes, embeds the catalog, licenses, images, CSS and scripts, and syntax-checks the assembled JavaScript. Canvas 2D works without WebGL and avoids a runtime package or remote service. The tradeoff is CPU rendering for large exposures. Edit [the template](src/index.html), [styles](src/styles.css) and the JavaScript in [src](src/) and regenerate the HTML.
+Run these commands from `celestial-motion-lab` in a repository checkout. Use Node.js 22 or newer. Routine builds use built-in modules and local files, including [Facing South's map](../looking-south-problem/assets/natural-earth.jpg). No package installation or network connection is required.
+
+### Check the existing download
+
+The [model tests](tests/model.test.cjs) compare the existing HTML with an in-memory build without overwriting the file. They also check the credits, catalog, clocks, geometry, fits, and exports.
+
+```sh
+node --test tests/model.test.cjs
+```
+
+### Rebuild after source changes
+
+Edit the [template](src/index.html), [styles](src/styles.css), or [JavaScript sources](src/). To regenerate `Celestial_Motion_Lab.html` and run the model tests, use the combined check.
 
 ```sh
 npm run check
 ```
 
-The optional end-to-end suite requires Python 3.11+, Playwright and Chromium. Installation needs a connection. The browser then runs offline with requests and console errors monitored.
+The [build script](scripts/build.cjs) verifies the catalog, map, and photo hashes, embeds the assets and license notices, and syntax-checks the assembled JavaScript. If an asset check fails, check the named file against the expected version before rebuilding.
+
+### Run the optional browser tests
+
+Use Python 3.11 or newer. If Playwright and Chromium are missing, install them in your Python environment with an internet connection.
 
 ```sh
 python -m pip install playwright
 python -m playwright install chromium
+```
+
+Run the [browser tests](tests/browser.py) against the existing HTML.
+
+```sh
 npm run browser
 ```
 
-[Browser tests](tests/browser.py) exercise both lenses, 16 layer states, star picking, challenge transfer, photo independence, controls, touch and reduced motion, mobile widths, invalid inputs and all four exports. [Review script](tests/review.py) writes desktop and mobile screenshots to the system temporary directory on Windows. [Node tests](tests/model.test.cjs) include original catalog records, the independent chord formula, polar and projection limits, simultaneous observers, fit coverage, rigid geometry and time checks.
+Chromium opens the local file offline. The suite checks for network requests and console errors and tests both lenses, all 16 layer combinations, star selection, transfer of a locked fit, photo independence, invalid inputs, and all four exports. It also covers touch, narrow screens, and reduced motion. The separate [review script](tests/review.py) saves desktop and mobile screenshots in the Windows temporary directory.
 
-For an **optional data refresh** download the exact [hip_main.dat](https://vizier.cfa.harvard.edu/ftp/cats/I/239/hip_main.dat) outside the repository. A new catalog release requires reviewing the mapping, checksum and version. The preparation command without a filename fetches the pinned source directly. To regenerate reference fixtures install PyERFA and pass the original file. To regenerate the nutation coefficients pass ERFA's [v2.0.1 nut00b.c](https://raw.githubusercontent.com/liberfa/erfa/v2.0.1/src/nut00b.c). Routine builds never download data.
+### Refresh the reference data only when needed
+
+These commands replace generated data and test fixtures. Keep the original inputs outside the repository. Download the pinned [Hipparcos source file](https://vizier.cfa.harvard.edu/ftp/cats/I/239/hip_main.dat) and [ERFA 2.0.1 nutation source](https://raw.githubusercontent.com/liberfa/erfa/v2.0.1/src/nut00b.c). Install the pinned Python binding for ERFA to regenerate the independent reference values.
 
 ```sh
-node scripts/catalog.cjs /path/to/hip_main.dat
 python -m pip install pyerfa==2.0.1.5
-python scripts/references.py /path/to/hip_main.dat
-node scripts/nutation.cjs /path/to/nut00b.c
+```
+
+Use the same Hipparcos file for the catalog and reference generators.
+
+```sh
+node scripts/catalog.cjs "HIP_FILE"
+python scripts/references.py "HIP_FILE"
+node scripts/nutation.cjs "NUTATION_FILE"
 npm run check
 ```
 
-[Independent fixtures](tests/reference.json) use PyERFA 2.0.1.5 / ERFA 2.0.1. The [generator](scripts/references.py) reads the original rows, converts μα* to coordinate rate, uses `pmsafe` to J2000 and full `atco13` with zero DUT1, polar motion, radial velocity, height and pressure. GMST06 bisection independently brackets the sketch times across midnight. The 42 direction checks cover Cape Town, Sydney and a custom site in the Northern Hemisphere at 2020-09-12 04:12 and 2026-03-21 20:00 UTC, using Polaris, Sigma Octantis, Sirius, Acrux, Gacrux, Rigel and Betelgeuse. Maximum residual is **0.588″**, RMS **0.387″**. The 1″ test bound allows about 0.35″ from circular orbital speed, up to 0.32″ from omitted observer velocity and margin for the other approximations at these samples. This is a regression bound for matched settings. It does not cover arbitrary near-Sun fields or unknown UT1. The 0.0003° sidereal-repeat test allows about 1″ for real daily changes in aberration, parallax, precession and nutation. The LMST tolerance of 0.0000002 h allows millisecond UTC rounding. Pure vector identities use floating-point roundoff tolerances.
+Replace `HIP_FILE` with the path to `hip_main.dat` and `NUTATION_FILE` with the path to `nut00b.c`. Without a filename, the catalog script fetches the pinned source directly. It rejects changed or incomplete input before writing. Review the field mapping, checksum, and version before adopting a new release.
+
+### Interpret the accuracy checks
+
+The [fixture generator](scripts/references.py) uses PyERFA 2.0.1.5 and ERFA 2.0.1. It reads the original columns, converts μα\* to the RA coordinate rate, propagates to J2000 with `pmsafe`, and computes directions with `atco13`. It sets UT1 − UTC, polar motion, radial velocity, observer height, and pressure to zero. A separate GMST06 bisection brackets the sketch times across midnight.
+
+The [42 reference directions](tests/reference.json) cover Cape Town, Sydney, and a custom Northern Hemisphere site at 04:12 UTC on September 12, 2020, and 20:00 UTC on March 21, 2026. The seven stars are Polaris, Sigma Octantis, Sirius, Acrux, Gacrux, Rigel, and Betelgeuse. The maximum residual is 0.588″ and the RMS is 0.387″.
+
+| Test | Tolerance | Reason |
+| --- | --- | --- |
+| Reference directions | 1″ | Allows about 0.35″ for circular orbital speed, up to 0.32″ for omitted observer velocity, and a margin for other approximations at these samples. |
+| Globe directions one sidereal day apart | 0.0003° | Allows about 1″ for daily changes in aberration, parallax, precession, and nutation. |
+| Sketch LMST | 0.0000002 h | Allows for millisecond UTC rounding. |
+
+These are regression bounds for the tested settings. They do not cover arbitrary fields near the Sun or unknown UT1. The tests also check pair separation independently with the chord formula `2 asin(|u − v| / 2)` and allow for floating-point roundoff in vector identities.
