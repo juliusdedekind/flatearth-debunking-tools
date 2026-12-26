@@ -87,6 +87,7 @@ export const guideHTML=`
 <p>The main speed is relative to the rotating atmosphere in the flight plane. Telemetry also shows inertial speed and orbital elements. In Earth overview, orange marks the flown path, cyan the prediction and white the rocket. The dome height and flat flight path are exaggerated for visibility.</p>
 <h3>Explore the scene</h3>
 <p>Drag to rotate, Shift-drag to pan and scroll or pinch to zoom. Focus the scene to use arrows and +/−. Space pauses. Use the camera menu for a closer view. In comparisons, relinking time follows the globe clock.</p>
+<p>In Engine view, compare the booster at 60 and 130 seconds. The exhaust fans out as ambient pressure falls. Its shape and color are illustrative and have no effect on thrust or trajectory.</p>
 <h3>Assumptions and sources</h3>
 <p>Earth is a sphere of radius 6,371 km. Gravity is μ/r². Drag is ½ρv²CᴅA with no wind. The air model uses fitted layers and an exponential tail. Guidance, fuel loads, visuals and launch timing are illustrative. The disk uses constant gravity, a simplified elliptical dome and a compressed final burn.</p>
 <ul>

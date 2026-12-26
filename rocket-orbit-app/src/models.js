@@ -51,13 +51,15 @@ function builder(parent) {
   return {box,cyl,ball,beam,finish}
 }
 const black=0x16202d, steel=0x657488, dark=0x364150, white=0xf8faf8, light=0xc6ced2, red=0xc54532, gold=0xf3aa36
+// Exit plane, bell radius and radius of the eight outer engines in vehicle metres.
+export const booster={exit:0,radius:.53,ring:1.18}, upper={exit:42.6,radius:1.45,ring:0}
 export function rocketModel(parent) {
   const root=group(parent), first=group(root), second=group(root)
   const {box,cyl,beam,finish}=builder(first)
   for(let i=0;i<9;i++) {
-    const a=i*Math.PI/4,x=i===8?0:Math.sin(a)*1.18,z=i===8?0:Math.cos(a)*1.18
-    cyl(x,.72,z,.53,1.44,black,.24)
-    for(let j=0;j<4;j++) cyl(x,.12+j*.21,z,.53-j*.04,.055,steel)
+    const a=i*Math.PI/4,x=i===8?0:Math.sin(a)*booster.ring,z=i===8?0:Math.cos(a)*booster.ring
+    cyl(x,booster.exit+.72,z,booster.radius,1.44,black,.24)
+    for(let j=0;j<4;j++) cyl(x,.12+j*.21,z,booster.radius-j*.04,.055,steel)
     cyl(x,1.5,z,.37,.46,steel)
   }
   cyl(0,2.3,0,1.85,1.4,black,1.85,48)
@@ -83,7 +85,7 @@ export function rocketModel(parent) {
   })
   mesh(first,new T.CylinderGeometry(1.859,1.859,13,20,1,true,-.46,1.12),new T.MeshBasicMaterial({map:ink,transparent:true}),0,24)
   const b=builder(second)
-  b.cyl(0,44,0,1.45,2.8,dark,.56)
+  b.cyl(0,upper.exit+1.4,0,upper.radius,2.8,dark,.56)
   for(let i=0;i<10;i++) b.cyl(0,42.75+i*.26,0,1.44-i*.08,.05,steel)
   b.cyl(0,50.1,0,1.85,10.6,white,1.85,48)
   b.cyl(0,55.5,0,1.87,.66,black)

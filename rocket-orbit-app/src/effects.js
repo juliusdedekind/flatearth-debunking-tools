@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {random,canvasMap,mesh,group} from './models.js'
+import {random,canvasMap,mesh,group,booster,upper} from './models.js'
+import {exhaust} from './exhaust.js'
 import {V} from './world.js'
 import {DEG,clamp} from './flight.js'
 
@@ -92,14 +93,32 @@ function glass(scene) {
     ring.material.opacity=clamp(1-s.age/2)
   }
 }
-export function effects(scene,root) {
+// Shade one soft billow from the same seeded density field as the cloud deck.
+function vaporMap(noise) {
+  const map=canvasMap(128,128,(c,n)=>{
+    c.drawImage(noise.image,0,0,384,384,0,0,n,n)
+    const image=c.getImageData(0,0,n,n),pixels=image.data
+    for(let i=0;i<pixels.length;i+=4){
+      const x=(i/4%n)/64-1,y=Math.floor(i/4/n)/64-1
+      const detail=pixels[i]/255-.5, radius=Math.hypot(x,y)
+      const value=255*clamp(.86+.13*x-.22*y+.65*detail)
+      pixels[i]=pixels[i+1]=pixels[i+2]=value
+      pixels[i+3]=255*clamp((.8-radius+detail*.9)*3)*clamp((1-radius)*8)
+    }
+    c.putImageData(image,0,0)
+  })
+  map.colorSpace=T.NoColorSpace
+  return map
+}
+export function effects(scene,root,noise) {
   const rand=random(481)
   const puff=canvasMap(128,128,c=>{
     const g=c.createRadialGradient(64,64,0,64,64,64)
     g.addColorStop(0,'white');g.addColorStop(.45,'#ffffff92');g.addColorStop(1,'#ffffff00')
     c.fillStyle=g;c.fillRect(0,0,128,128)
   })
-  const smoke=particles(scene,puff),fire=particles(scene,puff,true),flame=particles(root,puff,true)
+  const smoke=particles(scene,puff),fire=particles(scene,puff,true),plume=exhaust(root)
+  const vapor=particles(scene,vaporMap(noise))
   const dome=glass(scene)
   const pool=Array.from({length:450},()=>Array.from({length:6},()=>rand()))
   const debris=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({color:0xc1cee9}),76)
@@ -111,7 +130,8 @@ export function effects(scene,root) {
     dome(s,m)
     const attached=t<155||m.straight
     const strength=clamp(s.thrust/(attached?7500000:980000))
-    const active=strength>0
+    const engine=attached?booster:upper
+    plume(s,engine,strength,quality)
     light.intensity=0
     if(t<8) {
       for(let i=0;i<85*k;i++){
@@ -126,25 +146,19 @@ export function effects(scene,root) {
     if(t>-3 && t<23) for(let i=0;i<375*k;i++){
       const [a,b,c,d,e]=pool[i],f=(a*1.3+t*.093+10)%1
       const spread=f*Math.min(90,(t+3)*9)
-      const value=Math.round(145+90*d)
-      smoke.emit((i%2?1:-1)*spread,f*(4+(t+3)*b)-s.h-36,
-        (c-.5)*(spread+15),8+(10+e*25)*f,value*65793+0x040200,clamp((t+3)/2)*clamp((23-t)/14)*.66)
+      const lit=clamp(1-spread/28)*clamp(1-h/85)
+      const value=176+70*d
+      const color=(Math.min(255,value+120*lit)<<16) | ((value+6*lit)<<8) | (value-66*lit)
+      vapor.emit((i%2?1:-1)*spread,f*(4+(t+3)*b)-h-37,
+        (c-.5)*(spread+15),7+(10+e*25)*f,color,clamp((t+3)/2)*clamp((23-t)/14)*.54)
     }
-    if(active) {
-      const y=attached?0:42.6,spread=1+clamp(h/66000)*2.2
-      light.position.set(0,y-38,3).applyQuaternion(root.quaternion)
+    if(strength>0) {
+      light.position.set(0,engine.exit-3,2).applyQuaternion(root.quaternion).add(root.position)
       light.intensity=900*strength
-      for(let i=0;i<255*k;i++){
-        const [a,b,c,d]=pool[i],f=(a+clock*2.3+20)%1
-        const w=(attached?3.5:2.1)+f*spread*6
-        const size= (1.6+f*5)*spread
-        flame.emit((b-.5)*w,y-f*(attached?44:26)*strength,(c-.5)*w,size,f<.25?0xffefa5:d>.33?0xff6117:0xffae22,
-          strength*(1-f)*(.68+d*.47)/(spread*spread*.75+.25))
-      }
       if(h<40000&&t>2)for(let i=0;i<150*k;i++){
         const [a,b,c,d]=pool[i],f=(a+clock*.52)%1
-        const p=V((b-.5)*f*35,-59-f*260,(c-.5)*f*28).applyQuaternion(root.quaternion)
-        smoke.emit(p.x,p.y,p.z,8+f*46,0xece3df,(1-f)*d*.58*(1-h/40000))
+        const p=V((b-.5)*f*35,-34-f*260,(c-.5)*f*28).applyQuaternion(root.quaternion).add(root.position)
+        vapor.emit(p.x,p.y,p.z,10+f*46,0xf4f0ea,clamp(f*16)*(1-f)*d*.52*(1-h/40000))
       }
     }
     debris.count=0
@@ -176,27 +190,36 @@ export function effects(scene,root) {
       }
     }
     debris.instanceMatrix.needsUpdate=true
-    for(const p of [fire,smoke,flame])p.sync(scale)
+    for(const p of [fire,smoke,vapor])p.sync(scale)
   }
 }
 
 // One screen-space pass for heat shimmer, glass distortion and highlights.
-export function lens(renderer){
+export function lens(renderer,noise){
   const scene=new T.Scene(), camera=new T.Camera(),vp=new T.Vector4()
-  const u={frame:{value:null},engine:{value:new T.Vector2()},t:{value:0},speed:{value:0},
-    heat:{value:0},glass:{value:0},ratio:{value:1}}
+  const u={frame:{value:null},engine:{value:new T.Vector2()},axis:{value:new T.Vector2()},t:{value:0},speed:{value:0},
+    noise:{value:noise},heat:{value:0},glass:{value:0},ratio:{value:1}}
   const mat=new T.ShaderMaterial({
     uniforms:u,depthTest:false,depthWrite:false,
     vertexShader:`varying vec2 st;
     void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
     fragmentShader:`varying vec2 st;
-    uniform sampler2D frame;
-    uniform vec2 engine;
+    uniform sampler2D frame,noise;
+    uniform vec2 engine,axis;
     uniform float t,heat,speed,glass,ratio;
     void main(){
       vec2 d=(st-engine)*vec2(ratio,1.);
-      float f=heat*(1.-smoothstep(.02,.26,length(d)));
-      vec2 warp=sin(st.yx*192.+t*18.)*cos(st*118.+t*23.)*.004*f;
+      float span=max(.001,length(axis));
+      float along=dot(d,axis)/(span*span);
+      float side=length(d-axis*along)/span;
+      float f=heat*smoothstep(.02,.21,along)*(1.-smoothstep(.68,1.8,along))
+        *(1.-smoothstep(.03,.17+.12*max(along,0.),side));
+      vec2 warp=vec2(0.);
+      if(f>0.){
+        vec2 uvFlow=(d-axis*t*.75)/span;
+        warp=(vec2(textureLod(noise,uvFlow,0.).r,textureLod(noise,uvFlow+.37,0.).r)-.5)
+          *min(span,.32)*.036*f/vec2(ratio,1.);
+      }
       vec2 q=st-.5;
       float shard=sin(12.*atan(q.y,q.x)+length(q)*39.);
       vec2 uv=st+warp+.006*glass*shard*q;
@@ -226,9 +249,12 @@ export function lens(renderer){
     }
     u.frame.value=buffers.get(key)
     renderer.copyFramebufferToTexture(u.frame.value,new T.Vector2(vp.x,vp.y))
-    const e=V(0,s.t<155||m.straight?-8:35,0).applyMatrix4(root.matrixWorld).project(eye)
+    const engine=s.t<155||m.straight?booster:upper
+    const project=d=>V(0,engine.exit-d,0).applyMatrix4(root.matrixWorld).project(eye)
+    const e=project(0),tail=project(36)
     u.engine.value.set(.5+e.x*.5,.5+e.y*.5)
-    u.heat.value=clamp(s.thrust/980000)*clamp(1-s.h/55000)
+    u.axis.value.set((tail.x-e.x)*vp.z/vp.w*.5,(tail.y-e.y)*.5)
+    u.heat.value=clamp(s.thrust/7500000)*clamp(s.rho)**.5
     u.speed.value=clamp(s.speed/3000)
     u.glass.value=m.globe?0:clamp(1-s.gap/1400)*(1-m.opts.transparency/100)*2
     u.t.value=s.t;u.ratio.value=vp.z/vp.w

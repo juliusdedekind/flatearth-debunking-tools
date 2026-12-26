@@ -30,6 +30,12 @@ For a controlled comparison, enable **Compare models** before launching. Choose 
 
 The launchpad and tracking cameras follow the rocket after it gets far from the pad. When a vehicle breaks apart, its onboard and engine views move outside the debris. Sound effects are synthesized locally. Spoken announcements require a local English speech voice. In linked comparisons the first running pane supplies the sound. The external engine mix fades with atmospheric density on the globe.
 
+## Inspect the exhaust
+
+Launch **Globe Earth** and choose **Engine**. Compare the nine booster jets at 60 and 130 seconds. As the modeled ambient pressure falls, the plume spreads and becomes more transparent. At 152 seconds the booster cuts off. At 163 seconds the upper stage lights its single engine. Switch to **Cinematic** to see the plume from farther away.
+
+[The exhaust renderer](src/exhaust.js) uses the recorded pressure, thrust and mission time. Its colors, dimensions and turbulence are illustrative. The effect does not calculate gas temperatures or feed back into the flight model. Seeking to the same time reproduces the flow. Higher graphics presets sample the plume in more detail, and High and Ultra add heat shimmer.
+
 ## How the flights are calculated
 
 [flight.js](src/flight.js) integrates a point mass with the explicit midpoint method at 0.1 s during ascent and 1 s during coast. The solver records immutable flight samples for playback. Rendering, seeking and time acceleration read from the same records. The flight plane starts at 28.608° N, 80.604° W with an eastward heading. The local eastward component of Earth's rotation supplies initial inertial speed.

@@ -23,7 +23,7 @@ export async function createView(canvas) {
   sun.shadow.bias=-.00016;sun.shadow.normalBias=.027
   scene.add(sun,new T.HemisphereLight(0xd6ebff,0xabb1ca,1.65))
   const model=rocketModel(scene),site=padModel(scene)
-  const env=environment(scene,tex),fx=effects(scene,model.root),post=lens(renderer)
+  const env=environment(scene,tex),fx=effects(scene,model.root,tex.clouds),post=lens(renderer,tex.clouds)
   const lineMat=new T.LineBasicMaterial({color:0xff9d51,transparent:true,opacity:.84})
   const trail=new T.Line(new T.BufferGeometry().setFromPoints(Array.from({length:221},()=>V())),lineMat)
   trail.frustumCulled=false;scene.add(trail)
@@ -110,6 +110,11 @@ export async function createView(canvas) {
     }
     if(mode==='Side') pos=V(-12,34,attached?144:79)
     if(mode==='Chase') pos=V(-42,30,attached?107:69)
+    // Give the visible exhaust room above the playback controls.
+    if(cinematic && attached && !broken && (mode==='Chase'||mode==='Side')){
+      target.add(V(0,-13,0).applyQuaternion(root.quaternion))
+      pos.multiplyScalar(mode==='Chase'?1.44:1.17)
+    }
     if(mode==='Free')pos=V(34,24,126)
     if(mode==='Impact') {
       pos=V(38,straight?-22:-33,straight?111:88)
@@ -119,8 +124,9 @@ export async function createView(canvas) {
     if(broken && ['Onboard','Engine'].includes(mode))pos=V(-37,-26,84)
     else if(mode==='Onboard'||mode==='Engine'){
       const eng=mode==='Engine'
-      pos=V(0,eng?(attached?-32:9):22,eng?3.9:3.3).applyQuaternion(root.quaternion)
-      target=pos.clone().add(V(0,-38,eng?1:4).applyQuaternion(root.quaternion))
+      pos=V(0,eng?(attached?-28.5:14):22,eng?6.3:3.3).applyQuaternion(root.quaternion)
+      const aim=w<h?17:5.5+10*clamp(1.9-w/h)
+      target=pos.clone().add(V(0,-38,eng?-aim:4).applyQuaternion(root.quaternion))
     }
     if(!['Onboard','Engine','Tracking'].includes(mode))pos.add(focus)
     if(!flags.setup&&mode==='Launchpad')pos.z+=23
@@ -152,6 +158,13 @@ export async function createView(canvas) {
       const dx=mobile?0:Math.min(198,w*.143)
       camera.setViewOffset(w,h,-dx,mobile?h*.018:0,w,h)
     } else camera.setViewOffset(w,h,0,h*.018,w,h)
+    // Mount the engine view to the vehicle, with the plume along the long
+    // dimension of the pane as the rocket pitches away from vertical.
+    camera.up.set(0,1,0)
+    if(mode==='Engine'&&!broken){
+      if(w<h)camera.up.set(0,0,-1)
+      else camera.up.set(-1,0,0).applyQuaternion(root.quaternion)
+    }
     camera.updateProjectionMatrix();camera.lookAt(target)
     env(s,m,camera)
     fx(s,m,h*pixel/(2*Math.tan(fov*DEG/2)),realTime,quality)

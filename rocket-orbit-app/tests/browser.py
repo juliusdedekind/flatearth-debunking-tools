@@ -84,6 +84,30 @@ def check(page):
               })
             })""")
             assert blue[-1]>blue[0]+30 and max(abs(a-b) for a,b in zip(blue,blue[1:]))<35,blue
+            # With the Side camera fixed, compare the warm plume just before
+            # cutoff with the same region during coast. The path stays orange.
+            def exhaust_pixels(t):
+                seek(t)
+                return page.locator('#screen').evaluate("""screen=>new Promise(resolve=>{
+                  requestAnimationFrame(()=>{
+                    const crop=document.createElement('canvas')
+                    crop.width=160;crop.height=96
+                    const ctx=crop.getContext('2d'),w=screen.width,h=screen.height
+                    ctx.drawImage(screen,w*.12,h*.56,w*.32,h*.4,0,0,160,96)
+                    const pixels=ctx.getImageData(0,0,160,96).data
+                    let warm=0
+                    for(let i=0;i<pixels.length;i+=4)
+                      if(pixels[i]>pixels[i+1]+32 && pixels[i+1]>pixels[i+2]+12)warm++
+                    resolve(warm)
+                  })
+                })""")
+            burn,coast,replay=map(exhaust_pixels,[150,152,150])
+            assert burn>coast+100 and burn==replay,(burn,coast,replay)
+            page.select_option('.camera select','Engine')
+            seek(60)
+            snapshot('booster-exhaust')
+            seek(200)
+            snapshot('upper-exhaust')
             page.select_option('.camera select','Cinematic')
             seek(340)
             snapshot('ascent')
@@ -129,6 +153,9 @@ def check(page):
         press('#launch')
         seek(125)
         snapshot('flight-'+str(w))
+        page.select_option('.camera select','Engine')
+        seek(30)
+        snapshot('engine-'+str(w))
         press('#back')
     assert not errors,errors
     print('Offline browser checks passed',flush=True)
