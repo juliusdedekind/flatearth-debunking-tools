@@ -1,0 +1,142 @@
+"""Run after npm test with Python Playwright and Chromium installed."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import time
+
+root = Path(__file__).resolve().parents[1]
+out = root / '.test-output'
+out.mkdir(exist_ok=True)
+errors = []
+
+def check(page):
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('console', lambda m: errors.append(m.text) if m.type=='error' else None)
+    page.goto((root / 'index.html').as_uri())
+    page.wait_for_selector('#loading', state='hidden')
+    page.wait_for_function("!document.querySelector('#launch').disabled")
+    def press(css):
+        page.locator(css).first.click()
+    def snapshot(name):
+        page.wait_for_timeout(330)
+        page.screenshot(path=str(out/(name+'.jpg')),quality=90)
+    def seek(t,idx=0):
+        page.locator('.timeline').nth(idx).evaluate("""(el,t)=>{
+          el.value=t==='end'?el.max:t;el.dispatchEvent(new Event('input',{bubbles:true}))
+        }""",t)
+        page.wait_for_timeout(360)
+    def await_text(selector,txt):
+        page.wait_for_function('(a)=>[...document.querySelectorAll(a[0])].some(el=>el.innerText.includes(a[1]) && el.offsetHeight)',arg=[selector,txt],timeout=14000)
+    def profile(label):
+        data=page.evaluate("""async()=>{let data=[];
+          for(let i=0;i<6;i++)data.push(await new Promise(requestAnimationFrame))
+          return [Math.round((data[5]-data[0])/5), Math.round(performance.memory?.usedJSHeapSize/1048576)]
+        }""")
+        print(label, data, 'ms/frame, MiB JS heap',flush=True)
+    snapshot('desktop')
+    profile('Desktop high')
+    press('#sound')
+    press('#guide')
+    await_text('dialog','Flat Earth')
+    page.keyboard.press('Escape')
+    press('#tune')
+    press('#restore')
+    press('#done')
+    press('#settings')
+    page.select_option('#quality','0')
+    press('[data-pref=learn]')
+    press('#done')
+    press('#launch')
+    press('[data-action=play]')
+    press('.transport [data-action=restart]')
+    page.select_option('.rate','100')
+    page.locator('.result').wait_for(state='visible',timeout=35000)
+    await_text('.result','Rocket stuck')
+    print('Fast playback OK',flush=True)
+    press('[data-action=inspect]')
+    press('[data-action=impact]')
+    assert page.locator('.rate').input_value()=='0.25'
+    seek(148)
+    snapshot('embedded')
+    press('#details')
+    await_text('#hud','Penetration')
+    press('#hud button')
+    press('#back')
+    for kind in ['curved','globe']:
+        press('[data-kind=curved]' if kind=='curved' else '[data-model=globe]')
+        press('#launch')
+        if kind=='curved':
+            seek(176.7)
+            snapshot('flash')
+        else:
+            page.select_option('.camera select','Side')
+            seek(90)
+            snapshot('globe-sky-24km')
+            # At 24 km the sky above the limb should brighten smoothly without
+            # a horizontal seam from the bottom of the launchpad panorama.
+            blue=page.locator('#screen').evaluate("""screen=>new Promise(resolve=>{
+              requestAnimationFrame(()=>{
+                const strip=document.createElement('canvas')
+                strip.width=1;strip.height=32
+                const ctx=strip.getContext('2d')
+                ctx.drawImage(screen,screen.width*.75,screen.height*.10,1,screen.height*.16,0,0,1,32)
+                const pixels=ctx.getImageData(0,0,1,32).data
+                resolve(Array.from(pixels.filter((_,i)=>i%4===2)))
+              })
+            })""")
+            assert blue[-1]>blue[0]+30 and max(abs(a-b) for a,b in zip(blue,blue[1:]))<35,blue
+            page.select_option('.camera select','Cinematic')
+            seek(340)
+            snapshot('ascent')
+        seek('end')
+        await_text('.result','Firmament collision' if kind=='curved' else 'Stable orbit')
+        snapshot('result-'+kind)
+        press('#back')
+    for kind in ['curved','straight']:
+        if not page.is_checked('#compare'):press('#compare')
+        press('[data-kind='+kind+']')
+        press('#launch')
+        assert page.locator('.pane').count()==2
+        seek(15)
+        press('#linkTime')
+        press('#linkCam')
+        seek(79,1)
+        assert float(page.locator('.timeline').first.input_value())==15
+        page.locator('.camera select').first.select_option('Side')
+        assert page.locator('.camera select').last.input_value()=='Cinematic'
+        press('#linkTime')
+        press('#linkCam')
+        assert float(page.locator('.timeline').first.input_value())==79
+        assert page.locator('.camera select').last.input_value()=='Side'
+        seek(134)
+        if kind=='curved':
+            snapshot('comparison')
+            profile('Split low')
+        seek(560,1)
+        page.locator('.result').nth(1).wait_for(state='visible')
+        assert page.locator('.result:visible').count()==2
+        press('[data-action=compare]')
+        await_text('#modalBody','Orbital velocity')
+        press('#close')
+        press('#back')
+        print(kind,'comparison OK',flush=True)
+    press('[data-model=flat]')
+    for w,h in [(810,1080),(390,844)]:
+        page.set_viewport_size({'width':w,'height':h})
+        snapshot('setup-'+str(w))
+        profile('Width '+str(w)+' low')
+        assert page.locator('#launch').bounding_box()['y']<h-42
+        page.touchscreen.tap(w*.58,140)
+        press('#launch')
+        seek(125)
+        snapshot('flight-'+str(w))
+        press('#back')
+    assert not errors,errors
+    print('Offline browser checks passed',flush=True)
+
+if __name__=='__main__':
+    with sync_playwright() as p:
+        browser=p.chromium.launch(args=['--enable-unsafe-swiftshader','--no-sandbox'])
+        page=browser.new_page(viewport={'width':1220,'height':780},offline=True,has_touch=True)
+        page.set_default_timeout(15000)
+        check(page)
+        browser.close()

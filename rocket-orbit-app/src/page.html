@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Launch Lab · Rocket Simulator</title>
+<style>/* css */</style>
+</head>
+<body>
+<header>
+  <button id="home" title="Mission setup" aria-label="Launch Lab home">
+    <svg viewBox="0 0 42 42" width="41" height="41" fill="none" aria-hidden="true">
+      <path d="M32 9A16 16 0 1 0 36 24" stroke="#f87739" stroke-width="2.1"/>
+      <path d="M15 23C20 14 29 7 39 4C38 12 31 22 22 27L21 32L16 36L17 27L8 28L11 24Z" fill="#ff7938"/>
+      <path d="M14 29L3 40L16 31Z" fill="#ffb363"/><circle cx="29" cy="14.5" r="2.45" fill="#101b2d"/>
+    </svg>
+    Launch Lab
+  </button>
+  <span class="descriptor">Rocket Simulator</span>
+  <div class="grow"></div>
+  <button id="guide" title="Model guide"><i data-i="BookOpen"></i><span>Model guide</span></button>
+  <span class="divider"></span>
+  <button id="sound" title="Mute sound" aria-label="Mute sound"><i data-i="Volume2"></i></button>
+  <button id="settings" title="Simulation settings" aria-label="Simulation settings"><i data-i="Settings"></i></button>
+  <button id="full" title="Fullscreen" aria-label="Fullscreen"><i data-i="Maximize"></i></button>
+</header>
+<main id="stage">
+  <canvas id="screen" aria-hidden="true"></canvas>
+  <div id="panes"></div>
+  <section id="setup" class="panel">
+    <div class="heading"><h1>Mission setup</h1><button id="tune" title="Advanced settings" aria-label="Advanced settings"><i data-i="SlidersHorizontal"></i></button></div>
+    <div class="section"><h2>Earth model</h2><span class="note" id="fiction">Fictional</span></div>
+    <div class="models">
+      <button data-model="flat" aria-pressed="true"><canvas width="320" height="204" aria-label="Rotate the disk preview"></canvas><span>Flat Earth</span><b><i data-i="Check"></i></b></button>
+      <button data-model="globe" aria-pressed="false"><canvas width="320" height="204" aria-label="Rotate the globe preview"></canvas><span>Globe Earth</span><b><i data-i="Check"></i></b></button>
+    </div>
+    <div class="section"><h2 id="flightLabel">Flight path</h2></div>
+    <div id="paths">
+      <button data-kind="straight" aria-pressed="true">
+        <svg viewBox="0 0 42 32"><path d="M4 28Q21 24 38 28M21 22V4m-6 6 6-6 6 6"/></svg>
+        Straight up <b></b>
+      </button>
+      <button data-kind="curved" aria-pressed="false">
+        <svg viewBox="0 0 42 32"><path d="M4 28Q21 24 38 28M12 22Q14 7 34 6m-7-4 7 4-5 7"/></svg>
+        Curved ascent <b></b>
+      </button>
+      <button data-kind="globe" hidden>
+        <i data-i="Orbit"></i> Orbital ascent <b></b>
+      </button>
+    </div>
+    <label class="switchRow"><i data-i="Columns2"></i> Compare models <input id="compare" type="checkbox" role="switch"></label>
+    <button id="launch" class="primary" disabled><i data-i="Rocket"></i><span>Launch rocket</span></button>
+  </section>
+  <div id="location"><i data-i="MapPin"></i><div><strong>Kennedy Space Center</strong><span>Florida, USA &nbsp; · &nbsp; LC-39A</span></div></div>
+  <div id="sync" hidden>
+    <button id="linkTime" aria-pressed="true"><i data-i="Link2"></i>Time</button>
+    <button id="linkCam" aria-pressed="true"><i data-i="Link2"></i>Cameras</button>
+  </div>
+  <div id="ready"><span class="led"></span>Ready for launch</div>
+  <button id="back" hidden><i data-i="ArrowLeft"></i> Setup</button>
+  <div id="hud" hidden class="panel"></div>
+  <div id="loading">Preparing launchpad…</div>
+</main>
+<footer>
+  <div id="data"></div>
+  <button id="details" aria-expanded="false" title="Detailed telemetry"><i data-i="Activity"></i><span>Telemetry</span><i data-i="ChevronUp"></i></button>
+</footer>
+<dialog id="modal" class="panel">
+  <div class="heading"><h1 id="modalTitle"></h1><button id="close" aria-label="Close"><i data-i="X"></i></button></div>
+  <div id="modalBody"></div>
+</dialog>
+<template id="pane">
+  <section class="pane">
+    <div class="surface" tabindex="0" role="application" aria-label="3D flight view. Drag to rotate, shift-drag to pan, scroll to zoom."></div>
+    <div class="rundata"><div class="phase"></div><div class="readings"></div></div>
+    <div class="lesson"></div>
+    <div class="result panel" hidden></div>
+    <div class="camera">
+      <label><i data-i="Video"></i><select aria-label="Camera"></select><i data-i="ChevronDown"></i></label>
+      <button data-action="out" title="Zoom out" aria-label="Zoom out"><i data-i="Minus"></i></button>
+      <button data-action="in" title="Zoom in" aria-label="Zoom in"><i data-i="Plus"></i></button>
+      <button data-action="reset" title="Reset camera" aria-label="Reset camera"><i data-i="Scan"></i></button>
+    </div>
+    <div class="transport">
+      <button data-action="play" title="Pause or resume"><i data-i="Pause"></i></button>
+      <button data-action="restart" title="Restart launch"><i data-i="RotateCcw"></i></button>
+      <select aria-label="Simulation speed" class="rate"></select>
+      <select aria-label="Jump to event" class="jump"></select>
+      <input type="range" min="-10" step=".01" class="timeline" aria-label="Mission time">
+      <button data-action="impact" title="Slow-motion impact replay"><i data-i="Clapperboard"></i><span>Impact</span></button>
+      <button data-action="outcome" title="Mission summary"><i data-i="Flag"></i></button>
+    </div>
+  </section>
+</template>
+<!-- licenses -->
+<script>/* js */</script>
+</body></html>
