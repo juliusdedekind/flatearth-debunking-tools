@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ship Horizon Lab</title><style>/*STYLE*/</style></head>
+<body>
+<header>
+<div class="brand"><svg width="41" height="40" viewBox="0 0 44 40" aria-hidden="true"><path fill="#5ce1cc" d="M7 24 21 6v18zm16-19 11 19H23zM3 26h37l-6 6H10z"/><path fill="none" stroke="#5ce1cc" stroke-width="2" d="M2 35q5 3 10 0t10 0 10 0 10 0"/></svg>Ship Horizon Lab</div>
+<nav id="mode" class="segments"><button data-mode="fleet">Departure</button><button data-mode="solo">Single ship</button><button data-mode="media">Recordings</button></nav>
+<div class="actions"><button id="hope">Hope Cove</button><button id="save">Save</button><button id="load">Open</button><input hidden type="file" id="config" accept=".json"><button id="help" aria-label="How to use the lab">?</button></div>
+</header>
+<main>
+<div class="toolbar">
+<div class="segments"><button id="sphere">◉ &nbsp; Sphere</button><button id="plane">▬ &nbsp; Plane</button></div>
+<div class="segments"><button id="straight">Straight light</button><button id="bent">Refracted</button></div>
+<div class="inline height"><label for="height">Eye height</label><input type="range" id="raise" min="0" max="1000" aria-label="Lens height"><input type="number" step="any" min=".1" max="300" id="height"> m</div>
+<div class="segments fleet"><button id="three">Three cameras</button><button id="group">Group view</button></div>
+<button id="fit">⛶ &nbsp; Fit all three</button>
+</div>
+<div role="status" id="message" hidden></div><div id="collision" hidden></div><div role="alert" id="graphics" hidden></div>
+<div id="hint" hidden>The ships are below this frame. Use Level or Aim at horizon to look down.</div>
+<div id="mediaTools" class="media"></div>
+<section id="gallery" aria-label="Optical views">
+<div id="stage">
+<div id="compare"><div id="source"><img id="still" alt="Original local photograph" hidden><video playsinline muted id="film" hidden></video><span id="missing">Select the original file to compare</span></div>
+<div id="sim"><canvas id="scene" aria-label="Predicted view. See Visibility for equivalent readings."></canvas></div>
+<div id="overlays"></div><input type="range" id="divider" min="0" max="100" aria-label="Split position" class="media" hidden>
+</div></div>
+<div id="cards"></div>
+</section>
+<div id="transport">
+<button id="play" class="primary" aria-label="Play">▶</button><button id="restart" aria-label="Restart" title="Restart">↺</button>
+<button id="back" aria-label="Back one second" title="Step back one second">−1s</button>
+<output id="clock"></output><button id="next" aria-label="Forward one second" title="Step one second">+1s</button>
+<input id="seek" aria-label="Simulation seconds" type="range" min="0" step=".001">
+<select aria-label="Playback rate" id="rate"><option value="1">1×</option><option value="10">10×</option><option value="60">60×</option><option value="300">300×</option></select>
+<button class="fleet" id="jump">Go to 20 km</button>
+</div>
+<div id="lensbar">
+<span class="kicker">Optical zoom</span><input type="range" min="0" max="1000" id="zoom" aria-label="Optical zoom">
+<b id="lens"></b><span id="fov"></span><button id="level">Level</button><button id="aim">Aim at horizon</button>
+<button id="maxZoom">Max zoom</button><button id="reset">Reset run</button>
+</div>
+<div class="tabs" id="tabs"></div>
+<section id="panel"></section>
+<footer>All distances follow the mean sea to midships. Elevations are signed from local level. &nbsp; <button id="about">Methods &amp; sources</button></footer>
+</main>
+<dialog id="guide"><form method="dialog"><button style="float:right">Close</button></form>
+<h2>Ships over the horizon</h2>
+<p>Start with <strong>Departure</strong>. In Voyage, choose three identical ships. Play at 60× or jump to 20 km. Open Cameras and use Max zoom and Aim at horizon. Pause to change only the surface, light path or eye height. Move from 2 to 20 m. Aim holds until you change it. Drag the view or use arrow keys to pan and tilt. Shift makes smaller steps. Space starts or pauses the experiment.</p>
+<p>The departure clock controls surface range. Single ship and Recordings hold the range and heading you enter. The camera height is above the local mean waterline. A sphere has radial up, a plane parallel up. Both receive exactly the same bearings, distance, heights, atmosphere and light. A map alone specifies neither up nor propagation.</p>
+<p>The straight sphere uses the tangent to a 6,371 km sea. Refracted views trace rays through a hydrostatic profile using Ciddor at 633 nm and 450 ppm CO₂. Inversions can fold the image. Branches list heights reached at midships. Landmark rays test sea clearance, while ship geometry can also hide parts behind other parts. The smooth sea blocks light. Foam, waves, wakes, shadows and contrast are illustrative. Select Clear reference in Scene to isolate the geometry.</p>
+<p>Use Hope Cove, then select the local MP4. Compare a single transform across models. Timing, weather, lens, range and identity remain uncertain. Save stores inputs and predictions as JSON. Open a run and relink the media to repeat it. No media leaves your device.</p>
+<p>Methods and primary sources are listed in the accompanying README and Hope Cove report. Online references include <a href="https://ssd.jpl.nasa.gov/planets/phys_par.html">JPL</a>, <a href="https://emtoolbox.nist.gov/Wavelength/Documentation.asp">NIST</a> and <a href="https://siebrenvanderwerf.nl/docs/2003_Refraction_AO.pdf">van der Werf</a>.</p>
+<details><summary>Bundled licenses</summary><pre id="notices"></pre></details></dialog>
+<!--LICENSES--><script>/*SCRIPT*/</script></body></html>

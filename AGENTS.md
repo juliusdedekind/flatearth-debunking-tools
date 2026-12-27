@@ -73,7 +73,7 @@ Each tool can choose its own architecture and delivery model.
 This reference describes the present checkout. New tools can use different
 workflows. Run each row inside its folder, in order. Node.js 22+ covers the
 other listed builds and core tests without a package install. Earth Orbit Lab
-uses Node.js 22.12+ and an initial package install for its build.
+and Ship Horizon Lab use Node.js 22.12+ and an initial package install.
 
 | Folder | Editable page | Generated file | Build and test commands |
 | --- | --- | --- | --- |
@@ -86,13 +86,15 @@ uses Node.js 22.12+ and an initial package install for its build.
 | `gravity-lab` | `index.html` | `gravity-lab.html` | `node tools/build.mjs` then `node tools/test.cjs` |
 | `looking-south-problem` | `src/index.template.html` | `Facing_South.html` | `npm run check` |
 | `rainbow-optics` | `index.html` | `dist/rainbow-optics.html` | `node tests/optics.test.js` then `node scripts/build.js` |
+| `ship-horizon-experiments` | `src/index.html` | `Ship_Horizon_Lab.html` | `npm ci` then `npm run check` |
 
 Edit sources and regenerate tracked outputs when their inputs change. Skip
 rebuilds for README-only edits. Avoid unrelated line-ending changes in large
 exports. Keep this reference current when changing the listed workflows.
 
-For Lunar Parallax, Celestial Motion Lab and Earth Orbit Lab, `python tests/browser.py` adds offline browser coverage
+For Lunar Parallax, Celestial Motion Lab, Earth Orbit Lab and Ship Horizon Lab, `python tests/browser.py` adds offline browser coverage
 when Python Playwright and Chromium are available.
+In Ship Horizon Lab, `python tests/browser.py --chrome --hope` also checks the external Hope Cove MP4 with installed Chrome.
 
 When changing shared assets, rebuild and test every tool that embeds them.
 

@@ -1,0 +1,17 @@
+{
+  "name": "ship-horizon-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test tests/*.test.js",
+    "check": "npm run build && npm test"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "three-mesh-bvh": "0.9.8"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
