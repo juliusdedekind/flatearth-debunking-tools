@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Earth Orbit Lab</title>
+    <style>
+      /* styles */
+    </style>
+  </head>
+  <body>
+    <header>
+      <svg
+        width="38"
+        height="38"
+        viewBox="-22 -22 44 44"
+        fill="none"
+        stroke="#8bdaff"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <circle r="13" />
+        <ellipse rx="22" ry="7" transform="rotate(-34)" />
+        <circle cx="17" cy="-13" r="3.2" fill="#97e7ff" stroke="none" />
+      </svg>
+      <h1>Earth Orbit Lab</h1>
+      <span class="badge" id="modeTag">JPL DE442s</span>
+      <button id="reset"><i data-icon="reset"></i>Reset</button>
+      <button id="guide"><i data-icon="help"></i>Guide</button>
+    </header>
+    <main>
+      <article>
+        <div id="views">
+          <div class="view" id="probe">
+            <canvas tabindex="0" aria-label="Earth probe view"></canvas>
+            <div class="caption"><i data-icon="camera"></i><b>Earth probe</b><span></span></div>
+          </div>
+          <div class="view small" id="overview">
+            <canvas tabindex="0" aria-label="Orbit overview"></canvas>
+            <div class="caption"><i data-icon="orbit"></i><b>Orbit</b><span></span></div>
+          </div>
+          <div class="actions">
+            <button id="swap" title="Swap views" aria-label="Swap views"><i data-icon="swap"></i></button>
+            <button id="hide" title="Toggle inset" aria-label="Toggle inset" aria-pressed="true">
+              <i data-icon="inset"></i>
+            </button>
+          </div>
+          <div id="tools">
+            <button id="minus" aria-label="Zoom out">−</button><output id="fov"></output
+            ><button id="plus" aria-label="Zoom in">+</button>
+            <button id="home" title="Reset main camera" aria-label="Reset main camera">
+              <i data-icon="home"></i>
+            </button>
+          </div>
+          <div id="notice" role="status" hidden></div>
+        </div>
+        <div class="meters">
+          <div>
+            <span class="vel"><i data-icon="velocity"></i>Velocity</span
+            ><strong id="velocity"></strong> km/s
+          </div>
+          <div>
+            <span class="acc"><i data-icon="acceleration"></i>Acceleration</span
+            ><strong id="accel"></strong> m/s²
+          </div>
+          <div>
+            <span><i data-icon="range"></i><span id="centralName">Sun distance</span></span
+            ><strong id="distance"></strong> AU
+          </div>
+        </div>
+        <div class="time">
+          <button id="play" aria-label="Play"><i data-icon="play"></i></button>
+          <label
+            >Playback<select id="rate">
+              <option>1</option>
+              <option>10</option>
+              <option>60</option>
+              <option>600</option>
+              <option selected>3600</option>
+              <option>21600</option>
+              <option>86400</option>
+              <option>604800</option>
+            </select></label
+          >
+          <label class="date"
+            >Date &amp; time · UTC<input
+              id="date"
+              type="datetime-local"
+              step="0.001"
+              min="2000-01-01T00:00"
+              max="2100-12-31T23:59:59.999"
+          /></label>
+          <button
+            id="step"
+            title="Advance by one playback second"
+            aria-label="Advance by one playback second"
+          >
+            <i data-icon="step"></i>
+          </button>
+          <button id="now">Now</button>
+        </div>
+      </article>
+      <aside>
+        <nav>
+          <button data-panel="orbit" aria-pressed="true">Orbit</button
+          ><button data-panel="surface">Surface</button><button data-panel="sky">Sky</button
+          ><button data-panel="camera">Camera</button>
+        </nav>
+        <section id="orbit">
+          <h2>Earth’s motion</h2>
+          <label
+            >Trajectory<select id="mode">
+              <option value="reference">Dated reference · JPL</option>
+              <option value="fixed">Fixed path · constant speed</option>
+              <option value="free">Free motion · gravity</option>
+            </select></label
+          >
+          <div id="experiment" hidden>
+            <label
+              >Starting geometry<select id="geometry">
+                <option value="jpl">DE442s at launch date</option>
+                <option value="circle">1 AU circular benchmark</option>
+              </select></label
+            >
+            <div class="row">
+              <label
+                >Central body<select id="body">
+                  <option value="star">Star</option>
+                  <option value="hole">Black hole</option>
+                </select></label
+              ><label>Solar masses<input id="mass" type="number" min="0" value="1" step="any" /></label>
+            </div>
+            <div class="row" id="grButtons">
+              <button id="isco">ISCO at 1 AU</button><button id="circular">Circular speed</button>
+            </div>
+            <label
+              >Launch speed · km/s<input type="number" id="speed" min="0" step="any" max="299792.458"
+            /></label>
+            <div class="row">
+              <button id="one">1×</button><button id="two">2×</button><button id="light">c</button
+              ><button id="restart">Restart</button>
+            </div>
+            <p class="hint" id="origin"></p>
+            <div id="trial" class="readout"></div>
+            <div class="row" id="lightSteps">
+              <button id="lightTime">+1 AU / c</button><button id="lap">+1 lap</button>
+            </div>
+            <p class="hint" id="risk"></p>
+            <details id="gr">
+              <summary>Gravity &amp; clocks</summary>
+              <div class="readout" id="field"></div>
+              <p class="hint">
+                Nonrotating exterior. The center is a test mass. A static observer at launch measures the
+                initial speed. Elapsed time uses a distant clock. Proper time follows Earth. A free
+                accelerometer reads zero. Tides use a radial Newtonian estimate only.
+              </p>
+            </details>
+          </div>
+          <p id="description">
+            Follow Earth’s center relative to the Sun. Playback changes how fast time passes on screen.
+          </p>
+          <div class="line"></div>
+          <h3>Vector display</h3>
+          <label class="switch vel"
+            ><i data-icon="velocity"></i>Velocity<input id="showV" type="checkbox" checked
+          /></label>
+          <label class="switch acc"
+            ><i data-icon="acceleration"></i>Acceleration<input id="showA" type="checkbox" checked
+          /></label>
+          <label class="switch"
+            ><i data-icon="orbit"></i>Orbit path<input id="track" type="checkbox" checked
+          /></label>
+          <p class="hint" id="scale"></p>
+          <div class="line"></div>
+          <h3 id="frameName">Sun-relative state</h3>
+          <div id="readout" class="readout"></div>
+          <details>
+            <summary>ICRF components</summary>
+            <div id="xyz" class="readout"></div>
+          </details>
+        </section>
+        <section id="surface" hidden>
+          <h2>Surface point</h2>
+          <p>
+            Click Earth or enter coordinates. East and north are positive. Changing the site or spin clears
+            the release.
+          </p>
+          <div class="row">
+            <label
+              >Latitude · °<input type="number" step="any" id="lat" min="-90" max="90" value="0" /></label
+            ><label
+              >Longitude · °<input type="number" step="any" id="lon" min="-180" max="180" value="0"
+            /></label>
+          </div>
+          <label>Spin period · logarithmic<input type="range" id="spin" min="0" max="1000" /></label>
+          <div class="row find">
+            <label>Minutes per turn<input type="number" id="minutes" min="1" max="4320" step="any" /></label
+            ><button id="sidereal">Sidereal</button><button id="fast">75 min</button>
+          </div>
+          <label class="switch">Show marker &amp; spin vector<input type="checkbox" id="mark" /></label>
+          <div id="point" class="readout"></div>
+          <details>
+            <summary>Acceleration components · m/s²</summary>
+            <div id="spinComponents" class="readout"></div>
+          </details>
+          <p class="hint">
+            Spin points toward the axis. The total is a vector sum in Sun-relative axes. Neither measures
+            apparent weight. The pink arrow spans 80 px before projection at the current spin magnitude.
+          </p>
+          <div class="row">
+            <button id="release" class="primary">Release object</button><button id="clear">Clear</button>
+          </div>
+          <div class="readout" id="object"></div>
+          <p id="warning" role="status"></p>
+          <p class="hint">
+            An ideal sphere with sticking contact. The object inherits the full point velocity. Compare the
+            white object and pink marker in the moving Earth frame. Uniform external fall cancels. Air,
+            tides and deformation are omitted.
+          </p>
+        </section>
+        <section id="sky" hidden>
+          <h2>Star field</h2>
+          <label class="switch">Hipparcos stars<input type="checkbox" id="stars" checked /></label>
+          <label class="switch">Special relativity<input type="checkbox" id="sr" /></label>
+          <label class="switch">Gravitational lensing<input type="checkbox" id="lensOn" /></label>
+          <button id="demo">Sirius lens experiment</button>
+          <p class="hint">
+            Starts a new 1 AU black hole trial with a static camera at 3 rₛ. Primary and first secondary
+            stellar images share a HIP number. Higher orders, finite star sizes and magnification are
+            omitted.
+          </p>
+          <div id="clocks" class="readout"></div>
+          <p class="hint">
+            Each camera has its own clock. Enable motion for aberration, Doppler color and time dilation.
+            Off shows the static rate. Fixed paths use flat clocks. Changing location restarts that camera’s
+            clock.
+          </p>
+          <p>
+            Pick a star in either view or look up its HIP number. Aim at a star to find it in the main view.
+            Earth can block the view.
+          </p>
+          <div class="row find">
+            <label>HIP number<input id="hip" type="number" value="32349" /></label
+            ><button id="find">Select</button><button id="center">Aim</button>
+          </div>
+          <h3 id="starTitle"></h3>
+          <div class="readout" id="starData"></div>
+          <p class="hint">
+            Distance from the solar system uses inverse parallax only for positive values with ≤20% relative
+            error. ± is a first-order estimate. Epoch J1991.25 with linear proper motion and observer
+            parallax.
+          </p>
+          <details>
+            <summary>Catalog &amp; local corrections</summary>
+            <p>
+              ESA 1997 SP-1200 · CDS I/239 · CC BY-NC 3.0 IGO. 61,701 stars through V = 8.5. Names from IAU
+              WGSN. Load a corrected I/311 hip2.dat or hip2.dat.gz locally to replace matched astrometry for this session.
+            </p>
+            <input type="file" id="import" aria-label="Import hip2.dat" /><button id="restore">
+              Restore 1997
+            </button>
+          </details>
+          <p id="catalogStatus" role="status"></p>
+        </section>
+        <section id="camera" hidden>
+          <h2>Main camera</h2>
+          <p>
+            Drag to aim. Shift-drag or right-drag to pan. Wheel or pinch to zoom. Focus either view to use
+            arrows, + and −. Fly with W A S D and Q E.
+          </p>
+          <label
+            >Position lock<select id="lock">
+              <option value="earth">Earth · nonrotating</option>
+              <option value="sun">Sun · nonrotating</option>
+              <option value="rot">Sun · rotating with Earth</option>
+            </select></label
+          >
+          <div class="row">
+            <label
+              >Aim at<select id="aim">
+                <option value="earth">Earth</option>
+                <option value="sun">Center</option>
+                <option value="free">Free aim</option>
+              </select></label
+            >
+            <label
+              >Lens<select id="lens">
+                <option value="">Custom</option>
+                <option>0.01</option>
+                <option>1</option>
+                <option>15</option>
+                <option>41</option>
+                <option>60</option>
+                <option>90</option>
+              </select></label
+            >
+          </div>
+          <div class="row find">
+            <label
+              >Move step · km<input
+                type="number"
+                step="any"
+                id="move"
+                value="10000"
+                min=".01"
+                max="1000000000" /></label
+            ><button id="side">Move right</button>
+          </div>
+          <details>
+            <summary>Set position · km</summary>
+            <p>ICRF X, Y, Z or rotating radial, transverse, normal from the Sun. Pause to edit.</p>
+            <label>X · km<input type="number" step="any" id="px" /></label
+            ><label>Y · km<input type="number" step="any" id="py" /></label
+            ><label>Z · km<input type="number" step="any" id="pz" /></label
+            ><button id="place">Apply position</button>
+          </details>
+          <div class="line"></div>
+          <h3>Rotating presets</h3>
+          <div class="row" id="points">
+            <button>L1</button><button>L2</button><button>L3</button><button>L4</button>
+          </div>
+          <p>
+            Circular restricted Sun–Earth geometry scaled to the current separation. These are geometric
+            positions in experiments. At exact L3, the Sun hides Earth. Move right to look around it.
+          </p>
+          <div class="readout" id="where"></div>
+        </section>
+      </aside>
+    </main>
+    <dialog>
+      <form method="dialog"><button>Close</button></form>
+      <h2>Earth Orbit Lab</h2>
+      <p>
+        Reset pauses at 4 January 2025, 13:28 UTC. Now uses your computer clock. The step button advances
+        one second of playback, so at 600× it advances ten simulated minutes.
+      </p>
+      <p>
+        Try the 1 AU circle in Fixed path. Compare 1× and 2× launch speed, then switch to Free motion. A new
+        trial starts at the original date. Return to Dated reference to recover the JPL state.
+      </p>
+      <p>
+        Choose Surface to release an object at the equator. In Sky, the Sirius experiment puts both images
+        in view. Camera controls apply to the main view. Swap to edit the inset.
+      </p>
+      <p>
+        Start with the dated geometric state. Both cameras share the same instant. The Earth probe stays at
+        a constant offset in nonrotating axes. Select the Earth ring to center a distant Earth.
+      </p>
+      <p>
+        Sizes and distances share one scale. Labels, arrows, locator rings and the atmospheric glow are
+        overlays. Vectors project into the image plane and shorten when pointed along the line of sight.
+      </p>
+      <p>
+        JPL DE442s · Earth center minus Sun center, ICRF, no light delay. UTC 2000–2100 with NAIF0012 leap
+        seconds, no future additions. Fixed J2000 pole and approximate sidereal rotation. NASA Blue Marble,
+        August 2004, illustrates all dates.
+      </p>
+      <p>
+        ESA, The Hipparcos and Tycho Catalogues (1997), SP-1200 via CDS VizieR I/239. Magnitude cut,
+        selected fields and uncertainties under
+        <a href="https://creativecommons.org/licenses/by-nc/3.0/igo/">CC BY-NC 3.0 IGO</a>. Names from IAU
+        WGSN, IAU-CSN (2022), CC BY. Inter under SIL OFL.
+      </p>
+    </dialog>
+    <!-- credits -->
+    <script>
+      /* script */
+    </script>
+  </body>
+</html>

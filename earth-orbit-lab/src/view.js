@@ -1,0 +1,234 @@
+import { SUN, R, O, norm, unit, dot, mul, sub, add, TAU, clamp } from './math.js'
+import { silhouette, inside } from './lens.js'
+import { drawSky } from './sky.js'
+import { optics } from './camera.js'
+import { globe } from './globe.js'
+export const fmt = (x, d = 3) =>
+  !Number.isFinite(x)
+    ? 'undefined'
+    : Math.abs(x) >= 1e6 || (x !== 0 && Math.abs(x) < 10 ** -d)
+      ? x.toExponential(3)
+      : x.toFixed(d)
+export function ring(ctx, x, y, r, color, fill = false) {
+  ctx.beginPath()
+  ctx.arc(x, y, r, 0, TAU)
+  if (fill) {
+    ctx.fillStyle = color
+    ctx.fill()
+  } else {
+    ctx.strokeStyle = color
+    ctx.stroke()
+  }
+}
+export function label(ctx, text, x, y, color = '#d8e4f5') {
+  ctx.font = '550 12px Inter, sans-serif'
+  if (x < -150 || x > ctx.canvas.width + 50 || y < -25 || y > ctx.canvas.height + 30) return
+  const w = ctx.measureText(text).width
+  x = clamp(x, 8, Math.max(8, ctx.canvas.width - w - 9))
+  y = clamp(y, 17, ctx.canvas.height - 8)
+  ctx.lineWidth = 3
+  ctx.strokeStyle = '#040813'
+  ctx.strokeText(text, x, y)
+  ctx.lineWidth = 1
+  ctx.fillStyle = color
+  ctx.fillText(text, x, y)
+}
+export function line(ctx, pts, color, width = 1) {
+  ctx.beginPath()
+  let start = true
+  for (const p of pts) {
+    if (!p) {
+      start = true
+      continue
+    }
+    if (start) ctx.moveTo(p[0], p[1])
+    else ctx.lineTo(p[0], p[1])
+    start = false
+  }
+  ctx.strokeStyle = color
+  ctx.lineWidth = width
+  ctx.stroke()
+  ctx.lineWidth = 1
+}
+function arrow(ctx, view, origin, v, len, text, color) {
+  const [x, y] = origin,
+    d = unit(v),
+    dx = dot(d, view.right) * len,
+    dy = -dot(d, view.up) * len
+  const u = x + dx,
+    w = y + dy,
+    angle = Math.atan2(dy, dx)
+  line(
+    ctx,
+    [
+      [x, y],
+      [u, w]
+    ],
+    color,
+    2
+  )
+  if (Math.hypot(dx, dy) > 8) {
+    ctx.save()
+    ctx.translate(u, w)
+    ctx.rotate(angle)
+    ctx.beginPath()
+    ctx.moveTo(3, 0)
+    ctx.lineTo(-10, -5)
+    ctx.lineTo(-7, 0)
+    ctx.lineTo(-10, 5)
+    ctx.fillStyle = color
+    ctx.fill()
+    ctx.restore()
+  } else ring(ctx, u, w, 4, color)
+  label(ctx, text, u - (dx < 0 ? ctx.measureText(text).width + 6 : -6), w + (dy < 0 ? -9 : 18), color)
+}
+export function draw(view, s, settings) {
+  const { canvas, cam, map } = view,
+    ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) throw Error('Canvas 2D unavailable. Enable graphics in your browser or try another browser.')
+  const width = canvas.clientWidth,
+    height = canvas.clientHeight,
+    small = canvas.parentElement.classList.contains('small')
+  if (!width || !height) return
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width
+    canvas.height = height
+  }
+  const o = (view.o = optics(cam, s, width, height, small))
+  const { eye, screen, f } = o,
+    earth = screen(s.p),
+    sun = screen(O)
+  const radius = (dist, r) => (f * r) / Math.sqrt(Math.max(1, dist ** 2 - r * r))
+  const er = radius(norm(sub(s.p, eye)), R),
+    sr = radius(norm(eye), s.boundary ?? SUN)
+  const bg = ctx.createRadialGradient(
+    width * 0.45,
+    height * 0.47,
+    0,
+    width * 0.45,
+    height * 0.47,
+    width * 0.76
+  )
+  bg.addColorStop(0, '#0b192c')
+  bg.addColorStop(1, '#02050b')
+  ctx.fillStyle = bg
+  ctx.fillRect(0, 0, width, height)
+  view.selected = settings.selected
+  drawSky(view, ctx, s, settings)
+  if (settings.track) line(ctx, s.path.map(screen), '#608cb7b0', 1.2)
+  if (settings.track && s.trail.length) line(ctx, [...s.trail, s.p].map(screen), '#90e5ff', 2)
+  if (s.pulse) {
+    const pt = screen(s.pulse)
+    line(ctx, [screen(s.launch.p), pt], '#f9dd95', 1.5)
+    if (pt) {
+      ring(ctx, pt[0], pt[1], 4, '#fff5bb', true)
+      label(ctx, 'Light', pt[0] + 9, pt[1] + 15)
+    }
+  }
+  function central() {
+    if (view.sky.cone) {
+      silhouette(ctx, o, view.sky.cone, s.hole ? '#000' : '#fff0bb')
+      const apparent = o.project(view.sky.cone.axis)
+      if (s.hole && apparent) label(ctx, 'Shadow', apparent[0] - 22, apparent[1] + 6, '#a3b1ca')
+      if (!s.hole && apparent && sr < 4) ring(ctx, apparent[0], apparent[1], 4, '#ffce83')
+      return
+    }
+    const geometric = {
+      axis: mul(unit(eye), -1),
+      cos: Math.sqrt(Math.max(0, 1 - ((s.boundary ?? SUN) / norm(eye)) ** 2))
+    }
+    if (!sun) {
+      if (sr >= 4) silhouette(ctx, o, geometric, s.hole ? '#000' : '#fff0bb')
+      return
+    }
+    const [x, y] = sun,
+      b = Math.max(21, sr * 3.4)
+    if (s.hole) {
+      if (sr >= 4) silhouette(ctx, o, geometric, '#000')
+      else ring(ctx, x, y, Math.max(3, sr), '#67798b')
+      label(ctx, s.mu ? 'Horizon' : 'Origin', x + sr + 6, y)
+      return
+    }
+    const g = ctx.createRadialGradient(x, y, 0, x, y, b)
+    g.addColorStop(0, '#fff8c7')
+    g.addColorStop(0.18, '#ffb445b0')
+    g.addColorStop(1, '#ff892000')
+    ctx.fillStyle = g
+    ctx.fillRect(x - b, y - b, b * 2, b * 2)
+    if (sr >= 4) silhouette(ctx, o, geometric, '#fff0bb')
+    else ring(ctx, x, y, sr, '#fff0bb', true)
+    if (sr < 3) ring(ctx, x, y, 3, '#ffce83')
+    if (sr < width / 2) label(ctx, s.mode ? 'Star' : 'Sun', x + Math.max(10, sr + 5), y + 4, '#ffe2ad')
+  }
+  const behind = norm(sub(s.p, eye)) > norm(eye)
+  if (!behind) central()
+  view.locator = null
+  view.scales = null
+  view.earthVisible = false
+  const blocked = view.sky.cone
+    ? inside(unit(sub(s.p, eye)), view.sky.cone)
+    : sun && earth && Math.hypot(earth[0] - sun[0], earth[1] - sun[1]) + er < sr
+  if (earth && !(behind && blocked)) {
+    if (er < 4) {
+      ring(ctx, ...earth.slice(0, 2), 8, '#7fd7ff')
+      ring(ctx, ...earth.slice(0, 2), er, '#86d5fe', true)
+      label(ctx, 'Earth', earth[0] + 12, earth[1] - 8, '#9bdbff')
+      view.locator = earth
+    } else {
+      view.earthVisible = true
+      globe(ctx, o, s, map, earth, er)
+      if (settings.mark) {
+        const eyeLocal = sub(eye, s.p)
+        const local = (q) => {
+          const d = sub(q, eyeLocal),
+            t = clamp(-dot(eyeLocal, d) / dot(d, d), 0, 1)
+          return norm(add(eyeLocal, mul(d, t))) < R - 1e-5 ? null : o.project(d)
+        }
+        const m = local(s.point.q),
+          obj = s.object
+        if (obj) {
+          line(ctx, obj.marker.map(local), '#ff9bc7', 2)
+          line(ctx, obj.flight.map(local), 'white', 1.5)
+          const p = local(obj.q)
+          if (p) {
+            ring(ctx, p[0], p[1], 5, 'white', true)
+            label(ctx, 'Object', p[0] + 8, p[1] - 10)
+          }
+        }
+        if (m) {
+          ring(ctx, m[0], m[1], 7, '#ff90be')
+          ring(ctx, m[0], m[1], 3, '#ff90be', true)
+          if (!small && norm(s.point.a) > 0)
+            arrow(ctx, o, m, s.point.a, 80, 'Spin ' + fmt(norm(s.point.a) * 1000, 4) + ' m/s²', '#ff9bc7')
+        } else if (!small) label(ctx, 'Marker on far side', 24, 65, '#ff9bc7')
+      }
+    }
+    if (!small) {
+      const len = Math.min(width, height) * 0.38
+      view.scales = [Math.max(33, norm(s.v)) / len, Math.max(0.0065, norm(s.a) * 1000) / len]
+      ctx.font = '550 12px Inter, sans-serif'
+      if (settings.showV)
+        arrow(ctx, o, earth, s.v, norm(s.v) / view.scales[0], 'v  ' + fmt(norm(s.v)) + ' km/s', '#65e5c5')
+      if (settings.showA)
+        arrow(
+          ctx,
+          o,
+          earth,
+          s.a,
+          (norm(s.a) * 1000) / view.scales[1],
+          'a  ' + fmt(norm(s.a) * 1000, 5) + ' m/s²',
+          '#ffbd70'
+        )
+      if (settings.showA || settings.showV) ring(ctx, earth[0], earth[1], 3, 'white', true)
+    }
+  }
+  if (behind) central()
+  if (!view.observer.valid)
+    label(ctx, 'External diagram · observer unavailable', 12, small ? 46 : 72, '#ffca83')
+  const chosen = settings.selected ? view.visible.filter((v) => v.star.id === settings.selected) : []
+  for (const { x, y, star } of chosen) {
+    ring(ctx, x, y, 8, '#d6acff')
+    if (chosen.length > 2) continue
+    label(ctx, star.name || 'HIP ' + star.id, x + 11, y - 7, '#dfc5ff')
+  }
+}

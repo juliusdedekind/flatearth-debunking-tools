@@ -72,13 +72,15 @@ Each tool can choose its own architecture and delivery model.
 
 This reference describes the present checkout. New tools can use different
 workflows. Run each row inside its folder, in order. Node.js 22+ covers the
-current builds and core tests without a package install.
+other listed builds and core tests without a package install. Earth Orbit Lab
+uses Node.js 22.12+ and an initial package install for its build.
 
 | Folder | Editable page | Generated file | Build and test commands |
 | --- | --- | --- | --- |
 | `airplane-horizon-dip` | `src/index.html` | `Horizon_Dip.html` | `node --test tests/model.test.cjs` then `node scripts/build.cjs` |
 | `angular-sun-size` | `src/index.template.html` | `index.html` | `npm run check` |
 | `celestial-motion-lab` | `src/index.html` | `Celestial_Motion_Lab.html` | `npm run check` |
+| `earth-orbit-lab` | `src/index.html` | `Earth_Orbit_Lab.html` | `npm ci` then `npm run check` |
 | `flat-earth-moon-face` | `src/index.template.html` | `index.html` | `npm test` |
 | `four-cities-problem` | `src/index.template.html` | `Four_Cities.html` | `npm run check` |
 | `gravity-lab` | `index.html` | `gravity-lab.html` | `node tools/build.mjs` then `node tools/test.cjs` |
@@ -89,7 +91,7 @@ Edit sources and regenerate tracked outputs when their inputs change. Skip
 rebuilds for README-only edits. Avoid unrelated line-ending changes in large
 exports. Keep this reference current when changing the listed workflows.
 
-For Lunar Parallax and Celestial Motion Lab, `python tests/browser.py` adds offline browser coverage
+For Lunar Parallax, Celestial Motion Lab and Earth Orbit Lab, `python tests/browser.py` adds offline browser coverage
 when Python Playwright and Chromium are available.
 
 When changing shared assets, rebuild and test every tool that embeds them.
@@ -98,6 +100,9 @@ When changing shared assets, rebuild and test every tool that embeds them.
   Verify and update the map checksum in the lab build when replacing it.
 - Horizon Dip also embeds `ocean.png`, `inter.woff2` and `INTER-LICENSE.txt` from
   `angular-sun-size/assets/`.
+- Earth Orbit Lab embeds `flat-earth-moon-face/assets/earth.jpg`, `inter.woff2`,
+  `INTER-LICENSE.txt` and `celestial-motion-lab/assets/hip-v1.bin`. Check the
+  build hashes and refresh its HIP uncertainty join when replacing the catalog.
 - If Gravity Lab uses `probe-maps.js`, refresh it with `node tools/build.mjs --refresh-maps`
   when updating its Earth and Moon images from `flat-earth-moon-face/assets/`.
   The normal build uses the local copy.
