@@ -1,0 +1,2 @@
+observations/*.mp4 filter=lfs diff=lfs merge=lfs -text
+observations/Large_vessel_over_the_horizon_notes.txt -text
