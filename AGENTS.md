@@ -80,6 +80,7 @@ and Ship Horizon Lab use Node.js 22.12+ and an initial package install.
 | `airplane-horizon-dip` | `src/index.html` | `Horizon_Dip.html` | `node --test tests/model.test.cjs` then `node scripts/build.cjs` |
 | `angular-sun-size` | `src/index.template.html` | `index.html` | `npm run check` |
 | `celestial-motion-lab` | `src/index.html` | `Celestial_Motion_Lab.html` | `npm run check` |
+| `crepuscular-rays` | `index.html` | `Sunlight and Shadow.html` | `python tools/package.py` then `python tools/check.py chrome "Sunlight and Shadow.html"` |
 | `earth-orbit-lab` | `src/index.html` | `Earth_Orbit_Lab.html` | `npm ci` then `npm run check` |
 | `flat-earth-moon-face` | `src/index.template.html` | `index.html` | `npm test` |
 | `four-cities-problem` | `src/index.template.html` | `Four_Cities.html` | `npm run check` |
@@ -95,6 +96,7 @@ exports. Keep this reference current when changing the listed workflows.
 For Lunar Parallax, Celestial Motion Lab, Earth Orbit Lab and Ship Horizon Lab, `python tests/browser.py` adds offline browser coverage
 when Python Playwright and Chromium are available.
 In Ship Horizon Lab, `python tests/browser.py --chrome --hope` also checks the external Hope Cove MP4 with installed Chrome.
+In Sunlight & Shadow, the browser checks use Python Playwright and installed Chrome. See the tool README for the FFmpeg commands to regenerate the opening and guided flight when their inputs change.
 
 When changing shared assets, rebuild and test every tool that embeds them.
 

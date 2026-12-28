@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071727">
+<title>Sunlight &amp; Shadow · Crepuscular and anticrepuscular rays</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="intro">
+<main id="viewer">
+  <div id="world">
+    <canvas id="sky" aria-label="Interactive three-dimensional cloud formation with sunlight and shadows"></canvas>
+    <video id="film" src="assets/flight.mp4" preload="metadata" muted playsinline aria-label="Flight from the International Space Station photograph to the observer"></video>
+    <div id="cover"><img src="assets/ISS029-E-31270.jpg" alt="An astronaut view of clouds casting parallel shadows through haze over India"></div>
+    <div id="shade"></div>
+  </div>
+  <header>
+    <button id="home" title="Opening photograph" aria-label="Sunlight &amp; Shadow home"><img src="assets/mark.svg" alt="">Sunlight &amp; Shadow</button>
+    <div class="header-tools">
+      <button id="guide" class="top-tool" aria-label="Field guide" title="Field guide (G)"><i data-icon="book"></i><span>Field guide</span></button>
+      <button id="settings" class="top-tool" aria-label="Settings" title="Settings" aria-controls="config" aria-expanded="false"><i data-icon="settings"></i></button>
+      <button id="fullscreen" class="top-tool" aria-label="Full screen" title="Full screen (F)"><i data-icon="expand"></i></button>
+    </div>
+  </header>
+  <section class="opening" aria-label="Opening photograph">
+    <button class="callout" id="towers" aria-label="Read about the cloud towers">
+      <span class="pin"></span><svg viewBox="0 0 110 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 50 1H110"/></svg>
+      <span class="tag">Cloud towers</span>
+    </button>
+    <button class="callout" id="shadows" aria-label="Read about the parallel shadows">
+      <span class="pin"></span><svg viewBox="0 0 110 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 50 1H110"/></svg>
+      <span class="tag">Parallel shadows</span>
+    </button>
+    <div class="intro-text">
+      <div class="kicker"><span></span>Atmospheric optics</div>
+      <h1>Crepuscular <em>rays</em></h1>
+      <p>Follow sunlight from orbit to the ground and discover why parallel rays appear to fan out and converge.</p>
+      <div class="actions">
+        <button id="start" class="primary"><i data-icon="play"></i>Play flight <span>0:54</span></button>
+        <button id="explore" class="glass"><i data-icon="orbit"></i>Explore in 3D</button>
+      </div>
+    </div>
+    <button id="photo-credit" title="About this photograph"><i data-icon="camera"></i><span><strong>India from the ISS</strong><small>NASA · 18 October 2011</small></span></button>
+  </section>
+  <section class="cinema" aria-label="Guided flight" hidden>
+    <div class="chapter">
+      <div class="kicker" id="phase"></div>
+      <h2 id="chapter-title"></h2>
+      <p id="caption"></p>
+    </div>
+    <div class="transport">
+      <button id="pause" aria-label="Pause" title="Play or pause (Space)"><i data-icon="pause"></i></button>
+      <button id="restart" aria-label="Restart flight" title="Restart flight"><i data-icon="replay"></i></button>
+      <span id="elapsed">0:00</span>
+      <div class="rail">
+        <input id="seek" type="range" aria-label="Flight time" min="0" max="54" step=".05" value="0">
+        <div id="marks"></div>
+      </div>
+      <span>0:54</span>
+      <button id="skip">Explore in 3D <i data-icon="forward"></i></button>
+    </div>
+  </section>
+  <section class="exploration" aria-label="3D exploration" hidden>
+    <div class="readout">
+      <div class="kicker"><b></b>Live 3D</div>
+      <h2 id="focus-title">Crepuscular rays</h2>
+      <div class="metrics"><span id="height"></span><span id="bearing"></span></div>
+      <div id="distance-panel" hidden>
+        <label for="distance">Orbit radius <output id="distance-value" for="distance"></output></label>
+        <input type="range" id="distance" min="1" max="96" step=".25" value="34" title="Move closer or farther from the clouds (Shift + scroll)">
+        <button id="side-view" title="See the parallel rays from the side">Side view <span aria-hidden="true">↗</span></button>
+      </div>
+    </div>
+    <div class="fly-controls">
+      <button id="rise" title="Rise (E)" aria-label="Rise"><i data-icon="up"></i></button>
+      <button id="fall" title="Descend (Q)" aria-label="Descend"><i data-icon="down"></i></button>
+      <button id="reset" title="Return to the observer (R)" aria-label="Return to the observer"><i data-icon="target"></i></button>
+    </div>
+    <div class="lower">
+      <button id="replay" class="glass"><i data-icon="replay"></i><span>Replay flight</span></button>
+      <div class="control-center">
+        <div role="group" aria-label="Camera focus" id="focus">
+          <button data-focus="cloud" aria-pressed="false"><i data-icon="cloud"></i>Cloud point</button>
+          <button data-focus="sun" aria-pressed="true"><i data-icon="sun"></i>Sun</button>
+          <button data-focus="anti" aria-pressed="false"><i data-icon="sunset"></i>Opposite Sun</button>
+        </div>
+      </div>
+      <button id="help" class="glass"><i data-icon="keys"></i><span>Controls</span></button>
+    </div>
+    <div id="hint">Drag or scroll to orbit <b>·</b> W A S D to fly <b>·</b> Q E for altitude</div>
+  </section>
+  <div id="notice" role="status" hidden></div>
+  <section id="config" class="panel" aria-label="Settings" hidden>
+    <div class="panel-top"><h3>Settings</h3><button data-dismiss aria-label="Close settings"><i data-icon="close"></i></button></div>
+    <label for="quality">Live graphics</label>
+    <select id="quality">
+      <option value="auto">Automatic</option><option value="high">High detail</option><option value="balanced">Balanced</option><option value="low">Performance</option>
+    </select>
+    <div class="range-title"><label for="speed">Movement speed</label><output id="speed-read" for="speed">1×</output></div>
+    <input id="speed" type="range" min=".25" max="2.5" step=".25" value="1">
+    <label class="check">Flight captions<input type="checkbox" id="captions" checked></label>
+    <label class="check">Photo labels<input type="checkbox" id="labels" checked></label>
+  </section>
+  <dialog id="modal">
+    <div class="panel-top"><div class="kicker" id="modal-kind"></div><button id="close" aria-label="Close"><i data-icon="close"></i></button></div>
+    <div id="content"></div>
+  </dialog>
+</main>
+<script src="volume.js"></script>
+<script src="sky.js"></script>
+<script src="renderer.js"></script>
+<script src="flight.js"></script>
+<script src="app.js"></script>
+<script src="controls.js"></script>
+</body>
+</html>

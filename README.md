@@ -17,5 +17,6 @@ A collection of interactive tools and visual aids for examining flat Earth and M
 | [Lunar Parallax](flat-earth-moon-face/README.md) | Test whether observers at different locations on a flat Earth would see the same face of the Moon. [Open the offline simulation](flat-earth-moon-face/index.html). |
 | [Launch Lab](rocket-orbit-app/README.md) | Compare two fictional firmament collisions with a calculated orbital launch from Florida. [Open the offline simulator](rocket-orbit-app/index.html). |
 | [Ship Horizon Lab](ship-horizon-experiments/README.md) | Follow three ships, compare straight and refracted light over a sphere or plane, and align predictions with local footage. [Open the offline lab](ship-horizon-experiments/Ship_Horizon_Lab.html). |
+| [Sunlight & Shadow](crepuscular-rays/README.md) | Follow parallel shafts of sunlight from orbit to the ground. Move around the clouds to see why crepuscular and anticrepuscular rays appear to converge in opposite directions. [Download the offline viewer](https://github.com/juliusdedekind/flatearth-debunking-tools/raw/refs/heads/main/crepuscular-rays/Sunlight%20and%20Shadow.html) or [watch the guided flight](crepuscular-rays/Sunlight%20and%20Shadow%20-%20Guided%20Flight.mp4). |
 
 More to come.
