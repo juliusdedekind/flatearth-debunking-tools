@@ -2,7 +2,7 @@
 
 Use Earth Orbit Lab to see what happens when you change Earth’s orbital speed. You can hold the path fixed and calculate the acceleration it requires, then launch Earth at the same speed and let gravity determine the path.
 
-Save [Earth Orbit Lab (HTML, 12.25 MB)](Earth_Orbit_Lab.html) and open the file in a browser with JavaScript and Canvas 2D. The lab works offline without a server, account, or installation. The file includes the orbit data, star catalog, Earth image, and font. If you share it, keep the [Hipparcos attribution and noncommercial license](#sky-data-and-notices) with it.
+Save [Earth Orbit Lab (HTML, 12.26 MB)](Earth_Orbit_Lab.html) and open the file in a browser with JavaScript and Canvas 2D. The lab works offline without a server, account, or installation. The file includes the orbit data, star catalog, Earth image, and font. If you share it, keep the [Hipparcos attribution and noncommercial license](#sky-data-and-notices) with it.
 
 [Change orbital speed](#change-earths-orbital-speed) · [Run other experiments](#try-it) · [Move the cameras](#reading-and-moving-the-cameras) · [Check the equations](#numerical-models) · [Build and test the lab](#build-and-test-the-lab)
 
@@ -70,6 +70,15 @@ After 10 simulated minutes, the lab reports **Airborne** and a height of **438.8
 
 To check the effect of latitude, enter `90` or `-90`. The spin acceleration falls to zero at either pole. If **Release object** is unavailable, check the explanation in **Surface** or return to the [dated reference](#check-earths-motion-on-a-specific-date).
 
+### Watch the same release from two positions
+
+1. Reset. In **Surface**, set latitude to `0` and longitude to `-60` (60° west). Select **75 min** and **Release object**.
+2. Ctrl-click the overlapping points and choose **White object**. On a touchscreen, choose **Camera → Orbit target → Object**. Leave **Tracking** on **Follow**. The probe starts **23,325.241 km** from the object.
+3. Advance one playback second at **600×**. The distance stays fixed while the probe travels with the object. Look at **Camera → Set position · km** to see the probe’s coordinates relative to Earth. Drag to orbit and scroll to move closer. The lens stays at **41°**.
+4. Repeat from Reset with the same site, release and playback step. Before advancing, choose **Aim only** and keep the **Earth · nonrotating** position lock. The probe turns to face the moving object. Its Earth-relative coordinates stay fixed and the distance to the object changes.
+
+Both runs give **Airborne** and **438.820 km** above Earth after ten simulated minutes. Compare the height in **Surface** with the distance in the camera label. The measurements use different origins.
+
 ### Compare a circular path with a light pulse
 
 1. Select **Reset**. In **Orbit**, choose **Fixed path · constant speed** and **1 AU circular benchmark**.
@@ -107,19 +116,31 @@ You can also enter `32349` in **HIP number** and choose **Select** or **Aim**. I
 
 ## Reading and moving the cameras
 
-The probe keeps a fixed offset from Earth in nonrotating axes. The overview stays fixed relative to the central body. Both views share one simulated instant, but each has its own position, aim, field of view, and clock.
+Initially the probe keeps a fixed offset from Earth in nonrotating axes and the overview stays fixed relative to the central body. Both views share one simulated instant. Each keeps its own position, aim, lens, target, tracking mode and clock, even while hidden. Neither starts with an orbit target.
+
+**Ctrl-click** Earth or its locator ring, the Sun, trial star or black hole, the pink marker or the white object. Release Ctrl. If the points overlap, choose one in the dialog. A plain click on the globe changes the site and clears the release. Catalog stars have separate identification and aiming controls in **Sky**.
+
+The label in each active view gives the target, tracking mode and distance in kilometers. For Earth and the central body this is distance to the center. **Follow** travels with the target at the chosen distance. **Aim only** restores the previous position lock at the current location and keeps looking at the moving target. Changing modes leaves the lens and instantaneous position alone.
 
 | Task | Controls |
 | --- | --- |
 | Edit the other camera | Select **Swap views**, then open **Camera**. Use **Toggle inset** to hide or show the smaller view. |
-| Aim | Drag in a view or focus it and press the arrow keys. Use **Aim at** to track Earth or the central body. |
+| Choose a target or mode without Ctrl | Use **Orbit target** and **Tracking** in **Camera**. Swap views to edit the inset. |
+| Orbit a selected target | Drag with the left button or one finger, or focus the view and press the arrow keys. Horizontal and vertical movements change the viewing direction at fixed distance. |
+| Change distance | Scroll forward or back, press Page Up or Page Down, or use **Move closer** and **Move farther**. The wheel scales clearance above a body or distance to a point. |
+| Stop tracking | Press Escape in the focused view or choose **None**. The current view stays in place. |
+| Aim without an orbit target | Drag or press the arrow keys. **Aim at** can keep Earth or the central body in sight without activating orbit controls. |
 | Pan | Hold Shift and drag, drag with the right mouse button, or slide two fingers together. |
-| Zoom | Scroll or pinch to keep the point under the pointer or pinch midpoint fixed. Use **Zoom in**, **Zoom out**, the `+` and `−` keys, or **Lens** for a preset. |
+| Zoom optically | Pinch, use **Zoom in**, **Zoom out**, the `+` and `−` keys, or choose a **Lens** preset. With no orbit target, scrolling zooms at the pointer. |
 | Move the camera | Set **Move step · km**. Focus the view and press W or S for forward or back, A or D for left or right, and Q or E for up or down. |
 | Enter a position | Pause, choose **Position lock**, expand **Set position · km**, enter X, Y, and Z, and select **Apply position**. |
 | Restore the main view | Select **Reset main camera**. |
 
-Repositioning a camera restarts its clock. Aiming, zooming, and swapping views leave the calculated orbit unchanged.
+Repositioning a camera or changing its motion restarts only that camera’s clock. Aiming, optical zoom, pan and view swaps preserve the clocks. Camera controls leave Earth’s trajectory, site and release unchanged at a given instant.
+
+The [travel checks](src/travel.js) examine the entire drag arc or movement segment. A step that crosses Earth, the central surface or event horizon, the selected point or the 10¹² km travel limit is rejected. Reverse the move or take a shorter step. For example, **Move closer** from 100 km above Earth leaves 90 km of clearance. The distance display includes Earth’s radius. Black hole travel uses the physical horizon even when the apparent shadow is larger.
+
+If Earth blocks a target, the label reports **Behind Earth** and tracking continues. If a release disappears or a playback sample puts the observer inside a body, tracking stops with a message. The camera uses its last safe position if still valid. A fallback position 3 AU above the origin on the ICRF Z axis is available if that position has also become unsafe.
 
 ### Interpret the diagram
 
@@ -233,7 +254,11 @@ The fourth-order Runge–Kutta solver chooses steps in coordinate time based on 
 
 Each camera’s [velocity calculation](src/observer.js) accounts for the rotation of its axes and any change in the scale of a Lagrange preset. To find local speeds, divide the radial coordinate speed by *f* and the transverse coordinate speed by √*f*. The static clock rate is √*f*. Turning on **Special relativity** gives the moving rate `√f/γ`. The dated reference uses an illustrative solar field for the clocks without changing the JPL trajectory.
 
-The lab integrates both rates with the trapezoidal rule. Samples are at most 6 hours or 0.04 local dynamical times apart, whichever is shorter. The elapsed time becomes undefined if an update reaches the 20,000-sample limit. Observer clocks and skies are unavailable inside a body, at or inside the horizon, or at local speeds at or above *c*.
+When following the marker or an object in contact, the offset **d** rotates with Earth. The observer velocity is the target velocity plus **ω** × **d**. An airborne object carries a fixed offset in nonrotating axes. On return, rotation resumes from that offset without a position jump. Drag speed contributes no velocity. The clocks and apparent sky use the same observer state.
+
+To check the [flight velocity](src/surface.js), take **u** along the launch radius and **w** along the initial surface velocity. With eccentricity *e*, true anomaly *ν* and semilatus rectum *p* = R(1 + *e*), the orbit has radius *r* = *p*/(1 + *e* cos *ν*). Differentiating **q** = *r*(cos *ν* **u** + sin *ν* **w**) with *r*² d*ν*/dt = √(GMₑ *p*) gives √(GMₑ/*p*)[−sin *ν* **u** + (*e* + cos *ν*) **w**]. Add Earth’s center velocity to obtain the object’s velocity in the diagram.
+
+The lab integrates both rates with the trapezoidal rule. Samples are at most 6 hours or 0.04 local dynamical times apart, whichever is shorter. A rotating offset limits steps to 0.04 radians of spin. During flight, the step also resolves the object's Earth-relative motion and splits at contact to account for the new observer velocity. These are sampled playback checks. Extremely brief crossings between samples can go undetected. Elapsed time becomes undefined if an update reaches 20,000 samples. Clocks and skies are unavailable inside a body, at or inside the horizon, at local speeds at or above *c*, or when following a marker whose spin is only a local estimate.
 
 For a direction **n** toward a star and a local velocity **β** in units of *c*, the [relativistic frequency ratio](https://www.fourmilab.ch/etexts/einstein/specrel/www/) is `D = γ(1 + n·β)`. At 0.8c, the ratio is 3 straight ahead and 1/3 directly behind. Aberration moves a star initially perpendicular to the direction of travel to 36.87° from forward.
 
@@ -316,11 +341,11 @@ Run the [browser suite](tests/browser.py) against the generated HTML.
 python tests/browser.py
 ```
 
-The suite copies only the HTML to a temporary directory and opens it from a local file URL with networking disabled. It checks playback, camera controls, circular launches, surface release, both Sirius images, and all four combinations of the two sky switches. It also checks invalid input, graphics and catalog failures, keyboard focus, pointer controls, emulated touch and pinch, and reduced motion.
+The suite copies only the HTML to a temporary directory and opens it from a local file URL with networking disabled. It checks playback, circular launches, both Sirius images and the sky switches. Camera checks cover both modes of the equatorial release, target picking, hidden views, obstruction, travel limits, clock resets and optical zoom. It also checks invalid input, graphics and catalog failures, keyboard focus, pointer controls, emulated touch and pinch, and reduced motion.
 
 Optional. To test a full catalog import, set the `HIP2_FILE` environment variable to the local path of the [corrected catalog](#import-the-2007-hipparcos-reduction) before running the browser suite. The numerical tests use synthetic fixed-width records for import checks.
 
-The release checks ran on Windows with Node.js 24.15.0, Python 3.14.4, SpiceyPy 8.4.0, Playwright 1.66.1, and headless Chromium 149.0.7827.55. The browser suite used 1440 × 900, 820 × 1024, 390 × 844, and 320 × 720 viewports. Coverage excludes physical touch devices, other browsers, and assistive technology.
+The camera checks ran on Windows with Node.js 26.15.0, Python 3.15.0, Playwright 1.65.3 and headless Chromium 159.0.8154.6. The browser suite used 1440 × 900, 820 × 1024, 390 × 844 and 320 × 720 viewports. Shorter offline checks in Firefox 159 and WebKit 27.2 covered the release, orbit drag, mode switch and Escape. Physical touch devices and assistive technology remain unverified.
 
 ### Independent checks
 
@@ -352,6 +377,8 @@ The [recorded Horizons query and vectors](tests/horizons.txt) use Earth `399`, c
 - **Star positions.** The [catalog tests](tests/catalog.test.js) independently estimate right ascension and declination for HIP 32349 and HIP 71683 at Julian years 2000 and 2100. The tolerance allows for the squared angular displacement omitted by the first-order estimate.
 - **Light paths.** An [independent integration over inverse radius](tests/lens.test.js) checked 24 rays. The largest angular difference was 5.38 × 10⁻⁵ radians. The limit of 1.2 × 10⁻⁴ radians allows roughly twice that difference.
 - **Repeatability.** The [simulation tests](tests/simulation.test.js) sampled the same 80 simulated days in 24 and 60 frames. Both runs gave identical final vectors, surface state, and camera clocks.
+- **Tracking.** The [observer tests](tests/observer.test.js) compare velocity with centered position differences and halve the clock step through flight and return. The 10,000-second release also gives identical camera readings in one step, 24 frames and 60 frames.
+- **Clock correction.** In the 1 AU ISCO example the stationary overview is 3 AU from the black hole. Its one-day elapsed time is 86,400 √(8/9) = **81,458.70119 s**. Integrating over the actual differences between timestamps removes the rounding drift in the previous **81,458.70127 s** result.
 
 The tests also cover invalid inputs, polar rotation, ground contact, return, parabolic release, capture, zero mass, invalid observer speeds, and the speed of light. For rounded benchmark values, the tolerance is half a unit in the last displayed place.
 

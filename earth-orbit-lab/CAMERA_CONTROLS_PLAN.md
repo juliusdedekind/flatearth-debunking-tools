@@ -1,9 +1,9 @@
 # Earth Orbit Lab · Orbit and distance controls
 
-**Ready for implementation · 2026-12-29 UTC.** This follow-up to the
-[completed lab plan](PLAN.md) starts from `a7e82f1`. The current download
-still uses the [existing camera controls](README.md#reading-and-moving-the-cameras).
-See the [developer handoff](../HANDOFF.md) for the branch and baseline checks.
+**Implemented · 2026-12-29 UTC.** This follow-up to the [completed lab plan](PLAN.md)
+starts from the planning checkpoint `00da936`. See the [camera controls](README.md#reading-and-moving-the-cameras),
+[two-viewpoint experiment](README.md#watch-the-same-release-from-two-positions)
+and [developer handoff](../HANDOFF.md) for verification and coverage limits.
 
 Let readers inspect a target from any accessible direction. Moving the observer
 changes what it sees and can change its clock rate. At the same simulated
@@ -29,19 +29,19 @@ Keep the Probe and Overview independent, including when swapped or hidden.
 Catalog stars remain available for identification and aiming. Their distances
 are outside the lab's travel range or unavailable.
 
-## Suggested implementation order
+## Implementation checklist
 
 ### 1. Select a target without changing the experiment
 
-- [ ] Give each view its own explicit selection and tracking mode. The initial
+- [x] Give each view its own explicit selection and tracking mode. The initial
   camera aim and the star selected in Sky do not activate the new controls.
   Show the target name, observer distance with units and mode in that view.
-- [ ] In [camera.js](src/camera.js) and [main.js](src/main.js), distinguish a
+- [x] In [camera.js](src/camera.js) and [main.js](src/main.js), distinguish a
   Ctrl-click from a drag, cancellation or multi-touch gesture. Record the
   visible target on press and confirm on click. A miss must leave the previous
   selection intact. Never pass a Ctrl-click through to the ordinary Earth
   click that changes the site and clears the release.
-- [ ] In [view.js](src/view.js), match visible targets, including Earth's
+- [x] In [view.js](src/view.js), match visible targets, including Earth's
   locator ring and the central disk or shadow. Offer a choice when the pink
   marker and white object coincide. Draw and pick an unobstructed airborne
   object even when Earth's center is behind the camera.
@@ -52,18 +52,18 @@ camera remain intact. A plain Earth click still sets the site.
 
 ### 2. Move the observer and preserve the lens
 
-- [ ] Rotate the observer's offset from the target using both drag axes.
+- [x] Rotate the observer's offset from the target using both drag axes.
   Preserve its length and aim back at the target. Keep rotation continuous
   from the top-down Overview and across poles. Use each view's optical center.
-- [ ] Scroll forward to approach and backward to retreat. Scale each step by
+- [x] Scroll forward to approach and backward to retreat. Scale each step by
   clearance above a body or distance to a point. For example, at 100 km above
   Earth, a 10% approach step would leave 90 km of clearance. This illustrates
   the scaling, leaving sensitivity to testing.
-- [ ] Validate the whole arc or line of travel. Stop before entering Earth,
+- [x] Validate the whole arc or line of travel. Stop before entering Earth,
   the central surface or event horizon, passing through a point target or
   exceeding the existing 10¹² km limit from the center. Use physical radii.
   Explain a limit and allow reversal. A rejected move preserves the clock.
-- [ ] Escape clears tracking in the focused view and preserves the current
+- [x] Escape clears tracking in the focused view and preserves the current
   viewpoint. With no target, drag aims and the wheel zooms at the pointer.
   Keep Shift/right drag for pan and the lens controls, +/− and pinch for
   optical zoom. Provide keyboard access to target and mode controls.
@@ -75,21 +75,21 @@ change distance at fixed bearing. Optical zoom should keep the same position.
 
 ### 3. Track motion and keep the clocks consistent
 
-- [ ] Resolve the target at each simulated instant. Reuse the Earth and
+- [x] Resolve the target at each simulated instant. Reuse the Earth and
   central body locks. Follow a surface marker with an offset that rotates
   with Earth. Follow an airborne object at a fixed offset in nonrotating
   axes. Account for ground contact and return.
-- [ ] Extend [surface.js](src/surface.js) to provide the released object's
+- [x] Extend [surface.js](src/surface.js) to provide the released object's
   velocity as well as position and status. Use the same state for rendering,
   the [apparent sky](src/sky.js) and intermediate [clock samples](src/observer.js).
   Include rotation of the observer's offset when applicable. Mouse speed
   contributes no physical velocity. Preserve undefined observer readings
   where the model does not support them.
-- [ ] Switch modes at the current position and lens setting. Restore the
+- [x] Switch modes at the current position and lens setting. Restore the
   prior lock at that position in Aim only. Restart only the affected clock
   after manual repositioning or a change in its motion model. Keep it running
   through normal playback, aiming, zooming and view swaps.
-- [ ] Keep the target selected if Earth temporarily obscures it and indicate
+- [x] Keep the target selected if Earth temporarily obscures it and indicate
   the obstruction. If the release disappears or following would put the
   observer inside a body, stop tracking at a valid position and explain why.
 

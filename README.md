@@ -7,7 +7,7 @@ A collection of interactive tools and visual aids for examining flat Earth and M
 | Tool | Description |
 | --- | --- |
 | [Celestial Motion Lab](celestial-motion-lab/README.md) | Compare catalog star trails on a rotating firmament and a globe, then test one fitted sky from three sites. [Open the offline lab](celestial-motion-lab/Celestial_Motion_Lab.html). |
-| [Earth Orbit Lab](earth-orbit-lab/README.md) | Inspect Earth’s dated Sun-relative motion, compare fixed and free launches, release a surface object and explore a lensed star field. [Open the offline lab](earth-orbit-lab/Earth_Orbit_Lab.html). |
+| [Earth Orbit Lab](earth-orbit-lab/README.md) | Inspect Earth’s dated Sun-relative motion, compare fixed and free launches, follow a released object with independent cameras and explore a lensed star field. [Open the offline lab](earth-orbit-lab/Earth_Orbit_Lab.html). |
 | [Facing South](looking-south-problem/README.md) | Compare southern sky sightlines on a Gleason disk and a globe. [Open the offline model](looking-south-problem/Facing_South.html). |
 | [Four Cities](four-cities-problem/README.md) | Test whether a plane can preserve all six distances between four cities. [Open the offline model](four-cities-problem/Four_Cities.html). |
 | [Solar Angular Diameter](angular-sun-size/README.md) | Compare the Sun’s apparent size over 24 hours in a flat Earth model with the observed 0.53° reference. [Download the offline simulation](https://github.com/juliusdedekind/flatearth-debunking-tools/raw/refs/heads/main/angular-sun-size/index.html). |

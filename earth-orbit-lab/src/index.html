@@ -34,10 +34,12 @@
           <div class="view" id="probe">
             <canvas tabindex="0" aria-label="Earth probe view"></canvas>
             <div class="caption"><i data-icon="camera"></i><b>Earth probe</b><span></span></div>
+            <div class="tracking" id="probeTarget" hidden><b></b><span></span><em></em></div>
           </div>
           <div class="view small" id="overview">
             <canvas tabindex="0" aria-label="Orbit overview"></canvas>
             <div class="caption"><i data-icon="orbit"></i><b>Orbit</b><span></span></div>
+            <div class="tracking" id="orbitTarget" hidden><b></b><span></span><em></em></div>
           </div>
           <div class="actions">
             <button id="swap" title="Swap views" aria-label="Swap views"><i data-icon="swap"></i></button>
@@ -183,7 +185,7 @@
           <h2>Surface point</h2>
           <p>
             Click Earth or enter coordinates. East and north are positive. Changing the site or spin clears
-            the release.
+            the release. Ctrl-click the pink marker or white object to track it without moving the site.
           </p>
           <div class="row">
             <label
@@ -232,8 +234,8 @@
           <div id="clocks" class="readout"></div>
           <p class="hint">
             Each camera has its own clock. Enable motion for aberration, Doppler color and time dilation.
-            Off shows the static rate. Fixed paths use flat clocks. Changing location restarts that camera’s
-            clock.
+            Off shows the static rate. Fixed paths use flat clocks. Moving a camera or changing how it
+            travels restarts its clock.
           </p>
           <p>
             Pick a star in either view or look up its HIP number. Aim at a star to find it in the main view.
@@ -264,9 +266,29 @@
         </section>
         <section id="camera" hidden>
           <h2>Main camera</h2>
+          <div class="row">
+            <label>Orbit target<select id="target">
+              <option value="">None</option>
+              <option value="earth">Earth</option>
+              <option value="sun">Sun</option>
+              <option value="marker">Marker</option>
+              <option value="object" disabled>Object</option>
+            </select></label>
+            <label>Tracking<select id="tracking">
+              <option value="follow">Follow</option>
+              <option value="aim">Aim only</option>
+            </select></label>
+          </div>
+          <div class="row" id="rangeControls" hidden>
+            <button id="nearer">Move closer</button><button id="farther">Move farther</button>
+          </div>
           <p>
-            Drag to aim. Shift-drag or right-drag to pan. Wheel or pinch to zoom. Focus either view to use
-            arrows, + and −. Fly with W A S D and Q E.
+            Ctrl-click a target in either view or choose one above. Drag to orbit and scroll to change
+            distance. Escape clears the target. With no target, drag to aim and scroll to zoom.
+          </p>
+          <p class="hint">
+            Follow travels with the target. Aim only watches it from the position lock below.
+            Distances to Earth and the central body use their centers.
           </p>
           <label
             >Position lock<select id="lock">
@@ -281,6 +303,7 @@
                 <option value="earth">Earth</option>
                 <option value="sun">Center</option>
                 <option value="free">Free aim</option>
+                <option value="tracked" disabled>Orbit target</option>
               </select></label
             >
             <label
@@ -295,6 +318,10 @@
               </select></label
             >
           </div>
+          <p class="hint">
+            Shift-drag or right-drag to pan. Pinch or press + or − to zoom. Focus a view to use
+            arrows and Page Up or Page Down. Fly with W A S D and Q E.
+          </p>
           <div class="row find">
             <label
               >Move step · km<input
@@ -343,8 +370,15 @@
         in view. Camera controls apply to the main view. Swap to edit the inset.
       </p>
       <p>
-        Start with the dated geometric state. Both cameras share the same instant. The Earth probe stays at
-        a constant offset in nonrotating axes. Select the Earth ring to center a distant Earth.
+        Ctrl-click Earth, its locator ring, the central body, the pink marker or the white object.
+        When the points overlap, choose which to track. You can also use Orbit target in Camera.
+        Follow travels with the target. Aim only keeps your position lock as the target moves.
+      </p>
+      <p>
+        Release Ctrl. Drag or use the arrow keys to orbit. Scroll or use Page Up and Page Down to
+        change distance. The lens stays fixed. Pinch or use + and − for optical zoom.
+        Press Escape in the view to return to drag-to-aim and scroll-to-zoom.
+        Both cameras share one instant. Moving a camera changes its view and can change its clock.
       </p>
       <p>
         Sizes and distances share one scale. Labels, arrows, locator rings and the atmospheric glow are
@@ -361,6 +395,15 @@
         <a href="https://creativecommons.org/licenses/by-nc/3.0/igo/">CC BY-NC 3.0 IGO</a>. Names from IAU
         WGSN, IAU-CSN (2022), CC BY. Inter under SIL OFL.
       </p>
+    </dialog>
+    <dialog id="choice" aria-labelledby="choiceTitle">
+      <h2 id="choiceTitle">Choose an orbit target</h2>
+      <p>The marker and object overlap in this view.</p>
+      <form method="dialog" class="row">
+        <button value="marker">Pink marker</button>
+        <button value="object">White object</button>
+        <button value="">Cancel</button>
+      </form>
     </dialog>
     <!-- credits -->
     <script>

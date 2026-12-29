@@ -3,7 +3,7 @@ import hip from '../../celestial-motion-lab/assets/hip-v1.bin'
 import errors from '../assets/h16.bin'
 import { catalog, direction, distance, revised, readCatalogFile } from './catalog.js'
 import { nearest, images } from './sky.js'
-import { point, release, threshold } from './surface.js'
+import { point, release, threshold, spinCorrection, surfaceAt } from './surface.js'
 import { hit } from './globe.js'
 import { circularSpeed, lapse } from './relativity.js'
 import { initial, trial } from './trial.js'
@@ -18,7 +18,6 @@ import {
   SID,
   DEG,
   R,
-  SUN,
   AU,
   YEAR,
   gravity,
@@ -29,9 +28,21 @@ import {
   mul,
   clamp
 } from './math.js'
-import { camera, zoom, locate, coordinates, lagrange, navigate } from './camera.js'
+import {
+  camera,
+  zoom,
+  locate,
+  coordinates,
+  lagrange,
+  navigate,
+  atEye,
+  motionLock,
+  targetAt,
+  track
+} from './camera.js'
+import { positionLimit, travel, orbit, approach } from './travel.js'
 import { texture } from './globe.js'
-import { draw, fmt } from './view.js'
+import { draw, fmt, targets } from './view.js'
 
 const $ = (id) => document.getElementById(id)
 const icons = {
@@ -188,10 +199,19 @@ let drop = null,
   period = SID,
   site = [0, 0],
   phase = 0
+function setSite(lat, lon) {
+  if (lat !== site[0] || lon !== site[1])
+    for (const v of views) if (motionLock(v.cam) === 'marker') v.clock = null
+  site = [lat, lon]
+  drop = null
+  $('lat').value = lat
+  $('lon').value = lon
+}
 function setPeriod(next) {
   if (!(next >= 60 && next <= 259200)) notice('Use a period from 1 to 4320 minutes.')
   else {
-    phase = (s.angle - prime(ms) - ((TAU * (ms - J2000ms)) / 1000) * (1 / next - 1 / SID)) % TAU
+    phase = (s.angle - prime(ms) - spinCorrection(ms, next)) % TAU
+    if (period !== next) for (const v of views) if (motionLock(v.cam) === 'marker') v.clock = null
     period = next
     drop = null
     notice()
@@ -201,10 +221,8 @@ function setPeriod(next) {
   $('spin').setAttribute('aria-valuetext', fmt(period / 60, 3) + ' minutes')
   render()
 }
-const J2000ms = Date.UTC(2000, 0, 1, 12)
 function surface(state) {
-  state.angle = (state.angle + phase + ((TAU * (ms - J2000ms)) / 1000) * (1 / period - 1 / SID)) % TAU
-  const p = (state.point = point(state, ...site, period))
+  const p = state.point
   if (drop && p.reason) drop = null
   const warnings = [
     p.reason,
@@ -229,7 +247,7 @@ function surface(state) {
   const data = []
   if (drop) {
     const dt = (ms - drop.start) / 1000
-    const obj = (state.object = drop.motion(dt))
+    const obj = state.object
     obj.flight = Array.from({ length: 81 }, (_, i) => drop.motion((dt * i) / 80).q)
     obj.marker = Array.from(
       { length: 81 },
@@ -265,7 +283,7 @@ function scene() {
       path: Array.from({ length: 367 }, (_, i) => reference(start + (i * YEAR) / 366).p)
     }
   }
-  return { ...state, angle: prime(ms), path: state.path || cache.path, trail }
+  return surfaceAt({ ...state, path: state.path || cache.path, trail }, ms, site, period, phase, drop)
 }
 function panel(id) {
   for (const b of document.querySelectorAll('nav button'))
@@ -273,35 +291,83 @@ function panel(id) {
   for (const el of document.querySelectorAll('aside section')) el.hidden = el.id !== id
   document.querySelector('aside').scrollTop = 0
 }
-function place(v, offset, lock = v.cam.lock) {
-  const cam = { ...v.cam, offset, lock, lagrange: null }
-  const eye = locate(cam, s)
-  if (
-    !offset.every(Number.isFinite) ||
-    norm(eye) <= (s.boundary ?? SUN) ||
-    norm(sub(eye, s.p)) <= R ||
-    norm(eye) > 1e12
-  ) {
-    notice('Position must be outside both bodies, within 10¹² km.')
+function retarget(v, id, tracking = v.cam.tracking) {
+  if (!id && !v.cam.selection) {
+    v.cam.tracking = tracking
     return
   }
+  const next = track(v.cam, s, v.o, id, tracking)
+  if (motionLock(next) !== motionLock(v.cam)) v.clock = null
+  v.cam = next
+  if (id === 'marker' || id === 'object') $('mark').checked = true
+}
+function select(v, ids) {
+  if (!ids.length) return
+  if (ids.length === 2) {
+    const dialog = $('choice')
+    dialog.returnValue = ''
+    dialog.onclose = () => {
+      v.canvas.focus({ preventScroll: true })
+      if (dialog.returnValue) select(v, [dialog.returnValue])
+    }
+    dialog.showModal()
+    return
+  }
+  if (ids[0] === 'object' && !s.object) return notice('Release an object first.')
   notice()
-  v.cam = cam
-  v.clock = null
+  retarget(v, ids[0])
   render()
+}
+function reposition(v, { cam, reason }) {
+  if (reason) return notice('Move stopped at ' + reason + '. Reverse direction to move away.')
+  notice()
+  if (cam !== v.cam) v.clock = null
+  v.cam = cam
+}
+function dolly(v, factor) {
+  reposition(v, approach(v.cam, s, v.o.eye, factor))
+}
+function turn(v, dx, dy) {
+  reposition(v, orbit(v.cam, s, v.o, dx, dy))
 }
 function move(v, step) {
   if (!$('move').checkValidity() || !number('move'))
     return notice('Choose a move step from 0.01 to 10⁹ km.')
-  const eye = add(locate(v.cam, s), mul(step, number('move')))
-  place(v, coordinates(v.cam.lock, eye, s))
+  reposition(v, travel(v.cam, s, v.o.eye, add(v.o.eye, mul(step, number('move')))))
+}
+function centralName() {
+  return s.hole ? 'Black hole' : branch ? 'Star' : 'Sun'
+}
+function caption(v) {
+  const { cam, box } = v
+  const id = cam.selection
+  const tag = box.querySelector('.tracking')
+  tag.hidden = !id
+  if (id) v.canvas.setAttribute('aria-describedby', tag.id)
+  else v.canvas.removeAttribute('aria-describedby')
+  box.querySelector('.caption span').textContent = id
+    ? ''
+    : '·  ' + { earth: 'Earth-relative', rot: 'Rotating', sun: 'Center-relative' }[cam.lock]
+  if (!id) return
+  const name = { sun: centralName(), earth: 'Earth', marker: 'Marker', object: 'Object' }[id]
+  const d = norm(sub(v.observer.eye, targetAt(id, s)))
+  tag.querySelector('b').textContent = name + ' · ' + (cam.tracking === 'follow' ? 'Follow' : 'Aim only')
+  tag.querySelector('span').textContent = fmt(d, d < 1 ? 5 : 3) + ' km'
+  tag.querySelector('em').textContent = v.obstruction
 }
 function cameraUI() {
   const v = main(),
     c = v.cam,
     eye = locate(c, s)
   $('lock').value = c.lock
-  $('aim').value = c.target
+  $('lock').disabled = !!c.selection && c.tracking === 'follow'
+  $('target').value = c.selection || ''
+  const central = $('target').querySelector('[value=sun]')
+  if (central.text !== centralName()) central.text = centralName()
+  $('target').querySelector('[value=object]').disabled = !s.object
+  $('tracking').value = c.tracking
+  $('rangeControls').hidden = !c.selection
+  $('aim').value = c.selection ? 'tracked' : c.target
   $('lens').value = String(c.fov)
   if ($('lens').selectedIndex < 0) $('lens').value = ''
   if (!document.activeElement.closest('#camera details'))
@@ -318,10 +384,38 @@ let stars,
 function observe(v) {
   if (!v.clock) {
     const other = branch ? trial(reference, trialOptions) : null
-    v.sample = (t) => (other ? other((t - start) / 1000) : reference(tdb(t)))
+    const lock = motionLock(v.cam)
+    v.sample = (t) => {
+      const state = other ? other((t - start) / 1000) : reference(tdb(t))
+      return lock === 'marker' || lock === 'object'
+        ? surfaceAt(state, t, site, period, phase, lock === 'object' ? drop : null)
+        : state
+    }
     v.clock = clock(v.cam, ms, s)
   }
   v.observer = v.clock(ms, s, v.sample)
+}
+function updateObserver(v) {
+  const { cam, observer: previous } = v
+  if (!cam.selection) return observe(v)
+  const removed = cam.selection === 'object' && (!drop || drop !== v.drop)
+  let reason = removed ? 'the release ended' : positionLimit(locate(cam, s), s, cam.selection)
+  if (!reason) {
+    observe(v)
+    reason = v.observer.blocked
+    if (!reason) return
+  }
+  // A hidden view also advances. Its last rendered optics can be stale,
+  // so recover the latest safe eye from the observer, not the canvas.
+  const free = { ...cam, selection: null, target: 'free', aim: v.o.forward, right: v.o.right }
+  if (removed && motionLock(cam) === cam.lock && !positionLimit(locate(free, s), s)) v.cam = free
+  else {
+    const eye = positionLimit(previous.eye, s) ? mul(Z, 3 * AU) : previous.eye
+    v.cam = atEye(free, eye, s)
+    v.clock = null
+  }
+  notice((cam.overview ? 'Orbit' : 'Probe') + ' tracking stopped · ' + reason + '.')
+  observe(v)
 }
 function starUI() {
   const sr = checked('sr')
@@ -376,24 +470,25 @@ function selectStar(id, aim = false) {
   $('hip').value = id
   if (aim) {
     const img = images(stars.get(id), main().sky)[0]
-    if (img) Object.assign(main().cam, { target: 'free', aim: img.ray, pan: [0, 0] })
+    if (img) {
+      retarget(main(), null)
+      Object.assign(main().cam, { target: 'free', aim: img.ray, right: null, pan: [0, 0] })
+    }
   }
   render()
 }
 function pick(v, x, y) {
   const q = hit(sub(s.p, v.o.eye), v.o.ray(x, y))
-  if (q && v.earthVisible) {
+  if (q && v.earthVisible && !targets(v, x, y).includes('sun')) {
     const lon = (Math.atan2(q[1], q[0]) - s.angle) / DEG
-    site = [Math.asin(q[2]) / DEG, (((lon % 360) + 540) % 360) - 180]
-    $('lat').value = site[0]
-    $('lon').value = site[1]
-    drop = null
+    setSite(Math.asin(q[2]) / DEG, (((lon % 360) + 540) % 360) - 180)
     panel('surface')
     $('mark').checked = true
     render()
     return
   }
   if (v.locator && Math.hypot(x - v.locator[0], y - v.locator[1]) <= 14) {
+    retarget(v, null)
     v.cam.target = 'earth'
     v.cam.pan = [0, 0]
     render()
@@ -421,11 +516,12 @@ function render() {
     const small = v !== main()
     v.box.classList.toggle('small', small)
     v.box.hidden = hidden && small
-    v.box.querySelector('span').textContent =
-      '·  ' +
-      (v.cam.lock === 'earth' ? 'Earth-relative' : v.cam.lock === 'rot' ? 'Rotating' : 'Sun-relative')
-    observe(v)
-    if (!v.box.hidden) draw(v, s, settings)
+    updateObserver(v)
+    v.drop = drop
+    if (!v.box.hidden) {
+      draw(v, s, settings)
+      caption(v)
+    }
   }
   starUI()
   trialUI()
@@ -515,7 +611,7 @@ function init(map) {
     const ray = direction(stars.get(32349), 8.75 + tdb(ms) / YEAR, [0, 0, 0])
     const v = main()
     v.cam = {
-      ...v.cam,
+      ...camera(s, v.cam.overview),
       offset: mul(rotate(ray, Z, 0.18), -AU),
       target: 'sun',
       lock: 'sun',
@@ -556,7 +652,7 @@ function init(map) {
   views = ['probe', 'overview'].map((id) => ({ box: $(id), canvas: $(id).querySelector('canvas'), map }))
   for (const view of views) {
     resetCam(view)
-    navigate(view, render, pick, move)
+    navigate(view, { update: render, pick, targets, select, move, turn, dolly })
   }
   for (const b of document.querySelectorAll('nav button'))
     b.onclick = () => {
@@ -579,8 +675,7 @@ function init(map) {
       $('lon').value = site[1]
       return notice('Latitude ±90°, longitude ±180°.')
     }
-    site = [lat, lon]
-    drop = null
+    setSite(lat, lon)
     notice()
     render()
   }
@@ -595,26 +690,49 @@ function init(map) {
     render()
   }
   setPeriod(SID)
-  $('lock').onchange = (e) => place(main(), coordinates(e.target.value, main().o.eye, s), e.target.value)
+  $('target').onchange = (e) => select(main(), [e.target.value || null])
+  $('tracking').onchange = (e) => {
+    retarget(main(), main().cam.selection, e.target.value)
+    render()
+  }
+  $('nearer').onclick = $('farther').onclick = (e) => {
+    dolly(main(), e.currentTarget.id === 'nearer' ? 0.9 : 1 / 0.9)
+    render()
+  }
+  $('lock').onchange = (e) => {
+    const v = main()
+    reposition(v, { cam: atEye({ ...v.cam, lock: e.target.value }, v.o.eye, s) })
+    render()
+  }
   $('aim').onchange = (e) => {
-    Object.assign(main().cam, { target: e.target.value, aim: main().o.forward, pan: [0, 0] })
+    retarget(main(), null)
+    Object.assign(main().cam, { target: e.target.value, aim: main().o.forward, right: null, pan: [0, 0] })
     render()
   }
   $('lens').onchange = () => {
     if (number('lens')) main().cam.fov = number('lens')
     render()
   }
-  $('place').onclick = () =>
-    place(
-      main(),
-      ['px', 'py', 'pz'].map((id) => $(id).valueAsNumber)
-    )
-  $('side').onclick = () => move(main(), main().o.right)
+  $('place').onclick = () => {
+    const v = main()
+    const offset = ['px', 'py', 'pz'].map((id) => $(id).valueAsNumber)
+    const eye = locate({ lock: v.cam.lock, offset }, s)
+    const reason = positionLimit(eye, s, v.cam.selection)
+    if (reason) return notice('Choose valid coordinates outside both bodies, within 10¹² km.')
+    reposition(v, { cam: atEye(v.cam, eye, s) })
+    render()
+  }
+  $('side').onclick = () => {
+    move(main(), main().o.right)
+    render()
+  }
   for (const b of $('points').children)
     b.onclick = () => {
       main().clock = null
       const id = +b.textContent[1]
       Object.assign(main().cam, {
+        selection: null,
+        right: null,
         offset: lagrange(id),
         lock: 'rot',
         lagrange: id,
@@ -678,6 +796,7 @@ function init(map) {
     render()
   }
   $('home').onclick = () => {
+    notice()
     resetCam(main())
     render()
   }
