@@ -1,6 +1,15 @@
 import { target, straightAngle } from './rays.js'
 import { types } from './scenario.js'
 
+// Center crop is applied to both sensor axes once, before casting any rays.
+export const cropLevels = [1, 2, 4, 8, 16, 32, 64]
+export const maxCrop = cropLevels.at(-1)
+export const validCrop = (crop) => Number.isFinite(crop) && crop >= 1 && crop <= maxCrop
+export const fieldAngle = (angle) => {
+  const degrees = (angle * 180) / Math.PI
+  return degrees.toFixed(degrees < 0.01 ? 6 : degrees < 1 ? 4 : 2) + '°'
+}
+
 export const profiles = [
   { name: 'Canon SX60 HS', lo: 3.8, hi: 247, eq: 1365, res: 4608 },
   { name: 'Nikon P1000', lo: 4.3, hi: 539, eq: 3000, res: 4608 },

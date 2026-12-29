@@ -1,5 +1,5 @@
 import { rad, models } from './rays.js'
-import { landmarks, optics, pixel, profiles } from './cameras.js'
+import { landmarks, optics, pixel, profiles, fieldAngle, validCrop, maxCrop } from './cameras.js'
 import { stamp, clamp, vessel } from './scenario.js'
 
 const fileName = 'Large vessel over the horizon viewed from Hope Cove 20220704.mp4'
@@ -105,8 +105,8 @@ export function recordings({
     const c = cam(),
       uncropped = optics({ ...c, crop: 1 }, aspect())
     const crop = (((m.span * m.range) / m.width) * uncropped.w) / (m.w * c.f)
-    if (crop < 1 || crop > 8) {
-      notice('Required crop is ' + n(crop) + '×. Change optical zoom first to keep the crop between 1 and 8.')
+    if (!validCrop(crop)) {
+      notice('Required crop is ' + n(crop) + '×. Change optical zoom first to keep the crop between 1 and ' + maxCrop + '.')
       return
     }
     c.crop = crop
@@ -307,7 +307,7 @@ export function recordings({
         m.pickError +
         ' px'
     )
-    text('angleScale', n(optics(cam(), aspect()).X / rad) + '° horizontal · ' + n(cam().crop) + '× extra crop')
+    text('angleScale', fieldAngle(optics(cam(), aspect()).X) + ' horizontal · ' + n(cam().crop) + '× extra crop')
     timing()
   }
   function panel() {
@@ -450,7 +450,7 @@ export function recordings({
         throw Error()
       for (const shot of r.segments)
         if (
-          !profiles[shot.c.profile] ||
+          !profiles[shot.c.profile] || !validCrop(shot.c.crop) ||
           ![shot.x, shot.y, shot.t, shot.c.f, shot.c.roll, shot.c.pitch, shot.c.pan].every(Number.isFinite)
         )
           throw Error()

@@ -16,7 +16,7 @@
 <button id="fit">⛶ &nbsp; Fit all three</button>
 </div>
 <div role="status" id="message" hidden></div><div id="collision" hidden></div><div role="alert" id="graphics" hidden></div>
-<div id="hint" hidden>The ships are below this frame. Use Level or Aim at horizon to look down.</div>
+<div id="hint" hidden></div>
 <div id="mediaTools" class="media"></div>
 <section id="gallery" aria-label="Optical views">
 <div id="stage">
@@ -36,8 +36,10 @@
 </div>
 <div id="lensbar">
 <span class="kicker">Optical zoom</span><input type="range" min="0" max="1000" id="zoom" aria-label="Optical zoom">
+<button id="maxZoom" title="Longest optical focal length for this lens">Max lens</button>
+<label class="inline" for="cropZoom">Crop zoom <select id="cropZoom" title="Extra magnification at the current aim"></select></label>
 <b id="lens"></b><span id="fov"></span><button id="level">Level</button><button id="aim">Aim at horizon</button>
-<button id="maxZoom">Max zoom</button><button id="reset">Reset run</button>
+<button id="reset">Reset run</button>
 </div>
 <div class="tabs" id="tabs"></div>
 <section id="panel"></section>
@@ -45,7 +47,9 @@
 </main>
 <dialog id="guide"><form method="dialog"><button style="float:right">Close</button></form>
 <h2>Ships over the horizon</h2>
-<p>Start with <strong>Departure</strong>. In Voyage, choose three identical ships. Play at 60× or jump to 20 km. Open Cameras and use Max zoom and Aim at horizon. Pause to change only the surface, light path or eye height. Move from 2 to 20 m. Aim holds until you change it. Drag the view or use arrow keys to pan and tilt. Shift makes smaller steps. Space starts or pauses the experiment.</p>
+<p>Start with <strong>Departure</strong>. In Voyage, choose three identical ships. Play at 60× or jump to 20 km. Use Max lens and Aim at horizon. Try 4× Crop zoom to inspect the waterline. Each crop casts a fresh set of viewing rays. Zoom leaves the physical predictions unchanged. Select 1× to find the ship again.</p>
+<p>Pause to change only the surface, light path or eye height. Move from 2 to 20 m. Aim holds until you change it. Drag the view or use arrow keys to pan and tilt. Shift makes smaller steps. Space starts or pauses the experiment.</p>
+<p>In <strong>Air profile</strong>, compare No refraction with Standard atmospheric refraction. Try Sub, Super and Critical at the same range. The presets describe bending at 2 m. Drag or type to trace a custom profile. Air examples leave the light switch unchanged.</p>
 <p>The departure clock controls surface range. Single ship and Recordings hold the range and heading you enter. The camera height is above the local mean waterline. A sphere has radial up, a plane parallel up. Both receive exactly the same bearings, distance, heights, atmosphere and light. A map alone specifies neither up nor propagation.</p>
 <p>The straight sphere uses the tangent to a 6,371 km sea. Refracted views trace rays through a hydrostatic profile using Ciddor at 633 nm and 450 ppm CO₂. Inversions can fold the image. Branches list heights reached at midships. Landmark rays test sea clearance, while ship geometry can also hide parts behind other parts. The smooth sea blocks light. Foam, waves, wakes, shadows and contrast are illustrative. Select Clear reference in Scene to isolate the geometry.</p>
 <p>Use Hope Cove, then select the local MP4. Compare a single transform across models. Timing, weather, lens, range and identity remain uncertain. Save stores inputs and predictions as JSON. Open a run and relink the media to repeat it. No media leaves your device.</p>

@@ -1,6 +1,6 @@
 import './style.css'
-import { baseAir, atmosphere } from './air.js'
-import { rad, models, fan, horizon, medium, trace, probe, intervals, target } from './rays.js'
+import { baseAir, airPresets, atmosphere } from './air.js'
+import { R, rad, models, fan, horizon, medium, trace, probe, intervals, target } from './rays.js'
 import {
   clamp,
   wrap,
@@ -15,7 +15,7 @@ import {
   validHull,
   minimumStart
 } from './scenario.js'
-import { profiles, optics, fit, landmarks } from './cameras.js'
+import { profiles, optics, fit, landmarks, cropLevels, maxCrop, validCrop, fieldAngle } from './cameras.js'
 import { createRenderer } from './render.js'
 import { recordings } from './media.js'
 
@@ -273,7 +273,14 @@ function redraw() {
     'lens',
     num(c.f, 2) + ' mm · ' + num(o.eq, 0) + ' mm eq.' + (fleet() && !s.group && s.square ? ' · 1:1 crop' : '')
   )
-  text('fov', ang(o.X, 2) + ' × ' + ang(o.Y, 2) + '  ·  ' + models[s.model])
+  const menu = $('cropZoom')
+  const customCrop = !cropLevels.includes(c.crop)
+  if (menu.value !== String(c.crop) || (!customCrop && menu.length !== cropLevels.length)) {
+    const choices = customCrop ? [...cropLevels, c.crop].sort((a, b) => a - b) : cropLevels
+    html('cropZoom', choices.map((x) => `<option value="${x}">${+num(x, 6)}×</option>`).join(''))
+    menu.value = c.crop
+  }
+  text('fov', fieldAngle(o.X) + ' × ' + fieldAngle(o.Y) + '  ·  ' + models[s.model])
   text('fit', fleet() ? '⛶  Fit all three' : '⛶  Fit ship')
   $('aim').disabled = f.hz.angle === null || locked()
   $('aim').title = f.hz.angle === null ? f.hz.kind : 'One-time pitch adjustment'
@@ -283,10 +290,14 @@ function redraw() {
     return mark.images.length && mark.images.every((img) => img.angle < ci.pitch - optics(ci, aspect).Y / 2)
   })
   show('hint', !!outside && !mediaMode() && Math.abs(c.roll) < 0.01)
-  for (const id of ['level', 'fit', 'zoom', 'maxZoom']) $(id).disabled = locked()
+  if (outside) text('hint', 'Ships are below this frame. ' +
+    (f.hz.angle == null ? 'Use Level or lower the pitch in Cameras.' : 'Use Level or Aim at horizon.') +
+    ' Choose 1× crop for a wider view.')
+  for (const id of ['level', 'fit', 'zoom', 'maxZoom', 'cropZoom']) $(id).disabled = locked()
   if (tab === 0) visibility(f)
   if (tab === 1) plan()
   if (tab === 2) cameraValues()
+  if (tab === 3) airValues(f)
   if (mediaMode()) media.readouts()
 }
 function visibility(f) {
@@ -322,7 +333,7 @@ function visibility(f) {
   text(
     'resolution',
     num(pix, 2) +
-      ' capture px per 1 m transverse at center · ' +
+      (c.crop > 1 ? ' resampled px' : ' capture px') + ' per 1 m transverse at center · ' +
       (pix < 2 ? 'under 2 px · ' : '') +
       num(100 * trans, 0) +
       '% illustrative contrast remaining.'
@@ -500,6 +511,138 @@ const airRows = [
   ['depth', 'Thickness (m)', 2, 120],
   ['change', 'Layer ΔT (K)', -8, 8]
 ]
+const examples = [
+  ['Reference', {}],
+  ['Looming', { change: 0.65, base: 4, depth: 15 }],
+  ['Inferior mirage', { sea: 17 }],
+  ['Superior mirage', { change: 3, base: 10, depth: 12 }],
+  ['4 July · regional trial', { sea: 15.56, temp: 15.7, p: 102440, rh: 68 }]
+]
+const presetNotes = {
+  none: 'Straight light is active. The air profile is retained for the refracted comparisons.',
+  standard: 'The lab reference assumes 15 °C at sea level and at 2 m. It is a baseline for comparison.',
+  sub: 'Cooler air at 2 m bends a horizontal ray down less than in the reference profile.',
+  super: 'Warmer air at 2 m bends a horizontal ray down more than in the reference profile.',
+  critical: 'At 2 m a horizontal ray locally follows the sphere. This condition varies with height and does not apply to the plane.',
+  custom: 'Custom uses your most recent edits in this run. Save with Custom selected to keep this profile.'
+}
+let customAir, displayedAir
+function matchingPreset() {
+  return Object.keys(airPresets).find((key) => airRows.every(([k]) => s.air[k] === airPresets[key][k]))
+}
+function airPanel() {
+  const controls = airRows.map(([k, label, lo, hi]) => {
+    const limits = `min="${lo}" max="${hi}" step="any"`
+    return `<div class="air-control">
+      <label for="in-${k}">${label}</label>
+      <input type="range" id="slide-${k}" aria-label="${label}" ${limits}>
+      <input type="number" id="in-${k}" ${limits} aria-describedby="airError">
+    </div>`
+  }).join('')
+  html('panel', grid(
+    box('Atmospheric refraction', `
+      <select id="refraction" aria-label="Refraction preset">
+        <option value="none">No refraction</option>
+        <option value="standard">Standard atmospheric refraction</option>
+        <option value="sub">Sub-refraction</option>
+        <option value="super">Super-refraction</option>
+        <option value="critical">Critical refraction</option>
+        <option value="custom">Custom refraction</option>
+      </select>
+      <p id="presetNote"></p>
+      <div class="air-reading"><strong id="bending"></strong><div id="airResult" role="status"></div></div>
+      <p>For a horizontal ray at 2 m, k compares downward bending with the curvature of a sphere at that height. Critical is k = 1. The tracer uses the full profile.</p>
+      <h3>Air examples</h3>
+      <div class="row">${examples.map(([n], i) => `<button data-air="${i}">${n}</button>`).join('')}</div>
+      <p>Examples change only the air. Try Sphere + Refracted at 2 m and 20 km. The regional trial combines a Plymouth report with daily offshore sea temperature and an assumed gradient.</p>`),
+    box('Marine boundary layer', `
+      <p>Drag a slider or enter a value to switch to Custom refraction and trace the rays live.</p>
+      ${controls}<p id="airError" role="status"></p>`),
+    box('Hydrostatic profile · 633 nm', `
+      <div id="airTable"></div>
+      <p>Ciddor · 450 ppm CO₂. RH decays over 2 km. Sea temperature anchors the air at 0 m with a 2 m transition. The layer adds a smooth step. These are hypotheses. A single profile cannot represent fronts along the path.</p>`)
+  ))
+  displayedAir = null
+  function sync() {
+    for (const [k, , , , unit = 1] of airRows) {
+      $('slide-' + k).value = $('in-' + k).value = s.air[k] / unit
+      $('in-' + k).removeAttribute('aria-invalid')
+    }
+    text('airError', '')
+  }
+  sync()
+  $('refraction').onchange = (e) => {
+    const key = e.target.value
+    s.model = lightModel(key !== 'none')
+    if (key === 'custom') {
+      customAir ??= { ...s.air }
+      s.air = customAir
+    } else if (key !== 'none') s.air = { ...airPresets[key] }
+    sync()
+    redraw()
+  }
+  for (const btn of all('[data-air]'))
+    btn.onclick = () => {
+      s.air = { ...baseAir, ...examples[btn.dataset.air][1] }
+      sync()
+      redraw()
+    }
+  for (const [k, , lo, hi, unit = 1] of airRows) {
+    const slider = $('slide-' + k), field = $('in-' + k)
+    const edit = (e) => {
+      const drag = e.target === slider
+      const v = drag ? +num(slider.valueAsNumber, 3) : field.valueAsNumber
+      const previous = s.air
+      try {
+        if (!(v >= lo && v <= hi)) throw Error(`Enter a value from ${lo} to ${hi}.`)
+        s.air = { ...previous, [k]: v * unit }
+        solution(lightModel(true))
+      } catch (err) {
+        s.air = previous
+        if (drag) slider.value = previous[k] / unit
+        else field.setAttribute('aria-invalid', 'true')
+        text('airError', err.message + ' Using the last valid profile.')
+        return
+      }
+      customAir = s.air
+      s.model = lightModel(true)
+      slider.value = v
+      if (drag) field.value = v
+      field.removeAttribute('aria-invalid')
+      text('airError', '')
+      redraw()
+    }
+    slider.oninput = field.oninput = edit
+    field.onchange = (e) => {
+      if (field.valueAsNumber * unit !== s.air[k]) edit(e)
+      if (field.hasAttribute('aria-invalid')) {
+        field.value = s.air[k] / unit
+        field.removeAttribute('aria-invalid')
+      }
+    }
+  }
+}
+function airValues(f) {
+  const preset = s.air === customAir ? 'custom' : matchingPreset() ?? 'custom'
+  const mode = f.m.air ? preset : 'none'
+  $('refraction').value = mode
+  text('presetNote', presetNotes[mode])
+  text('bending', 'k at 2 m · ' + num(f.m.air ? -(R + 2) * air.g(2) : 0, 4) + ' (unitless)')
+  const r = report(f)
+  $('airResult').setAttribute('aria-live', playing ? 'off' : 'polite')
+  text('airResult', 'Hidden ' + r.hidden + ' · Horizon ' + r.horizon)
+  if (displayedAir === air) return
+  displayedAir = air
+  const { ref, base, depth } = s.air
+  const heights = [0, 1, 2, ref, base, base + depth / 2, base + depth, 20, 50, 100, 300]
+  html('airTable', table(
+    ['m', '°C', 'hPa', 'RH %', 'e hPa', 'n'],
+    [...new Set(heights)].sort((a, b) => a - b).map((h) => {
+      const x = air.read(h)
+      return row([+num(h, 3), num(x.t), num(x.p / 100), num(x.rh, 1), num(x.e / 100), num(x.n, 9)])
+    }).join('')
+  ))
+}
 const choose = () =>
   fleet()
     ? `<select id="which" aria-label="Inspection camera">${opt(
@@ -594,68 +737,7 @@ function panels() {
       }
   }
   if (tab === 2) cameraPanel()
-  if (tab === 3) {
-    const a = solution(1).m.air,
-      heights = [
-        0,
-        1,
-        2,
-        s.air.ref,
-        s.air.base,
-        s.air.base + s.air.depth / 2,
-        s.air.base + s.air.depth,
-        20,
-        50,
-        100,
-        300
-      ]
-    html(
-      'panel',
-      grid(
-        box(
-          'Marine boundary layer',
-          fields(s.air, airRows) +
-            '<div class="row">' +
-            ['Reference', 'Looming', 'Inferior mirage', 'Superior mirage', '4 July · regional trial']
-              .map((n, i) => `<button data-air="${i}">${n}</button>`)
-              .join('') +
-            '</div><p>Examples set only the air. Try Sphere + Refracted, 2 m and 20 km. For the inferior mirage use the tall container ship. The regional trial combines the 20 UTC Plymouth report with daily offshore SST. It assumes the gradient and is not a measured profile.</p>'
-        ),
-        box(
-          'Hydrostatic profile · 633 nm',
-          table(
-            ['m', '°C', 'hPa', 'RH %', 'e hPa', 'n'],
-            [...new Set(heights)]
-              .sort((a, b) => a - b)
-              .map((h) => {
-                const x = a.read(h)
-                return row([num(h, 1), num(x.t), num(x.p / 100), num(x.rh, 1), num(x.e / 100), num(x.n, 9)])
-              })
-              .join('')
-          ) +
-            '<p>Ciddor · 450 ppm CO₂. RH decays over 2 km. Sea temperature anchors the air at 0 m with a 2 m transition. The layer adds a smooth step. These are hypotheses. A single profile cannot represent fronts along the path.</p>'
-        )
-      )
-    )
-    bind(s.air, airRows, () => {
-      atmosphere(s.air)
-      refresh()
-    })
-    for (const btn of all('[data-air]'))
-      btn.onclick = () => {
-        s.air = {
-          ...baseAir,
-          ...[
-            {},
-            { change: 0.65, base: 4, depth: 15 },
-            { sea: 17 },
-            { change: 3, base: 10, depth: 12 },
-            { sea: 15.56, temp: 15.7, p: 102440, rh: 68 }
-          ][btn.dataset.air]
-        }
-        refresh()
-      }
-  }
+  if (tab === 3) airPanel()
   if (tab === 4) {
     const rows = [
       ['sun', 'Sun azimuth (°)', 0, 360, rad],
@@ -726,7 +808,7 @@ function cameraPanel() {
     p = profiles[c.profile]
   const rows = [
     ['f', 'Actual lens (mm)', p.lo, p.hi],
-    ['crop', 'Extra crop ×', 1, 8],
+    ['crop', 'Extra crop ×', 1, maxCrop],
     ['pan', 'Pan (°)', -180, 180, rad],
     ['pitch', 'Pitch (°)', -80, 80, rad],
     ['roll', 'Roll (°)', -180, 180, rad]
@@ -756,7 +838,7 @@ function cameraPanel() {
       ),
       box(
         'Rectilinear projection',
-        '<p id="spec"></p><p>Pan is relative to the course bearing. Pitch is positive up. Each aim holds as the ship recedes. Aim at horizon requires a unique tangent. Fit uses a common envelope across four models with 5% on each edge. Display size never changes the lens.</p><p>All departure views share the same frame aspect. Recording mode uses the original file aspect. The compact cameras use the published diagonal equivalent.</p>'
+        '<p id="spec"></p><p>Max lens sets the optical limit. Crop zoom renders a narrower field at full display resolution. It adds no detail to a recording. Choose 1× to remove extra crop.</p><p>Pan is relative to the course bearing. Pitch is positive up. Each aim holds as the ship recedes. Aim at horizon requires a unique tangent. Fit uses a common envelope across four models with 5% on each edge. Display size never changes the lens.</p><p>All departure views share the same frame aspect. Recording mode uses the original file aspect. The compact cameras use the published diagonal equivalent.</p>'
       )
     )
   )
@@ -802,17 +884,17 @@ function cameraValues() {
       ' × ' +
       Math.round(o.res / o.aspect) +
       ' px nominal · ' +
-      ang(o.X, 4) +
+      fieldAngle(o.X) +
       ' × ' +
-      ang(o.Y, 4) +
+      fieldAngle(o.Y) +
       ' · aim ' +
       az((bearings(s)[cameraIndex()] ?? s.bearing) + c.pan) +
       ' / ' +
       ang(c.pitch, 4)
   )
-  for (const k of ['f', 'pan', 'pitch', 'roll'])
+  for (const k of ['f', 'crop', 'pan', 'pitch', 'roll'])
     if ($('in-' + k) && document.activeElement !== $('in-' + k))
-      $('in-' + k).value = +num(cam()[k] / (k === 'f' ? 1 : rad), 6)
+      $('in-' + k).value = +num(cam()[k] / (k === 'f' || k === 'crop' ? 1 : rad), 6)
 }
 function refresh() {
   panels()
@@ -876,11 +958,14 @@ $('raise').oninput = (e) => {
   s.H = +(0.1 + 299.9 * (e.target.value / 1000) ** 2).toFixed(3)
   redraw()
 }
+function lightModel(refracted) {
+  return (s.model < 2 ? 0 : 2) + Number(refracted)
+}
 for (const [id, fn] of Object.entries({
   sphere: (i) => i % 2,
   plane: (i) => 2 + (i % 2),
-  straight: (i) => i - (i % 2),
-  bent: (i) => i - (i % 2) + 1
+  straight: () => lightModel(false),
+  bent: () => lightModel(true)
 })) {
   $(id).onclick = () => {
     s.model = fn(s.model)
@@ -897,6 +982,11 @@ $('zoom').oninput = (e) => {
 }
 $('maxZoom').onclick = () => {
   cam().f = profiles[cam().profile].hi
+  link()
+  redraw()
+}
+$('cropZoom').onchange = (e) => {
+  cam().crop = +e.target.value
   link()
   redraw()
 }
@@ -922,7 +1012,7 @@ $('fit').onclick = () => {
     mediaMode() ? media.aspect() : null
   )
   if (!f.f) {
-    notice('Needs ' + ang(f.x, 2) + ' × ' + ang(f.y, 2) + '. Choose a wider lens or Three cameras.')
+    notice('Needs ' + fieldAngle(f.x) + ' × ' + fieldAngle(f.y) + '. Reduce crop zoom or choose a wider lens.')
     return
   }
   Object.assign(c, { f: f.f, pan: f.pan, pitch: f.pitch, roll: 0 })
@@ -1004,6 +1094,7 @@ function reset(next = defaults()) {
   pause()
   media.clear()
   s = next
+  customAir = matchingPreset() ? undefined : s.air
   tab = 0
   selected = 1
   notice()
@@ -1084,8 +1175,7 @@ function validate(r) {
       Math.abs(c.pitch) > 80 * rad ||
       Math.abs(c.roll) > Math.PI ||
       Math.abs(c.pan) > Math.PI ||
-      c.crop < 1 ||
-      c.crop > 8 ||
+      !validCrop(c.crop) ||
       c.w < 4 ||
       c.w > 70 ||
       c.h < 3 ||

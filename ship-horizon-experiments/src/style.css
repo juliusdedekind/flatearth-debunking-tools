@@ -325,8 +325,9 @@ th {
   min-width: 100px;
 }
 #zoom {
-  flex: 1;
-  max-width: 340px;
+  flex: 1 1 100px;
+  min-width: 86px;
+  max-width: 300px;
 }
 #fov {
   color: var(--soft);
@@ -334,7 +335,15 @@ th {
   margin-right: auto;
 }
 #lensbar {
-  gap: 14px;
+  gap: 10px;
+}
+#lensbar label {
+  gap: 6px;
+  font-size: 13px;
+  color: var(--soft);
+}
+#cropZoom {
+  color: var(--sea);
 }
 #lensbar button {
   background: transparent;
@@ -409,6 +418,48 @@ p:last-child {
   width: 100%;
   margin-top: 5px;
   color: var(--ink);
+}
+#refraction {
+  width: 100%;
+  color: var(--sea);
+  margin-bottom: 10px;
+}
+.air-reading {
+  padding: 10px 12px;
+  background: #0b1723;
+  border-radius: 7px;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.air-control {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 106px 1fr 114px;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--soft);
+  margin-block: 7px;
+}
+.air-control input {
+  width: 100%;
+  color: var(--ink);
+}
+.air-control input[type='number'] {
+  text-align: right;
+  padding-inline: 5px;
+}
+.air-control input[type='range'] {
+  height: 34px;
+}
+.air-control [aria-invalid='true'] {
+  border-color: var(--orange);
+}
+#airError {
+  color: var(--orange);
+}
+#airTable {
+  overflow-x: auto;
+  margin-bottom: 12px;
 }
 table {
   width: 100%;
@@ -641,7 +692,8 @@ summary {
     font-size: 12px;
   }
   #zoom {
-    min-width: 84px;
+    flex: 1 1 72px;
+    min-width: 66px;
   }
   body.stack #overlays {
     flex-direction: column;
@@ -652,6 +704,10 @@ summary {
   }
   .panel {
     padding: 12px;
+  }
+  .air-control {
+    grid-template-columns: 100px 1fr 114px;
+    gap: 6px;
   }
   #scene {
     max-width: 100%;

@@ -3,6 +3,7 @@ uniform sampler2D paint,lettering;
 uniform float deck,kind;
 uniform vec3 dimensions;
 uniform float course,heading,curve,nearSea;
+uniform vec2 relative;
 uniform float shade;
 uniform sampler2D shadow;
 uniform vec2 shadowScale;
@@ -11,7 +12,7 @@ vec3 local(vec3 r,float angle){
   return vec3(c*r.x-s*r.z,r.y,s*r.x+c*r.z);
 }
 void main(){
-  vec3 ray=viewRay(),v=local(ray,course);
+  vec3 v=viewRay(relative);
   vec2 dir=normalize(v.xz);
   float radius=length(dimensions.xz)*.5+1.;
   if(dir.y<=0.||abs(dir.x)*d>radius)discard;
@@ -25,7 +26,10 @@ void main(){
   }else{
     a=el+theta;
     float drop=.5*d*theta*(1.-theta*theta/12.);
-    h=((H+drop)*cos(el)+d*(1.-theta*theta/6.)*sin(el))/cos(a);
+    // v.y already is sin(el). Re-evaluating small angles with native
+    // shader trig can shift a distant target by pixels on software GPUs.
+    float level=length(v.xz);
+    h=((H+drop)*level+d*(1.-theta*theta/6.)*v.y)/(level*ca-v.y*sa);
     if(el<edge&&d-radius>nearSea)discard;
   }
   float delta=-dir.x*dir.x/(1.+dir.y);
@@ -75,7 +79,7 @@ void main(){
   rgb*=.945+.055*fract(point.y*.38);
   rgb*=.96+.04*fract(sin(dot(floor(point*vec3(2.,.1,2.)),vec3(23.,76.,117.)))*1245.);
   rgb=pow(rgb/(1.+.24*rgb),vec3(.45455));
-  rgb=mix(mist(ray),rgb,exp(-fog*d*.000046));
+  rgb=mix(mist(viewRay(aim)),rgb,exp(-fog*d*.000046));
   gl_FragColor=vec4(rgb,1.);
   gl_FragDepth=clamp(at/70000.,0.,1.);
 }

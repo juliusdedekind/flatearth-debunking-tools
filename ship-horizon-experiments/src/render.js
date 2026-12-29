@@ -6,18 +6,21 @@ import { optics } from './cameras.js'
 import ocean from './ocean.glsl'
 import ship from './ship.glsl'
 
+// At high crop even a small error in the camera axes moves an edge.
+// Evaluate the shared rotations once in double precision.
+const axis = (angle) => [Math.sin(angle), Math.cos(angle)]
 const common = `
 varying vec2 st;
-uniform vec2 field;
-uniform vec3 aim,sun;
+uniform vec2 field,aim,tilt,roll;
+uniform vec3 sun;
 uniform float H,d,edge,fog,time,wind;
 uniform int count;
 uniform sampler2D rays;
-vec3 viewRay(){
+vec3 viewRay(vec2 bearing){
   vec2 p=st*field;
-  vec2 r=mat2(cos(aim.z),sin(aim.z),-sin(aim.z),cos(aim.z))*p;
-  vec3 t=normalize(vec3(r.x,r.y*cos(aim.y)+sin(aim.y),cos(aim.y)-r.y*sin(aim.y)));
-  return vec3(t.x*cos(aim.x)+t.z*sin(aim.x),t.y,t.z*cos(aim.x)-t.x*sin(aim.x));
+  vec2 r=mat2(roll.y,roll.x,-roll.x,roll.y)*p;
+  vec3 t=normalize(vec3(r.x,r.y*tilt.y+tilt.x,tilt.y-r.y*tilt.x));
+  return vec3(t.x*bearing.y+t.z*bearing.x,t.y,t.z*bearing.y-t.x*bearing.x);
 }
 vec4 row(int i){return texelFetch(rays,ivec2(i%1024,i/1024),0);}
 vec4 lookup(float a){
@@ -132,7 +135,9 @@ export function createRenderer(canvas, onError) {
       renderer.setViewport(x, y, w, h)
       renderer.setScissor(x, y, w, h)
       const params = {
-        aim: [center + cam.pan, cam.pitch, cam.roll],
+        aim: axis(center + cam.pan),
+        tilt: axis(cam.pitch),
+        roll: axis(cam.roll),
         field: [o.w / (2 * cam.f), o.h / (2 * cam.f)],
         sun,
         H,
@@ -160,9 +165,10 @@ export function createRenderer(canvas, onError) {
         if (!cache.has(ids[i])) cache.set(ids[i], buildShip(s.ships[i]))
         const v = s.ships[i],
           angle = bear[i] + (s.mode === 'fleet' ? 0 : s.heading)
-        const delta = Math.abs(
-          Math.atan2(Math.sin(center + cam.pan - bear[i]), Math.cos(center + cam.pan - bear[i]))
-        )
+        // Subtract bearings in double precision. Re-rotating a world-space
+        // float ray loses fine horizontal offsets in the narrowest crops.
+        const relative = axis(center + cam.pan - bear[i])
+        const delta = Math.abs(Math.atan2(...relative))
         if (
           delta > Math.PI / 2 + o.X / 2 ||
           (delta >
@@ -176,6 +182,7 @@ export function createRenderer(canvas, onError) {
           ...cache.get(ids[i]),
           shadow,
           course: bear[i],
+          relative,
           heading: s.mode === 'fleet' ? 0 : s.heading,
           lettering,
           deck: v.deck,

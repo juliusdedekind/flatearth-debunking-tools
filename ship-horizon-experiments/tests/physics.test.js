@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { baseAir, atmosphere, ciddor } from '../src/air.js'
+import { baseAir, airPresets, atmosphere, ciddor } from '../src/air.js'
 import { R, medium, trace, fan, intervals, target, straightAngle, horizon } from '../src/rays.js'
 const close = (a, b, e) => assert.ok(Math.abs(a - b) < e, `${a} differs from ${b} by ≥ ${e}`)
 
@@ -25,6 +25,37 @@ test('Tangent triangle, grazing and infinite radius', () => {
     close(intervals(fan(medium(0, H), R * delta))[0].low, 0, 1e-7)
     assert.equal(intervals(fan(medium(2, H), d))[0].low, 0)
     close(straightAngle({ H, c: 1e-15 }, d, 20), Math.atan((20 - H) / d), 2e-11)
+  }
+})
+test('Presets bracket the reference and critical bending is local to 2 m', () => {
+  // Differentiate n directly on a half-step grid. The five-point stencil
+  // amplifies a few ulps in n by roughly R / 0.025, allowing 2e-7 in k.
+  const k = (params) => {
+    const { n } = atmosphere(params, 0.025)
+    const dn = (8 * (n(2.025) - n(1.975)) - (n(2.05) - n(1.95))) / (12 * 0.025)
+    return -(R + 2) * dn / n(2)
+  }
+  const { sub, standard, super: stronger, critical } = airPresets
+  assert.deepEqual(standard, baseAir)
+  assert.ok(0 < k(sub) && k(sub) < k(standard) && k(standard) < k(stronger) && k(stronger) < 1)
+  close(k(critical), 1, 2e-7)
+  const air = atmosphere(critical)
+  const m = medium(1, 2, air)
+  // A level launch at k=1 follows a constant-height circle. At other
+  // heights and on the plane the same air need not give that solution.
+  close(trace(m, 0, 20000).h, 2, 0.001)
+  assert.ok(trace(medium(1, 20, air), 0, 20000).h > 20)
+  assert.equal(trace(medium(3, 2, air), 0, 20000).status, 'water')
+  assert.equal(horizon(m).angle, null)
+  for (const d of [20000, 40000, 60000]) {
+    const f = fan(m, d)
+    assert.equal(f.limited, false)
+    assert.equal(intervals(f)[0].low, 0)
+    const [datum] = target(f, 0)
+    // Same 1 mm first-contact tolerance as the target test.
+    const p = trace(m, datum.angle, d)
+    close(p.x, d, 0.001)
+    close(p.h, 0, 0.001)
   }
 })
 test('Constant index, both geometries and exponential-index benchmark', () => {

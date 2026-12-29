@@ -41,6 +41,14 @@ export const baseAir = {
   depth: 10,
   change: 0
 }
+// Synthetic profiles share the lab reference except for air temperature
+// at 2 m. Critical solves -(R+2) d(log n)/dh = 1 there (see README).
+export const airPresets = {
+  standard: { ...baseAir },
+  sub: { ...baseAir, temp: 14.95 },
+  super: { ...baseAir, temp: 15.1 },
+  critical: { ...baseAir, temp: 15.44346672 }
+}
 const ramp = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * x * (10 + x * (-15 + 6 * x)))
 export const top = 1000
 export function atmosphere(a, dz = 0.05) {

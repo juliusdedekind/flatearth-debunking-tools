@@ -1,7 +1,7 @@
 """Offline end-to-end checks. With --hope also decode the separately held MP4."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import json, sys, time
+import json, math, sys, time
 
 root = Path(__file__).resolve().parents[1]
 out = root / '.test-output'
@@ -95,6 +95,57 @@ def check(p):
     assert float(p.input_value('#seek'))>740.5
     click('#jump')
     performance('three')
+    click('#jump')
+    p.select_option('#cropZoom','4')
+    shot('crop-four')
+    p.select_option('#cropZoom','64')
+    zoomed=save()
+    assert all(c['crop']==64 and c['f']==247 for c in zoomed['scenario']['cameras'][:3])
+    assert zoomed['results']==record['results']
+    click('[data-tab="2"]')
+    assert p.input_value('#in-crop')=='64'
+    change('#in-crop',12.35)
+    assert p.input_value('#cropZoom')=='12.35'
+    p.select_option('#cropZoom','4')
+    click('[data-tab="3"]')
+    for preset,hidden in [('standard','12.779'),('sub','16.173'),('super','3.867'),
+                          ('critical','0.000'),('none','17.545')]:
+        p.select_option('#refraction',preset)
+        assert hidden+' m' in p.inner_text('#read1')
+        assert p.get_attribute('#straight' if preset=='none' else '#bent','aria-pressed')=='true'
+        if preset=='critical':
+            assert p.is_disabled('#aim') and '1.0000' in p.inner_text('#bending')
+            shot('critical')
+    click('#plane')
+    p.select_option('#refraction','standard')
+    assert p.get_attribute('#plane','aria-pressed')=='true'
+    click('#sphere')
+    change('#slide-temp',15.1,'input')
+    assert p.input_value('#in-temp')=='15.1' and '3.867 m' in p.inner_text('#read1')
+    assert p.input_value('#refraction')=='custom'
+    p.fill('#in-temp','14.95')
+    assert p.input_value('#slide-temp')=='14.95' and '16.173 m' in p.inner_text('#read1')
+    assert p.locator('#in-temp').evaluate("e=>e===document.activeElement")
+    p.fill('#in-p','1014.625')
+    assert float(p.input_value('#slide-p'))==1014.625
+    p.fill('#in-rh','105')
+    assert p.get_attribute('#in-rh','aria-invalid')=='true'
+    p.press('#in-rh','Tab')
+    assert p.input_value('#in-rh')=='70'
+    p.press('#slide-rh','ArrowRight')
+    assert float(p.input_value('#slide-rh'))==float(p.input_value('#in-rh'))>70
+    p.select_option('#refraction','standard')
+    p.select_option('#refraction','custom')
+    assert p.input_value('#in-temp')=='14.95'
+    custom=save()
+    assert custom['scenario']['air']['p']==101462.5
+    click('#reset')
+    p.set_input_files('#config',out/'run.json')
+    wait('T+00:31:40.000')
+    click('[data-tab="3"]')
+    assert p.input_value('#refraction')=='custom' and p.input_value('#cropZoom')=='4'
+    assert p.input_value('#in-p')=='1014.625'
+    assert save()['results']==custom['results']
     click('#reset')
     click('#fit')
     shot('group')
@@ -135,6 +186,41 @@ def check(p):
         print('pixel',result,flush=True)
         assert abs(result['actual']-result['y'])<2.5, result
     click('#sphere')
+    # Center the mast in a very narrow Nikon field. Compare its rendered
+    # top with an independent rectilinear projection at full crop.
+    click('#straight')
+    click('[data-tab="2"]')
+    p.select_option('#profile','1')
+    click('#maxZoom')
+    p.select_option('#cropZoom','64')
+    pan=mark['az']
+    change('#in-pan',math.degrees(pan))
+    top=rec['results'][0]['landmarks'][0][-1]['images'][0]['angle']
+    pitch=top-math.radians(.001)
+    change('#in-pitch',math.degrees(pitch))
+    # At 64x even the near edge of the 3 m scanner is resolved. Rotate
+    # that edge of the rigid broadside ship into the observer's frame.
+    R=6371000
+    theta=20000/R
+    up=(R+67)*math.cos(theta)+1.5*math.sin(theta)-R-2
+    forward=(R+67)*math.sin(theta)-1.5*math.cos(theta)
+    elevation=math.atan2(up,forward/math.cos(pan))
+    result=p.evaluate("""offset=>{
+      const c=document.querySelector('#scene'),gl=c.getContext('webgl2'),h=c.height
+      const buf=new Uint8Array(4*h)
+      gl.readPixels(Math.floor(c.width/2),0,1,h,gl.RGBA,gl.UNSIGNED_BYTE,buf)
+      let actual=-1
+      for(let i=0;i<h;i++)if(buf[4*(h-i-1)+2]<202){actual=i;break}
+      const y=h/2-Math.tan(offset)*h*3000*64/(.6*Math.hypot(36,24))
+      return {actual,y}
+    }""",elevation-pitch)
+    print('64x pixel',result,flush=True)
+    assert abs(result['actual']-result['y'])<1,result
+    p.select_option('#cropZoom','1')
+    p.select_option('#profile','0')
+    change('#in-pan',0)
+    click('#level')
+    click('#bent')
     click('[data-tab="3"]')
     click('[data-air="3"]');shot('inversion')
     click('[data-air="2"]');shot('inferior')
@@ -149,13 +235,39 @@ def check(p):
     change('#height',20)
     click('#aim')
     shot('sail')
+    # Look across the former azimuth wrap. Compare green-channel changes
+    # across the center with neighboring columns in the lower quarter.
+    click('[data-tab="4"]');click('#natural')
+    click('[data-tab="1"]');change('#in-bearing',270)
+    click('#aim')
+    def water():
+        return p.evaluate("""()=>{
+          const c=document.querySelector('#scene'),gl=c.getContext('webgl2')
+          const h=Math.floor(c.height/4), pixels=new Uint8Array(64*h*4)
+          gl.readPixels(Math.floor(c.width/2)-32,0,64,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+          const changes=Array(63).fill(0)
+          for(let y=0;y<h;y++)for(let x=0;x<63;x++){
+            let j=(64*y+x)*4+1
+            changes[x]+=Math.abs(pixels[j+4]-pixels[j])/h
+          }
+          return changes
+        }""")
+    before=water()
+    # A seam would be a sustained jump across most rows. Allow three
+    # times the local mean plus two 8-bit levels for quantization.
+    assert 0<max(before[30:33])<3*sum(before)/len(before)+2
+    click('#next')
+    assert before!=water()
+    click('#back')
+    assert before==water()
+    shot('west')
     click('#reset')
     click('[data-mode="media"]')
     p.set_input_files('#picker',fixtures/'frame.png')
     wait('320 × 180')
     change('#align-x',26)
     click('#lock')
-    assert p.is_disabled('#align-x') and p.is_disabled('#zoom')
+    assert p.is_disabled('#align-x') and p.is_disabled('#zoom') and p.is_disabled('#cropZoom')
     click('#bent')
     assert p.input_value('#align-x')=='26'
     p.select_option('#view','Split')
@@ -221,6 +333,11 @@ with sync_playwright() as pw:
     p.screenshot(path=out/'narrow.jpg',full_page=True)
     p.tap('#group')
     p.tap('[data-tab="3"]')
+    p.tap('#slide-rh')
+    assert float(p.input_value('#slide-rh'))==float(p.input_value('#in-rh'))!=70
+    p.select_option('#refraction','critical')
+    p.select_option('#cropZoom','16')
+    p.screenshot(path=out/'narrow-air.jpg',full_page=True)
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
     browser.close()
     assert not errors,errors

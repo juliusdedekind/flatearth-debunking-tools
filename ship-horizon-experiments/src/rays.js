@@ -162,7 +162,11 @@ export function fan(m, d, hz = horizon(m), step = 160, tol = 1.4e-7) {
         (error > tol * max(50, min(d / cos(mid.angle) ** 2, abs(r.h - l.h) / width)) ||
           abs(mid.hit - (l.hit + r.hit) / 2) > 0.12 ||
           l.turns !== r.turns))
-    if (split && width > tol * 0.25 && depth < 22 && rows.length < 7960) {
+    // At a critical level, even a tiny launch interval can span metres at
+    // the target. Resolve the transition through the waterline separately.
+    const contact = (l.hit < d) !== (r.hit < d) &&
+      (l.ok && r.ok ? abs(l.h - r.h) > 0.001 : hz.angle == null)
+    if ((contact || (split && width > tol * 0.25)) && depth < 34 && rows.length < 7960) {
       sub(l, mid, depth + 1)
       sub(mid, r, depth + 1)
     } else {
