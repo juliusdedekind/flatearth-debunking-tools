@@ -9,45 +9,37 @@ use the branch history, code and tests to establish what actually shipped.
 
 ## Current baseline
 
-Reviewed 2026-12-29 UTC on `main`. The checkout was fast-forwarded from
-`fa3cb2f` to `d82a89e` before committing the collaboration changes. Fetch to
+Reviewed 2026-12-29 UTC on `main` at base `cf77133`. Fetch to
 check for newer remote work. The [catalog](README.md#tools) lists 12 independent
 browser tools. The [build table](AGENTS.md#current-tools-and-commands)
 maps editable pages to tracked downloads, tests and shared assets.
 
 | Recent commits | Where to continue |
 | --- | --- |
+| `cf77133` | Added the developer handoff, session checklist, branch transfer steps and repository ignore rules. |
 | `d82a89e` | [Ship Horizon Lab](ship-horizon-experiments/README.md) added 64× crop zoom, seamless water and live refraction controls. |
 | `bc8a902` | [Sunlight & Shadow](crepuscular-rays/README.md#source-and-reproduction) added a standalone viewer and guided flight. The HTML packaging and video rendering steps are separate. |
 | `d7c87b7`, `fa3cb2f` | [Ship Horizon Lab](ship-horizon-experiments/README.md) added the Hope Cove recording via Git LFS and the offline comparison. Read the [parameter ledger](ship-horizon-experiments/HOPE_COVE.md#parameter-ledger) before changing the reconstruction. |
 | `9fd603b` | [Earth Orbit Lab](earth-orbit-lab/PLAN.md) completed all ten stages. Its [README](earth-orbit-lab/README.md) separates routine builds from reference data refreshes. |
 | `1f1af4b`, `bdc8692`, `f5a1a21` | [Launch Lab](rocket-orbit-app/PLAN.md) completed its ten stages and received exhaust and heat shimmer updates. The [verification notes](rocket-orbit-app/README.md#verification-and-device-support) cover device limits. |
 
-## Work in progress
+## Latest repository work
 
-### Gravity Lab · local only at review
+### Gravity Lab · complete
 
-Inside `gravity-lab/`, the original checkout had unstaged changes to
-`README.md`, `index.html`, `lab.css`, `lab.js`, `tools/test.cjs` and the generated
-`gravity-lab.html`. **`tools/browser.cjs` was untracked.** None of these edits
-is in `d82a89e`. The last committed Gravity Lab change was `ed8e02e`.
-A fresh clone at the baseline cannot resume this work until the owner shares
-a branch containing all seven files.
+2026-12-29 UTC on `main`, based on `cf77133`. The previously local
+[Newtonian-limit lesson](gravity-lab/README.md#follow-the-newtonian-limit)
+now includes animated and static derivations, replay, adjustable black hole
+demo speed and live clock, hover and pressure readouts. The changes affect
+`index.html`, `lab.css` and `lab.js` in `gravity-lab/`. The numerical model in
+`physics.js` is unchanged.
 
-- **Scope.** Animated and static Newtonian-limit derivations, replay,
-  black hole demo speed, clock, hover and pressure readouts, reduced motion
-  and narrow layouts. The underlying `physics.js` was unchanged.
-- **Checks on the local files.** From `gravity-lab/`, `node tools/test.cjs`
-  passed with Node.js 24.15.0. With Node Playwright 1.61.0 available,
-  `node tools/browser.cjs --chrome` passed offline on both the editable and
-  portable pages. In a temporary copy, `node tools/build.mjs` reproduced the
-  existing export byte for byte. The original files were left in place.
-- **Next action for the owner.** Check for a newer branch with
-  `git log --all -5 --oneline -- gravity-lab`. If still local, review the
-  seven paths together and preserve them in a separate authorized checkpoint.
-  Include the new browser test explicitly. Verify a clean rebuild with
-  `node tools/build.mjs`, repeat both checks and record the branch here.
-  Keep these changes separate from the repository setup work.
+In a temporary copy of `gravity-lab/`, `node tools/build.mjs` reproduced
+`gravity-lab.html` byte for byte. The expanded `node tools/test.cjs` checks
+passed with Node.js 24.15.0. The new `node tools/browser.cjs --chrome`
+suite passed offline on both pages with Node Playwright 1.61.0, including
+keyboard replay, narrow layouts and reduced motion. Other browser engines
+and physical touch devices remain unverified.
 
 ## Known limitations and follow-up
 
@@ -61,21 +53,6 @@ a branch containing all seven files.
 - Physical devices, other browser engines and assistive technology have
   coverage gaps. Check each tool's verification notes and record the actual
   devices and browsers exercised when changing its interface.
-
-## Latest repository work
-
-2026-12-29 · `main` based on `d82a89e` · collaboration setup. Added this
-handoff, the session checklist, developer setup and transfer steps, Launch
-Lab's missing command row and repository-wide ignore rules. The existing
-offline downloads, fixtures, lockfiles and LFS configuration stay in Git.
-No application code or exports changed as part of setup.
-
-The Celestial Motion Lab quick check passed all 14 tests. Launch Lab's
-`node --test tests/flight.test.js` passed all seven against its existing
-download. The Gravity Lab results above apply only to the local edits.
-Two temporary clones verified a round trip through a local Git remote,
-including the branch name, commit ID and fast-forward update. No hosted
-push or second account was involved.
 
 ## How to update this file
 

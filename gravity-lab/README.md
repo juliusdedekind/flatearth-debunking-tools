@@ -23,6 +23,30 @@ Switch views at any point during the experiments below. The camera choice leaves
 
 **Grid**, **Curvature** and **Tides** work independently. Only the grid is on when the lab opens. Overlay choices stay in place when switching presets. With reduced motion enabled, the rings start paused.
 
+## Follow the Newtonian limit
+
+**Animated** is the default in **From Einstein to Newton**. Start the black hole demonstration to bring the calculations into view. As each check turns green, the corresponding factors flip away with a brief flash. Reverse a slider to bring them back. **Static** keeps the full equations visible at the same settings. With reduced motion enabled, the expressions change instantly without flashes.
+
+Follow the numbered arrows and the matching lines of algebra beneath them. **Replay** repeats a completed sequence at the current probe settings. The intermediate equations stay visible for comparison. Static mode and reduced motion hide the replay controls.
+
+1. **From Einstein to Poisson.** Watch T₀₀ become ρc² and ½g₀₀T become ½ρc². Their difference halves the source term. In a weak, steady field, R₀₀ becomes ∇²Φ/c² to leading order. Both sides contain the same denominator c², leaving ∇²Φ = 4πGρ at this order.
+2. **From Poisson to Newton.** Slow motion selects the leading term of the geodesic equation. Once the field is also weak, Γⁱ₀₀ becomes ∂ᵢΦ/c² to leading order. The c² factors cancel, giving **a** = −∇Φ. Integrating Poisson’s equation over a sphere enclosing the mass cancels a common 4π and gives the inward force magnitude GMm/r².
+
+For **Black hole**, **Demo speed** starts at ¼× (11.2 seconds). At the default settings, watch the gravity factors flip away around 5.8 seconds and the motion factor around 9.1 seconds. Each flip takes 1.68 seconds. Select ½× (5.6 seconds) or 1× (the original 2.8 seconds) before or during playback. The speed changes how long each step takes. It leaves the path, checks and predictions unchanged. Other presets and manual adjustments keep their original timing. The speed control is hidden when reduced motion is enabled.
+
+| Condition | What changes in Animated mode |
+| --- | --- |
+| Weak field, GM/(rc²) < 0.001 | The Poisson equation appears. The gravity factor in the clock rate and its reciprocal in the hover acceleration approach 1 and drop out. |
+| Slow motion, (v/c)² < 0.001 | The motion factor in the clock rate drops out. The required acceleration to hover stays the same. |
+| Both conditions hold | The clock rate simplifies to approximately 1. The final step shows Newton’s force law for the spherical exterior. |
+| Zero pressure in the separate fluid sample | The multiplier 1 + 3w equals 1. The first nonzero pressure setting restores it, with 3w = 1/300. |
+
+The checks use unrounded values. They illustrate small expansion parameters, so the actual error depends on the quantity measured. The ≈ sign marks a simplification that drops a nonzero correction. The numerical results always include the corrections. Select **Show derivation** to see the full calculations on narrow screens.
+
+To check the starting values, choose **Black hole** and **Reset**. At three Schwarzschild radii and v = 0.35c, the clock rate is √[(2/3)(1 − 0.35²)] ≈ 0.764853. The hover acceleration is √(3/2) times the Newtonian prediction, about 22.47% higher. Set speed to zero first. Only the motion factor should disappear. The gravitational correction remains until you move beyond 500 Schwarzschild radii.
+
+The probe checks determine when to illustrate these steps. Moving the probe leaves the source unchanged. The local model sets Λ to zero from the outset. Slow matter and negligible pressure are assumptions in the source derivation. The exterior of a black hole can be weak at the probe even though the source is highly relativistic. The crossed-out factors cancel by algebra at the order shown.
+
 ## Edit or host the app
 
 | File | Purpose |
@@ -38,10 +62,13 @@ Switch views at any point during the experiments below. The camera choice leaves
 | `gravity-lab.html` | Portable single-file build |
 | `tools/build.mjs` | Optional utility to rebuild the portable copy |
 | `tools/test.cjs` | Optional calculation and asset checks |
+| `tools/browser.cjs` | Optional offline interaction checks with Playwright |
 
 Edit the main files and reload `index.html`. For static hosting, serve the folder with `index.html` as the entry point. Keep `gravity-lab.html` alongside it for the Field guide download.
 
 If you have Node.js 18 or newer, run `node tools/build.mjs` after editing to refresh the standalone copy. Run `node tools/test.cjs` to check the project. Both utilities use only built-in Node.js modules. Neither utility is needed to run the app.
+
+For optional browser checks, make the Node.js `playwright` package available (for example, `npm install --no-save --package-lock=false playwright`). Run `node tools/browser.cjs --chrome` with installed Chrome, or install Chromium with `npx playwright install chromium` and run `node tools/browser.cjs`. Setup may require a download. The checks open both local pages with the network disabled and cover the equation modes, substitution order, keyboard replay, controls, narrow layout and reduced motion.
 
 To regenerate `probe-maps.js` from the two JPEGs in `../flat-earth-moon-face/assets/`, run `node tools/build.mjs --refresh-maps` from this folder. The normal build uses the local embedded copies.
 

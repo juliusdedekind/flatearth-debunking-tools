@@ -108,26 +108,110 @@
 <div class="row ends"><span id="dragRate"></span><span>500 Hz</span></div>
 </div>
 </div>
+<div id="demoSpeed">
+<label for="playbackRate">Demo speed</label>
+<select id="playbackRate">
+<option value="0.25" selected>¼× · 11.2 s</option>
+<option value="0.5">½× · 5.6 s</option>
+<option value="1">1× · 2.8 s</option>
+</select>
+</div>
 <button id="limitBtn" class="primary"><svg class="icon"><use href="#play"/></svg><span>Approach Newtonian limit</span></button>
 </section>
 </div>
 <section class="panel equations" aria-labelledby="eqHead">
-<div class="row eqHead"><h2 id="eqHead">From Einstein to Newton</h2><button id="stepsBtn" class="quiet" aria-controls="steps" aria-expanded="false"><span>Show derivation</span> <svg class="icon"><use href="#down"/></svg></button></div>
+<div class="row eqHead">
+<h2 id="eqHead">From Einstein to Newton</h2>
+<div class="viewSwitch" role="group" aria-label="Equation display">
+<button id="animatedBtn" aria-pressed="true">Animated</button>
+<button id="staticBtn" aria-pressed="false">Static</button>
+</div>
+<button id="stepsBtn" class="quiet" aria-controls="steps" aria-expanded="false"><span>Show derivation</span> <svg class="icon"><use href="#down"/></svg></button>
+</div>
 <div class="mathRow" id="eqPath">
 <div class="part" id="part0"><div class="eqLabel">Einstein field equation</div>
-<div class="math" aria-label="Einstein tensor plus lambda times the metric equals eight pi G over c to the fourth times the stress energy tensor"><i>G</i><sub>μν</sub> + Λ<i>g</i><sub>μν</sub> = <span class="frac"><span>8π<i>G</i></span><span><i>c</i><sup>4</sup></span></span> <i>T</i><sub>μν</sub></div></div>
-<div class="flow" aria-hidden="true"><svg viewBox="0 0 64 20"><path d="M1 10H61M54 3l7 7-7 7"/></svg></div>
-<div class="part" id="part1"><div class="eqLabel">Poisson equation</div>
-<div class="math">∇²Φ = 4π<i>Gρ</i></div></div>
-<div class="flow" aria-hidden="true"><svg viewBox="0 0 64 20"><path d="M1 10H61M54 3l7 7-7 7"/></svg></div>
-<div class="part" id="part2"><div class="eqLabel">Newton’s law</div>
-<div class="math"><i>F</i> = <span class="frac"><span><i>GMm</i></span><span><i>r</i>²</span></span></div></div>
+<div class="math" role="math" aria-label="Einstein tensor plus lambda times the metric equals eight pi G over c to the fourth times the stress energy tensor"><i>G</i><sub>μν</sub> + Λ<i>g</i><sub>μν</sub> = <span class="frac"><span>8π<i>G</i></span><span><i>c</i><sup>4</sup></span></span> <i>T</i><sub>μν</sub></div></div>
+<div class="flow" aria-hidden="true"><span>1</span><svg viewBox="0 0 64 20"><path d="M1 10H61M54 3l7 7-7 7"/></svg></div>
+<section class="reduction" id="fieldSteps" aria-labelledby="weakCheck">
+<div class="stepHead">
+<h3 id="weakCheck" class="condition"></h3>
+<button type="button" class="replay" aria-label="Replay the steps to Poisson’s equation"><svg class="icon" aria-hidden="true"><use href="#reset"/></svg>Replay</button>
 </div>
-<div class="conditions">
-<div id="weakCheck" class="condition"></div><div id="slowCheck" class="condition"></div>
+<p>Set Λ = 0 and substitute the trace into the 00 component. For slow matter with negligible pressure, T₀₀ ≈ ρc² and T ≈ −ρc².</p>
+<div class="algebra" role="math" aria-label="R zero zero equals eight pi G over c to the fourth times T zero zero minus half the metric component g zero zero times the trace T.">
+R₀₀ = <span class="frac"><span>8πG</span><span>c⁴</span></span>
+(<span data-step="1">T₀₀</span> − <span data-step="2">½g₀₀T</span>)
+</div>
+<div class="algebra" role="math" aria-label="Taking g zero zero approximately minus one gives rho c squared minus half rho c squared. This yields four pi G rho over c squared.">
+≈ <span class="frac"><span>8πG</span><span>c⁴</span></span>
+(<span class="swap"><span aria-hidden="true" data-step="1">T₀₀</span><span class="substitute" data-step="1">ρc²</span></span> −
+<span class="swap"><span aria-hidden="true" data-step="2">½g₀₀T</span><span class="substitute" data-step="2">½ρc²</span></span>) <span class="substitute" data-step="3">= <span class="frac"><span>4πGρ</span><span>c²</span></span></span>
+</div>
+<p>In a weak, steady field, g₀₀ ≈ −(1 + 2Φ/c²). Use −1 in the source and R₀₀ ≈ ∇²Φ/c² for curvature. Cancel c² on both sides.</p>
+<div class="algebra" role="math" aria-label="Laplacian of Phi over c squared is approximately four pi G rho over c squared. Cancel c squared on both sides for Poisson’s equation.">
+<span class="swap"><span aria-hidden="true" data-step="3">R₀₀</span><span class="frac substitute" data-step="3"><span>∇²Φ</span><span><span class="cancel" data-step="4">c²</span></span></span></span>
+≈ <span class="frac"><span>4πGρ</span><span><span class="cancel" data-step="4">c²</span></span></span>
+<span class="substitute" data-step="5"><span class="implies">⇒</span> ∇²Φ = 4πGρ</span>
+</div>
+</section>
+<div class="part" id="part1">
+<div id="sourceStep"><div class="eqLabel">Source approximation</div>
+<div class="math" role="math" aria-label="R zero zero is approximately four pi G rho over c squared">R<sub>00</sub> ≈ <span class="frac"><span>4π<i>Gρ</i></span><span><i>c</i>²</span></span></div></div>
+<div id="poissonStep" hidden><div class="eqLabel">Poisson equation</div>
+<div class="math" role="math" aria-label="Laplacian of Phi equals four pi G rho">∇²Φ = 4π<i>Gρ</i></div></div>
+</div>
+<div class="flow" aria-hidden="true"><span>2</span><svg viewBox="0 0 64 20"><path d="M1 10H61M54 3l7 7-7 7"/></svg></div>
+<section class="reduction" id="forceSteps" aria-labelledby="slowCheck">
+<div class="stepHead">
+<h3 id="slowCheck" class="condition"></h3>
+<button type="button" class="replay" aria-label="Replay the steps to Newton’s law"><svg class="icon" aria-hidden="true"><use href="#reset"/></svg>Replay</button>
+</div>
+<p>For a slow probe, keep the leading term in the geodesic equation. In a weak field, Γⁱ₀₀ ≈ ∂ᵢΦ/c².</p>
+<div class="algebra" role="math" aria-label="For slow motion the acceleration in direction i is approximately minus c squared times gamma i zero zero. In a weak field substitute the derivative of Phi over c squared.">
+<span data-speed-term>d²xⁱ/dt² ≈ −c²<span data-step="1">Γⁱ₀₀</span></span>
+≈ −<span class="cancel" data-step="2">c²</span><span class="swap"><span aria-hidden="true" data-step="1">Γⁱ₀₀</span><span class="frac substitute" data-step="1"><span>∂ᵢΦ</span><span><span class="cancel" data-step="2">c²</span></span></span></span>
+</div>
+<div class="algebra" role="math" aria-label="The acceleration in direction i is approximately minus the derivative of Phi, giving Newtonian acceleration minus the gradient of Phi.">
+<span data-step="3">aⁱ ≈ −∂ᵢΦ</span> <span class="substitute" data-step="3"><span class="implies">⇒</span> <b>a</b> = −∇Φ</span>
+</div>
+<p>Integrate Poisson’s equation around a spherical mass M. Outside, Φ = −GM/r. For a probe of mass m, the inward force has magnitude F = m|<b>a</b>|.</p>
+<div class="algebra exterior" role="math" aria-label="Four pi r squared times the radial derivative of Phi equals four pi G M. Cancel four pi and divide by r squared. The force magnitude is m times the radial derivative, or G M m over r squared.">
+<span><span class="cancel" data-step="4">4π</span>r² <span class="frac"><span>dΦ</span><span>dr</span></span> = <span class="cancel" data-step="4">4π</span>GM</span>
+<span class="substitute" data-step="5"><span class="implies">⇒</span> F = m<span class="frac"><span>dΦ</span><span>dr</span></span> = <span class="frac"><span>GMm</span><span>r²</span></span></span>
+</div>
+</section>
+<div class="part" id="part2">
+<div id="potentialStep"><div class="eqLabel">Newtonian reference</div>
+<div class="math" role="math" aria-label="Acceleration equals minus the gradient of Phi"><b>a</b> = −∇Φ</div></div>
+<div id="forceStep" hidden><div class="eqLabel">Newton’s law</div>
+<div class="math" role="math" aria-label="Force equals G M m over r squared"><i>F</i> = <span class="frac"><span><i>GMm</i></span><span><i>r</i>²</span></span></div></div>
+</div>
+</div>
 <p id="status" aria-live="polite"></p>
+<div class="calculations">
+<section>
+<h3>Probe clock rate</h3>
+<div class="expression" id="clockEquation" role="math">
+<span>dτ/dt <span id="clockSign">=</span></span>
+<span class="term gravity" id="clockGravity">√<span class="radicand">1 − 2<i>GM</i>/(<i>rc</i>²)</span></span>
+<span class="term motion" id="clockMotion">√<span class="radicand">1 − (<i>v</i>/<i>c</i>)²</span></span>
+<span class="term" id="clockUnit" hidden>1</span>
+</div>
+<div class="substitution"><span class="working" id="clockFactors"></span> <span id="clockRate"></span> <span id="combinedLag"></span></div>
+<div class="corrections"><span class="gravity">Gravity alone <span id="fieldLag"></span></span><span class="motion">Motion alone <span id="motionLag"></span></span></div>
+</section>
+<section>
+<h3>Hover acceleration</h3>
+<div class="expression" id="hoverEquation" role="math">
+<span><i>a</i><sub>hover</sub> <span id="hoverSign">=</span> <span class="frac"><span><i>GM</i></span><span><i>r</i>²</span></span></span>
+<span class="term gravity" id="hoverGravity"> × <span class="frac"><span>1</span><span>√<span class="radicand">1 − 2<i>GM</i>/(<i>rc</i>²)</span></span></span></span>
+</div>
+<div class="substitution"><span class="working" id="hoverFactors"></span> <span id="hoverRate"></span></div>
+<div class="corrections"><span class="gravity" id="hoverCorrection"></span></div>
+</section>
 </div>
 <div id="steps" hidden>
+<p class="readingKey">The numbered arrows show when each approximation applies at the probe. The source stays fixed. Crossed-out factors cancel by algebra. In the clock and hover equations, the colored factors approach 1. Animated mode drops the gravity factor when GM/(rc²) &lt; 0.001 and the motion factor when (v/c)² &lt; 0.001. The numbers keep both effects. Multiply the two clock rates to combine them. Hovering means holding a fixed radius, so only gravity affects the required acceleration.</p>
 <div class="notes">
 <article>
 <h3>Start with the source</h3>
@@ -156,7 +240,11 @@
 <article class="experiment">
 <h3>What if pressure matters?</h3>
 <p>In a perfect fluid’s local rest frame, pressure contributes in all three spatial directions. Set ρ to the energy density divided by c². The exact time component in that frame is</p>
-<div class="formula">R<sub>0̂0̂</sub> = <span class="frac"><span>4πGρ</span><span>c²</span></span> (1 + 3<i>w</i>), &nbsp; <i>w</i> = p/(ρc²).</div>
+<div class="formula pressureLaw">
+<span class="expression" id="pressureEquation" role="math"><span>R<sub>0̂0̂</sub> = <span class="frac"><span>4πGρ</span><span>c²</span></span></span><span class="term gravity" id="pressureFactor">(1 + 3<i>w</i>)</span></span>
+<span><i>w</i> = p/(ρc²)</span>
+</div>
+<div class="substitution" id="pressureNumbers"><span id="pressureFactors"></span> <span id="pressureResult"></span></div>
 <div class="control"><div class="row"><label for="density">Mass density <em>ρ</em></label><output id="rhoNow" for="density"></output></div><input id="density" type="range" min="-900" max="1800" step="1" value="300"><div class="row ends"><span>10<sup>−9</sup> kg/m³</span><span>10<sup>18</sup> kg/m³</span></div></div>
 <div class="control"><div class="row"><label for="pressure">Pressure ratio <em>w</em></label><output id="pNow" for="pressure"></output></div>
 <input id="pressure" type="range" min="0" max="300" step="1" value="0"><div class="row ends"><span>Cold matter</span><span>Radiation (⅓)</span></div></div>

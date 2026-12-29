@@ -108,10 +108,17 @@ input:hover::-webkit-slider-thumb,input:active::-webkit-slider-thumb{box-shadow:
 .primary{width:100%;min-height:47px;border-radius:10px;font-weight:600;font-size:.974rem;letter-spacing:-.015em;background:var(--violet);color:#18112d;gap:9px}
 .primary:hover{background:#c9b9ff}.primary .icon{width:17px;height:17px;stroke-width:2.3}
 .emptyText{font-size:1rem;line-height:1.65;color:var(--muted)}.emptyText h3{color:white;margin-bottom:6px;font-weight:520}
+#demoSpeed{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.92rem;color:#ebedf8}
+#playbackRate{font:inherit;font-variant-numeric:tabular-nums;min-height:38px;padding:0 10px;border:1px solid #42455d;border-radius:9px;color:#d7caff;background:#191a2a;cursor:pointer}
+#playbackRate:hover{border-color:var(--violet)}
+@media(pointer:coarse){#playbackRate{min-height:44px}}
 .equations{margin-top:var(--gap);padding:0 clamp(20px,2.16vw,33px)}
-.eqHead{padding-top:18px;gap:6px}
+.eqHead{padding-top:18px;gap:8px 22px;flex-wrap:wrap}
+.eqHead h2{margin-right:auto}
+.eqHead .viewSwitch button{min-height:34px}
 #stepsBtn{color:#c3affe;gap:6px}#stepsBtn .icon{transition:transform .2s}#stepsBtn:hover{color:#dfd5ff}#stepsBtn[aria-expanded=true] .icon{transform:rotate(180deg)}
-.mathRow{display:grid;grid-template-columns:1.34fr .32fr 1fr .32fr .85fr;align-items:center;padding:17px 0 20px}
+.mathRow{display:grid;grid-template-columns:1.34fr .32fr .255fr .745fr .32fr .85fr;align-items:center;padding-top:17px;row-gap:18px}
+#part1{grid-column:3/5}
 .part{text-align:center;color:#b3bbd1;transition:color .2s}
 .eqLabel{font-size:.914rem;color:#a7aec2;margin-bottom:7px;font-weight:450}
 .math,.formula{font-family:"Cambria Math",Cambria,"Times New Roman",serif}
@@ -121,15 +128,70 @@ input:hover::-webkit-slider-thumb,input:active::-webkit-slider-thumb{box-shadow:
 .frac>span{padding:.06em .14em}.frac>span:first-child{border-bottom:1.4px solid}
 .part.current{color:#d3c3ff}.part.current .eqLabel{color:#c2acff}.part.done{color:#e3e5ee}
 #part2.current,#part2.current .eqLabel{color:var(--mint)}
-.flow{color:#555d76;display:flex;align-items:center;justify-content:center;padding-top:26px}
+.flow{color:#929bb8;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px}
+.flow span,.reduction h3:before{display:inline-grid;place-items:center;border:1px solid currentColor;border-radius:50%;width:21px;height:21px;font-size:.76rem;font-weight:600;line-height:1}
 .flow svg{width:100%;max-width:68px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.flow.lit{color:#b19bf9}.flow.lit:last-of-type{color:var(--mint)}
-.conditions{border-top:1px solid var(--stroke);min-height:62px;display:flex;align-items:center;gap:clamp(18px,2vw,32px);font-size:.889rem;padding:14px 0;line-height:1.45}
-.condition{display:flex;align-items:center;gap:7px;white-space:nowrap;color:#d1d4e1}
+.flow.lit{color:var(--violet)}.flow.lit:has(+#forceSteps){color:var(--mint)}
+.reduction{grid-row:2;align-self:stretch;text-align:center;min-width:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;border-top:1px solid var(--stroke);padding:16px 12px 13px;--accent:#cbb8ff}
+#fieldSteps{grid-column:1/4}
+#forceSteps{grid-column:4/7;--accent:var(--mint);border-left:1px solid var(--stroke)}
+.stepHead{display:flex;align-items:center;width:100%;justify-content:space-between;gap:5px}
+.reduction h3:before{content:"1";color:var(--accent);margin-right:3px}
+#forceSteps h3:before{content:"2"}
+.replay{visibility:hidden;min-height:34px;font-size:.81rem;gap:5px;color:var(--accent);padding:0 4px;border-radius:6px}
+.replay .icon{width:15px;height:15px}
+.replay:hover{background:#ffffff0d;color:white}
+@media(prefers-reduced-motion:no-preference){
+ .equations:has(#animatedBtn[aria-pressed=true]) .ready .replay{visibility:visible}
+}
+.condition{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 7px;color:#e3e7f5;font-size:.93rem;font-weight:550;line-height:1.45}
+.condition .dim{font-size:.85rem;font-weight:400;margin-left:6px;white-space:nowrap}
+.reduction p{color:#bdc5d9;font-size:.9rem;line-height:1.45;max-width:55ch;margin:9px 0 4px;text-wrap:pretty}
+.algebra{font:clamp(1.06rem,1.45vw,1.28rem)/1.5 "Cambria Math",Cambria,serif;min-height:2.32em;display:flex;gap:.23em;flex-wrap:wrap;justify-content:center;align-items:center;color:#ccd2e4}
+.algebra .frac{margin-top:0;font-size:.9em}
+.algebra .implies{margin:0 .18em;color:#a6aec3}
+.algebra [data-step]:not(.frac),.algebra [data-speed-term]{display:inline-block;white-space:nowrap}
+.swap{display:inline-grid;place-items:center}
+.swap>*{grid-area:1/1}
+.swap>[aria-hidden]{opacity:0}
+.reduction.ready [data-step],.reduction.slow [data-speed-term]{color:var(--accent)}
+.ready .cancel{background:linear-gradient(-28deg,transparent 46%,currentColor 47% 52%,transparent 53%) left center/100% 100% no-repeat;opacity:.72}
 .signal{width:17px;height:17px;display:inline-flex;align-items:center;justify-content:center;color:var(--amber);background:#e79d4520;border:1px solid #e79d454d;border-radius:50%;line-height:1;font-size:.72rem;font-weight:600}
 .signal.pass{background:#70dfc61a;border-color:#70dfc659;color:var(--mint)}
 .signal .icon{width:13px;height:13px;stroke-width:2.4}.dim{color:var(--muted);font-variant-numeric:tabular-nums}
-#status{margin-left:auto;color:#c3c8d9;text-align:right;text-wrap:pretty}
+#status{color:#c3c8d9;text-align:center;text-wrap:pretty;padding:12px 0;border-top:1px solid var(--stroke);font-size:.889rem;line-height:1.45}
+.calculations{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--stroke);padding:20px 0;text-align:center}
+.calculations section{container-type:inline-size;min-width:0;padding:0 10px}
+.calculations section+section{border-left:1px solid var(--stroke)}
+.calculations h3{font-size:.94rem;color:#d3d8e7;font-weight:520}
+.expression{display:flex;align-items:center;justify-content:center;font:clamp(1.16rem,1.7vw,1.55rem)/1.5 "Cambria Math",Cambria,serif;white-space:nowrap}
+.expression sub{font-size:.62em}
+.calculations .expression{min-height:3.15em}
+.term{display:inline-block;flex:none;overflow:hidden;line-height:2.6;text-indent:.28em;vertical-align:middle}
+.term .frac{text-indent:0}
+.term .frac>span:last-child{padding-top:.22em}
+.term[aria-hidden=true]{width:0;visibility:hidden}
+.radicand{border-top:1px solid currentColor;padding:0 .08em}
+.gravity{color:#cbb8ff}
+.motion{color:var(--mint)}
+.substitution,.corrections{font-variant-numeric:tabular-nums;font-size:.895rem;line-height:1.65;text-align:center}
+.substitution sup,.corrections sup{font-size:.72em;line-height:0}
+.substitution .working{color:#bbc2d7}
+.substitution>span,.corrections>span{display:inline-block}
+#combinedLag{margin-left:.9em;color:#cdd2e1}
+.corrections{display:flex;align-items:baseline;justify-content:center;gap:2px 20px;flex-wrap:wrap;font-size:.825rem;margin-top:4px}
+.readingKey{font-size:.94rem;line-height:1.6;color:#c1c6d8;margin-top:19px}
+.formula.pressureLaw{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 1.2em;margin-bottom:6px}
+.pressureLaw .expression{font-size:inherit}
+#pressureNumbers{color:#c1c6d8}
+.experiment{container-type:inline-size}
+@container (max-width:410px){
+ .equations:has(#steps[hidden]) .working{display:none}
+}
+@container (max-width:360px){
+ .formula.pressureLaw{flex-direction:column}
+ #pressureNumbers>span{display:block}
+}
 .foot{gap:15px;color:var(--sub);font-size:.805rem;padding:10px 1px 21px;line-height:1.5}.foot .quiet{white-space:nowrap;font-size:.84rem}.foot .icon{width:16px;height:16px}
 #steps{border-top:1px solid var(--stroke)}
 .notes{display:grid;grid-template-columns:1fr 1fr;column-gap:6%;padding:12px 0 20px}
@@ -150,7 +212,6 @@ body:has(dialog[open]){overflow:hidden}
 @media(min-width:1600px){.head{height:80px}}
 @media(max-width:1120px){
  .shell{width:94%}.stage{grid-template-columns:minmax(0,1.57fr) minmax(340px,1fr)}.preset{min-height:62px;font-size:.88rem;gap:4px}.preset canvas{width:39px}.desktop{display:none}.readout{padding-left:16px}
- .conditions{flex-wrap:wrap;justify-content:center;gap:10px 30px}#status{width:100%;text-align:center}
  .controls{padding:20px}.metric{font-size:.858rem}.titleBlock p{max-width:160px}
 }
 @media(max-width:950px){
@@ -159,8 +220,12 @@ body:has(dialog[open]){overflow:hidden}
  #results{padding:16px 0;min-height:90px}.readout{padding-left:0;align-items:center;gap:5px}.value{font-size:1.09rem}.value small{display:block;margin-top:4px;text-align:center;font-size:.78rem}
  .metric i{display:none}.metric{font-size:.8rem}.metric .icon{display:none}.time{font-size:.81rem;gap:5px}.glass{font-size:.82rem}
  .controls{padding:18px;gap:15px}.control label,output{font-size:.91rem}.ends{font-size:.77rem}.primary{font-size:.91rem}
- .sliders{gap:12px}.eqLabel{font-size:.86rem}.mathRow{grid-template-columns:1.5fr .24fr 1fr .24fr .9fr}.math{font-size:1.38rem}
+ .sliders{gap:12px}.eqLabel{font-size:.86rem}.mathRow{grid-template-columns:1.5fr .24fr .2fr .8fr .24fr .9fr}.math{font-size:1.38rem}
  .notes{column-gap:4%}
+}
+@media(min-width:761px) and (max-width:950px),(max-width:535px){
+ .condition{justify-content:flex-start}
+ .condition .dim{flex-basis:100%;margin:0}
 }
 @media(max-width:760px){
  .shell{width:93%}.head{height:60px}h1{font-size:1.26rem}.brand{gap:8px}.brand svg{width:34px}.actions{gap:15px}.actions .quiet{font-size:.85rem;gap:6px}.actions .icon{width:18px}
@@ -171,25 +236,42 @@ body:has(dialog[open]){overflow:hidden}
  .controls{gap:16px;padding:19px 21px}.controls h2,h2{font-size:1.12rem}.control label,output{font-size:.954rem}.ends{font-size:.794rem}
  .sliders{gap:15px}.equations{padding:0 18px}.eqHead{padding-top:14px}#stepsBtn{font-size:.85rem;gap:2px}
  .mathRow{display:flex;flex-direction:column;gap:5px;align-items:center;padding:19px 0}
- .part{display:flex;align-items:center;width:100%;justify-content:space-between;gap:6px}.eqLabel{margin:0;max-width:36%;text-align:left}
- .math{font-size:1.42rem;line-height:2.25;width:60%}.flow{padding:0;align-self:flex-end;width:60%;height:18px}.flow svg{width:25px;transform:rotate(90deg);stroke-width:2.8}
- .conditions{gap:13px 25px;font-size:.855rem}
+ .part,.part>div[id]{display:flex;align-items:center;width:100%;justify-content:space-between;gap:6px}.eqLabel{margin:0;max-width:36%;text-align:left}
+ .eqHead{gap:8px 12px}
+ .calculations{grid-template-columns:1fr;padding:15px 0;gap:14px}
+ .calculations section{padding:0}
+ .calculations section+section{border-left:0;border-top:1px solid var(--stroke);padding-top:14px}
+ .calculations .expression{font-size:clamp(.96rem,5vw,1.4rem);min-height:2.95em}
+ .substitution{font-size:.846rem}
+ .corrections{font-size:.8rem;column-gap:12px}
+ .math{font-size:1.42rem;line-height:2.25;width:60%}
+ .flow{height:24px}.flow svg{width:25px;transform:rotate(90deg);stroke-width:2.8}.flow span{display:none}
+ .reduction{padding:12px 0;width:100%;border-bottom:1px solid var(--stroke)}
+ #forceSteps{border-left:0}
+ .reduction p{font-size:.83rem}
+ .algebra{font-size:clamp(.95rem,4.75vw,1.18rem)}
+ #status{font-size:.855rem}
  .foot{align-items:flex-start}.foot span{margin-top:8px;max-width:61%}
  .notes{display:block}.notes article+article{border-top:1px solid var(--stroke)}.formula{font-size:1.25rem}
+}
+@media(max-width:610px){
+ .eqHead h2{flex:1 0 100%}
+ .eqHead .viewSwitch button{padding:0 9px;font-size:.82rem}
+ .eqHead .viewSwitch button,#stepsBtn{min-height:40px}
 }
 @media(max-width:535px){
  .shell{width:93.5%}.preset{font-size:.795rem;white-space:normal;line-height:1.17;gap:3px;padding:0 4px;letter-spacing:-.01em}.preset canvas{width:34px}
  .time{font-size:.81rem}.time .icon{width:17px}.badge{font-size:.755rem;gap:6px}.titleBlock h2{font-size:1.34rem}.titleBlock p{font-size:.8rem}
  .value{font-size:1.09rem}.metric{font-size:.785rem}.value small{display:block;margin-top:2px}.readout{gap:6px}.controls{padding:17px 18px}.control label,output{font-size:.92rem}
- .eqHead{align-items:center}.eqHead h2{font-size:1.025rem;max-width:59%;line-height:1.3}
+ .eqHead h2{font-size:1.025rem;line-height:1.3}
  #stepsBtn{font-size:.805rem}.equations{padding:0 15px}.math{font-size:clamp(1.02rem,4.85vw,1.32rem);width:63%}.flow{width:63%}.eqLabel{font-size:.826rem}
- .condition{gap:6px;display:grid;grid-template-columns:17px auto}.dim{grid-column:2;font-size:.808rem}.conditions{justify-content:space-around;gap:10px}
  #helpText{padding:20px}.dialogHead{padding:15px 20px}.foot{flex-wrap:wrap;gap:0 6px}.foot span{max-width:none}
 }
 @media(max-width:380px){
  .preset{flex-direction:column;gap:0;min-height:59px;font-size:.76rem;padding:1px 0 6px}.preset canvas{width:33px}.actions{gap:9px}.brand{gap:5px}.actions .quiet{font-size:.79rem}
  .titleBlock p{max-width:160px}.metric{font-size:.75rem}.value{font-size:1rem}.time{font-size:.76rem}.glass{padding:0 7px}.controls{padding:16px 14px}.control label,output{font-size:.85rem}
- .eqHead h2{max-width:49%}.math{font-size:4.75vw}.eqLabel{font-size:.794rem}.equations{padding:0 12px}.condition{font-size:.806rem}.dim{font-size:.75rem}
+ .math{font-size:4.75vw}.eqLabel{font-size:.794rem}.equations{padding:0 12px}.condition{font-size:.806rem}.dim{font-size:.75rem}
+ .eqHead .viewSwitch button{padding:0 6px;font-size:.78rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .fluidData{margin-top:18px}
@@ -355,26 +437,110 @@ body:has(dialog[open]){overflow:hidden}
 <div class="row ends"><span id="dragRate"></span><span>500 Hz</span></div>
 </div>
 </div>
+<div id="demoSpeed">
+<label for="playbackRate">Demo speed</label>
+<select id="playbackRate">
+<option value="0.25" selected>¼× · 11.2 s</option>
+<option value="0.5">½× · 5.6 s</option>
+<option value="1">1× · 2.8 s</option>
+</select>
+</div>
 <button id="limitBtn" class="primary"><svg class="icon"><use href="#play"/></svg><span>Approach Newtonian limit</span></button>
 </section>
 </div>
 <section class="panel equations" aria-labelledby="eqHead">
-<div class="row eqHead"><h2 id="eqHead">From Einstein to Newton</h2><button id="stepsBtn" class="quiet" aria-controls="steps" aria-expanded="false"><span>Show derivation</span> <svg class="icon"><use href="#down"/></svg></button></div>
+<div class="row eqHead">
+<h2 id="eqHead">From Einstein to Newton</h2>
+<div class="viewSwitch" role="group" aria-label="Equation display">
+<button id="animatedBtn" aria-pressed="true">Animated</button>
+<button id="staticBtn" aria-pressed="false">Static</button>
+</div>
+<button id="stepsBtn" class="quiet" aria-controls="steps" aria-expanded="false"><span>Show derivation</span> <svg class="icon"><use href="#down"/></svg></button>
+</div>
 <div class="mathRow" id="eqPath">
 <div class="part" id="part0"><div class="eqLabel">Einstein field equation</div>
-<div class="math" aria-label="Einstein tensor plus lambda times the metric equals eight pi G over c to the fourth times the stress energy tensor"><i>G</i><sub>μν</sub> + Λ<i>g</i><sub>μν</sub> = <span class="frac"><span>8π<i>G</i></span><span><i>c</i><sup>4</sup></span></span> <i>T</i><sub>μν</sub></div></div>
-<div class="flow" aria-hidden="true"><svg viewBox="0 0 64 20"><path d="M1 10H61M54 3l7 7-7 7"/></svg></div>
-<div class="part" id="part1"><div class="eqLabel">Poisson equation</div>
-<div class="math">∇²Φ = 4π<i>Gρ</i></div></div>
-<div class="flow" aria-hidden="true"><svg viewBox="0 0 64 20"><path d="M1 10H61M54 3l7 7-7 7"/></svg></div>
-<div class="part" id="part2"><div class="eqLabel">Newton’s law</div>
-<div class="math"><i>F</i> = <span class="frac"><span><i>GMm</i></span><span><i>r</i>²</span></span></div></div>
+<div class="math" role="math" aria-label="Einstein tensor plus lambda times the metric equals eight pi G over c to the fourth times the stress energy tensor"><i>G</i><sub>μν</sub> + Λ<i>g</i><sub>μν</sub> = <span class="frac"><span>8π<i>G</i></span><span><i>c</i><sup>4</sup></span></span> <i>T</i><sub>μν</sub></div></div>
+<div class="flow" aria-hidden="true"><span>1</span><svg viewBox="0 0 64 20"><path d="M1 10H61M54 3l7 7-7 7"/></svg></div>
+<section class="reduction" id="fieldSteps" aria-labelledby="weakCheck">
+<div class="stepHead">
+<h3 id="weakCheck" class="condition"></h3>
+<button type="button" class="replay" aria-label="Replay the steps to Poisson’s equation"><svg class="icon" aria-hidden="true"><use href="#reset"/></svg>Replay</button>
 </div>
-<div class="conditions">
-<div id="weakCheck" class="condition"></div><div id="slowCheck" class="condition"></div>
+<p>Set Λ = 0 and substitute the trace into the 00 component. For slow matter with negligible pressure, T₀₀ ≈ ρc² and T ≈ −ρc².</p>
+<div class="algebra" role="math" aria-label="R zero zero equals eight pi G over c to the fourth times T zero zero minus half the metric component g zero zero times the trace T.">
+R₀₀ = <span class="frac"><span>8πG</span><span>c⁴</span></span>
+(<span data-step="1">T₀₀</span> − <span data-step="2">½g₀₀T</span>)
+</div>
+<div class="algebra" role="math" aria-label="Taking g zero zero approximately minus one gives rho c squared minus half rho c squared. This yields four pi G rho over c squared.">
+≈ <span class="frac"><span>8πG</span><span>c⁴</span></span>
+(<span class="swap"><span aria-hidden="true" data-step="1">T₀₀</span><span class="substitute" data-step="1">ρc²</span></span> −
+<span class="swap"><span aria-hidden="true" data-step="2">½g₀₀T</span><span class="substitute" data-step="2">½ρc²</span></span>) <span class="substitute" data-step="3">= <span class="frac"><span>4πGρ</span><span>c²</span></span></span>
+</div>
+<p>In a weak, steady field, g₀₀ ≈ −(1 + 2Φ/c²). Use −1 in the source and R₀₀ ≈ ∇²Φ/c² for curvature. Cancel c² on both sides.</p>
+<div class="algebra" role="math" aria-label="Laplacian of Phi over c squared is approximately four pi G rho over c squared. Cancel c squared on both sides for Poisson’s equation.">
+<span class="swap"><span aria-hidden="true" data-step="3">R₀₀</span><span class="frac substitute" data-step="3"><span>∇²Φ</span><span><span class="cancel" data-step="4">c²</span></span></span></span>
+≈ <span class="frac"><span>4πGρ</span><span><span class="cancel" data-step="4">c²</span></span></span>
+<span class="substitute" data-step="5"><span class="implies">⇒</span> ∇²Φ = 4πGρ</span>
+</div>
+</section>
+<div class="part" id="part1">
+<div id="sourceStep"><div class="eqLabel">Source approximation</div>
+<div class="math" role="math" aria-label="R zero zero is approximately four pi G rho over c squared">R<sub>00</sub> ≈ <span class="frac"><span>4π<i>Gρ</i></span><span><i>c</i>²</span></span></div></div>
+<div id="poissonStep" hidden><div class="eqLabel">Poisson equation</div>
+<div class="math" role="math" aria-label="Laplacian of Phi equals four pi G rho">∇²Φ = 4π<i>Gρ</i></div></div>
+</div>
+<div class="flow" aria-hidden="true"><span>2</span><svg viewBox="0 0 64 20"><path d="M1 10H61M54 3l7 7-7 7"/></svg></div>
+<section class="reduction" id="forceSteps" aria-labelledby="slowCheck">
+<div class="stepHead">
+<h3 id="slowCheck" class="condition"></h3>
+<button type="button" class="replay" aria-label="Replay the steps to Newton’s law"><svg class="icon" aria-hidden="true"><use href="#reset"/></svg>Replay</button>
+</div>
+<p>For a slow probe, keep the leading term in the geodesic equation. In a weak field, Γⁱ₀₀ ≈ ∂ᵢΦ/c².</p>
+<div class="algebra" role="math" aria-label="For slow motion the acceleration in direction i is approximately minus c squared times gamma i zero zero. In a weak field substitute the derivative of Phi over c squared.">
+<span data-speed-term>d²xⁱ/dt² ≈ −c²<span data-step="1">Γⁱ₀₀</span></span>
+≈ −<span class="cancel" data-step="2">c²</span><span class="swap"><span aria-hidden="true" data-step="1">Γⁱ₀₀</span><span class="frac substitute" data-step="1"><span>∂ᵢΦ</span><span><span class="cancel" data-step="2">c²</span></span></span></span>
+</div>
+<div class="algebra" role="math" aria-label="The acceleration in direction i is approximately minus the derivative of Phi, giving Newtonian acceleration minus the gradient of Phi.">
+<span data-step="3">aⁱ ≈ −∂ᵢΦ</span> <span class="substitute" data-step="3"><span class="implies">⇒</span> <b>a</b> = −∇Φ</span>
+</div>
+<p>Integrate Poisson’s equation around a spherical mass M. Outside, Φ = −GM/r. For a probe of mass m, the inward force has magnitude F = m|<b>a</b>|.</p>
+<div class="algebra exterior" role="math" aria-label="Four pi r squared times the radial derivative of Phi equals four pi G M. Cancel four pi and divide by r squared. The force magnitude is m times the radial derivative, or G M m over r squared.">
+<span><span class="cancel" data-step="4">4π</span>r² <span class="frac"><span>dΦ</span><span>dr</span></span> = <span class="cancel" data-step="4">4π</span>GM</span>
+<span class="substitute" data-step="5"><span class="implies">⇒</span> F = m<span class="frac"><span>dΦ</span><span>dr</span></span> = <span class="frac"><span>GMm</span><span>r²</span></span></span>
+</div>
+</section>
+<div class="part" id="part2">
+<div id="potentialStep"><div class="eqLabel">Newtonian reference</div>
+<div class="math" role="math" aria-label="Acceleration equals minus the gradient of Phi"><b>a</b> = −∇Φ</div></div>
+<div id="forceStep" hidden><div class="eqLabel">Newton’s law</div>
+<div class="math" role="math" aria-label="Force equals G M m over r squared"><i>F</i> = <span class="frac"><span><i>GMm</i></span><span><i>r</i>²</span></span></div></div>
+</div>
+</div>
 <p id="status" aria-live="polite"></p>
+<div class="calculations">
+<section>
+<h3>Probe clock rate</h3>
+<div class="expression" id="clockEquation" role="math">
+<span>dτ/dt <span id="clockSign">=</span></span>
+<span class="term gravity" id="clockGravity">√<span class="radicand">1 − 2<i>GM</i>/(<i>rc</i>²)</span></span>
+<span class="term motion" id="clockMotion">√<span class="radicand">1 − (<i>v</i>/<i>c</i>)²</span></span>
+<span class="term" id="clockUnit" hidden>1</span>
+</div>
+<div class="substitution"><span class="working" id="clockFactors"></span> <span id="clockRate"></span> <span id="combinedLag"></span></div>
+<div class="corrections"><span class="gravity">Gravity alone <span id="fieldLag"></span></span><span class="motion">Motion alone <span id="motionLag"></span></span></div>
+</section>
+<section>
+<h3>Hover acceleration</h3>
+<div class="expression" id="hoverEquation" role="math">
+<span><i>a</i><sub>hover</sub> <span id="hoverSign">=</span> <span class="frac"><span><i>GM</i></span><span><i>r</i>²</span></span></span>
+<span class="term gravity" id="hoverGravity"> × <span class="frac"><span>1</span><span>√<span class="radicand">1 − 2<i>GM</i>/(<i>rc</i>²)</span></span></span></span>
+</div>
+<div class="substitution"><span class="working" id="hoverFactors"></span> <span id="hoverRate"></span></div>
+<div class="corrections"><span class="gravity" id="hoverCorrection"></span></div>
+</section>
 </div>
 <div id="steps" hidden>
+<p class="readingKey">The numbered arrows show when each approximation applies at the probe. The source stays fixed. Crossed-out factors cancel by algebra. In the clock and hover equations, the colored factors approach 1. Animated mode drops the gravity factor when GM/(rc²) &lt; 0.001 and the motion factor when (v/c)² &lt; 0.001. The numbers keep both effects. Multiply the two clock rates to combine them. Hovering means holding a fixed radius, so only gravity affects the required acceleration.</p>
 <div class="notes">
 <article>
 <h3>Start with the source</h3>
@@ -403,7 +569,11 @@ body:has(dialog[open]){overflow:hidden}
 <article class="experiment">
 <h3>What if pressure matters?</h3>
 <p>In a perfect fluid’s local rest frame, pressure contributes in all three spatial directions. Set ρ to the energy density divided by c². The exact time component in that frame is</p>
-<div class="formula">R<sub>0̂0̂</sub> = <span class="frac"><span>4πGρ</span><span>c²</span></span> (1 + 3<i>w</i>), &nbsp; <i>w</i> = p/(ρc²).</div>
+<div class="formula pressureLaw">
+<span class="expression" id="pressureEquation" role="math"><span>R<sub>0̂0̂</sub> = <span class="frac"><span>4πGρ</span><span>c²</span></span></span><span class="term gravity" id="pressureFactor">(1 + 3<i>w</i>)</span></span>
+<span><i>w</i> = p/(ρc²)</span>
+</div>
+<div class="substitution" id="pressureNumbers"><span id="pressureFactors"></span> <span id="pressureResult"></span></div>
 <div class="control"><div class="row"><label for="density">Mass density <em>ρ</em></label><output id="rhoNow" for="density"></output></div><input id="density" type="range" min="-900" max="1800" step="1" value="300"><div class="row ends"><span>10<sup>−9</sup> kg/m³</span><span>10<sup>18</sup> kg/m³</span></div></div>
 <div class="control"><div class="row"><label for="pressure">Pressure ratio <em>w</em></label><output id="pNow" for="pressure"></output></div>
 <input id="pressure" type="range" min="0" max="300" step="1" value="0"><div class="row ends"><span>Cold matter</span><span>Radiation (⅓)</span></div></div>
@@ -1041,7 +1211,7 @@ examples.forEach((src,i)=>{
 });
 previews();
 function pick(i){
- stop();state=initialState(i);saved=null;
+ stop();finishEffects();state=initialState(i);saved=null;
  presetList.forEach((btn,k)=>btn.setAttribute('aria-pressed',k===i?'true':'false'));
  $('pressure').value=0;$('density').value=300;pressureExperiment();update();
 }
@@ -1057,22 +1227,170 @@ function check(pass,topic,expr){
  return '<span class="signal '+(pass?'pass':'')+'" aria-label="'+(pass?'Condition met':'Condition unmet')+'">'+(pass?icon('check'):'!')+'</span>'+topic+' <span class="dim">'+expr+'</span>';
 }
 const stepsVisible=() => !$('steps').hidden;
-function lesson(s,x){
- const {weak,slow,src,u,gm}=x,empty=isVacuumExample(s);
+let animated=true;
+const demoRate=()=>state.index===0?Number($('playbackRate').value):1;
+const effects=new Map();
+const lastFlip=new WeakMap();
+function finishEffects(){
+ for(const effect of effects.values())effect.cancel();
+ effects.clear();
+}
+function flourish(el,frames,duration,delay=0,rate=animation?demoRate():1){
+ const effect=el.animate(frames,{duration,delay,fill:'backwards',easing:'ease-in-out'});
+ if(el.id!=='pressureFactor')effect.playbackRate=rate;
+ effects.set(el,effect);
+ effect.onfinish=effect.oncancel=()=>{
+  if(effects.get(el)===effect)effects.delete(el);
+ };
+}
+// The expression and its accessible name change on the same update as the
+// indicators. Only the departing factor lingers briefly for the visual effect.
+function showTerm(id,show,playEffect){
+ const el=$(id);
+ const wasVisible=el.getAttribute('aria-hidden')!=='true';
+ if(wasVisible===show)return false;
+ effects.get(el)?.cancel();
+ const animate=playEffect&&animated&&!reducedMotion.matches&&el.animate;
+ const width=animate&&!show?el.offsetWidth:0;
+ el.setAttribute('aria-hidden',!show);
+ if(!animate)return false;
+ if(show){
+  flourish(el,[{width:'0px',opacity:0,transform:'rotateX(75deg)'},{width:el.offsetWidth+'px',opacity:1,transform:'none'}],230);
+ }else if(width){
+  // A quick reversal must not cause a succession of flashes.
+  const now=performance.now();
+  if(now-(lastFlip.get(el)??-Infinity)<450)return false;
+  lastFlip.set(el,now);
+  const size=width+'px';
+  flourish(el,[
+   {visibility:'visible',width:size,opacity:1,transform:'perspective(340px) rotateX(0)'},
+   {visibility:'visible',width:size,opacity:1,textShadow:'0 0 9px currentColor',color:'#fff',transform:'perspective(340px) rotateX(-18deg)',offset:.28},
+   {visibility:'visible',width:size,opacity:0,transform:'perspective(340px) rotateX(105deg)',offset:.68},
+   {visibility:'hidden',width:'0px',opacity:0}
+  ],420);
+  return true;
+ }
+ return false;
+}
+function showStep(before,after,advance,playEffect){
+ if($(before).hidden===advance)return;
+ effects.get(advance?$(before):$(after))?.cancel();
+ $(before).hidden=advance;$(after).hidden=!advance;
+ const next=advance?$(after):$(before);
+ if(playEffect&&animated&&!reducedMotion.matches&&next.animate){
+  flourish(next,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],280);
+ }
+}
+// The probe selects when to illustrate a derivation. The substitutions
+// themselves follow from the stated assumptions, independent of the sliders.
+function illustrate(id,applicable,playEffect){
+ const panel=$(id),ready=!animated||applicable;
+ if(panel.classList.contains('ready')===ready)return;
+ panel.classList.toggle('ready',ready);
+ traceTerms(panel,ready&&animated&&playEffect);
+}
+const highlight=[
+ {color:'#ccd2e4',transform:'none'},
+ {color:'#fff',transform:'translateY(-2px) scale(1.07)',textShadow:'0 0 8px currentColor',offset:.48},
+ {transform:'none'}
+];
+function termFrames(term){
+ if(term.classList.contains('cancel'))return [
+  {backgroundSize:'0% 100%',opacity:1},
+  {backgroundSize:'100% 100%',opacity:1,offset:.65},
+  {backgroundSize:'100% 100%',opacity:.72}
+ ];
+ // A substitution overlays both faces in the same grid cell. Only the
+ // resulting expression remains in the accessible equation or at rest.
+ if(term.hasAttribute('aria-hidden'))return [
+  {opacity:1,color:'#ccd2e4',transform:'none'},
+  {opacity:1,color:'#fff',transform:'perspective(300px) rotateX(-20deg)',offset:.22},
+  {opacity:0,transform:'perspective(300px) rotateX(-90deg)',offset:.45},
+  {opacity:0}
+ ];
+ if(term.classList.contains('substitute'))return [
+  {opacity:0,transform:'perspective(300px) rotateX(90deg)'},
+  {opacity:0,transform:'perspective(300px) rotateX(90deg)',offset:.43},
+  {opacity:1,color:'#fff',textShadow:'0 0 8px currentColor',transform:'perspective(300px) rotateX(-10deg)',offset:.75},
+  {opacity:1,transform:'none'}
+ ];
+ return highlight;
+}
+function traceTerms(panel,playEffect,rate=animation?demoRate():1){
+ for(const term of panel.querySelectorAll('[data-step]')){
+  effects.get(term)?.cancel();
+  if(!playEffect||reducedMotion.matches||!term.animate)continue;
+  flourish(term,termFrames(term),170,(Number(term.dataset.step)-1)*85,rate);
+ }
+}
+for(const panel of document.querySelectorAll('.reduction')){
+ panel.querySelector('.replay').onclick=()=>traceTerms(panel,true,state.index===0?demoRate():.25);
+}
+// Near one, show the small difference supplied by the model instead of
+// rounding to 1 or recovering it by subtracting nearly equal numbers.
+function rateFactor(value,lag){
+ return lag>0&&lag<.00001?'(1 − '+fmt(lag,4)+')':number(value,7);
+}
+function liveCalculations(x,playEffect){
+ const field=animated&&x.weak,motion=animated&&x.slow;
+ const dropGravity=field&&x.u>0,dropSpeed=motion&&x.speedLag>0;
+ const approximate=dropGravity||dropSpeed;
+ const leavingGravity=showTerm('clockGravity',!field,playEffect);
+ const leavingMotion=showTerm('clockMotion',!motion,playEffect);
+ showTerm('hoverGravity',!field,playEffect);
+ const unit=$('clockUnit');
+ unit.hidden=!(field&&motion);
+ if(unit.hidden)effects.get(unit)?.cancel();
+ else if(leavingGravity||leavingMotion){
+  flourish(unit,[{opacity:0},{opacity:0,offset:.6},{opacity:1}],420);
+ }
+ $('clockSign').textContent=approximate?'≈':'=';
+ $('hoverSign').textContent=dropGravity?'≈':'=';
+ const factors=[];
+ if(!field)factors.push('square root of one minus two G M over r c squared');
+ if(!motion)factors.push('square root of one minus the squared speed ratio');
+ $('clockEquation').setAttribute('aria-label','Probe clock rate '+(approximate?'is approximately ':'equals ')+(factors.join(' times ')||'one'));
+ $('hoverEquation').setAttribute('aria-label','Hover acceleration '+(dropGravity?'is approximately ':'equals ')+
+  'G M over r squared'+(field?'':' divided by the square root of one minus two G M over r c squared'));
+ const lapse=rateFactor(x.lapse,x.gravityLag);
+ $('clockFactors').innerHTML=lapse+' × '+rateFactor(x.motion,x.speedLag)+' ≈';
+ $('clockRate').innerHTML=rateFactor(x.lapse*x.motion,x.lag)+' s/s';
+ $('combinedLag').innerHTML='Lag '+duration(x.lag)+'/s';
+ $('fieldLag').innerHTML=duration(x.gravityLag)+'/s';
+ $('motionLag').innerHTML=duration(x.speedLag)+'/s';
+ $('hoverFactors').innerHTML=fmt(x.aN,6)+' ÷ '+lapse+' ≈';
+ $('hoverRate').innerHTML=fmt(x.aGR,6)+' m/s²';
+ $('hoverCorrection').innerHTML=x.difference===null?'Difference undefined at zero gravity':
+  fmt(100*x.difference,4)+'% above Newton’s prediction';
+}
+function lesson(s,x,playEffect=false){
+ const {weak,slow,u}=x,empty=isVacuumExample(s);
  const stage=!weak?0:!slow?1:2;
+ showStep('sourceStep','poissonStep',!animated||weak,playEffect);
+ showStep('potentialStep','forceStep',!animated||stage===2,playEffect);
+ illustrate('fieldSteps',weak,playEffect);
+ illustrate('forceSteps',weak&&slow,playEffect);
+ const force=$('forceSteps');
+ if(force.classList.contains('slow')!==(!animated||slow)){
+  force.classList.toggle('slow',!animated||slow);
+  const leading=force.querySelector('[data-speed-term]');
+  effects.get(leading)?.cancel();
+  if(playEffect&&animated&&slow&&!weak&&!reducedMotion.matches&&leading.animate)flourish(leading,highlight,420);
+ }
+ liveCalculations(x,playEffect);
  for(let i=0;i<3;i++){
   $('part'+i).className='part '+(i===stage?'current':i<stage?'done':'');
  }
  document.querySelectorAll('.flow').forEach((el,i)=>el.classList.toggle('lit',stage>i));
- $('weakCheck').innerHTML=check(weak,'Weak field','GM/(rc²) = '+fmt(u,3));
- $('slowCheck').innerHTML=check(slow,'Slow motion','v/c = '+fmt(s.b,3));
+ $('weakCheck').innerHTML=check(weak,'Weak field','GM/(rc²) = '+fmt(u,4));
+ $('slowCheck').innerHTML=check(slow,'Slow motion','(v/c)² = '+fmt(s.b*s.b,4));
  let note;
  if(empty)note=slow?'No source here. Both theories give zero gravity.':'Gravity is zero. Motion alone slows the clock.';
  else if(!weak&&!slow)note='Move farther away and slow the probe to reach Newton’s limit.';
  else if(!weak)note='The probe is slow. Move farther out to weaken the field.';
  else if(!slow)note='The field is weak. Slow the probe for Newtonian motion.';
  else note='Both conditions hold. Newton’s law is a good approximation here.';
- $('status').textContent=note;
+ if($('status').textContent!==note)$('status').textContent=note;
  if(stepsVisible()){
   $('weakNote').innerHTML=empty?'Flat space is one vacuum solution. In the vacuum around a black hole, curvature can persist even where ρ = 0.':
    'Here GM/(rc²) = '+fmt(u,4)+'. '+(weak?'The exterior field is weak at the probe.':'The weak-field expansion is unreliable at the precision used here.')+(s.index<2?' A distant probe can see a Newtonian field even when the source itself is highly relativistic.':'');
@@ -1080,6 +1398,7 @@ function lesson(s,x){
  }
 }
 function actionButton(){
+ $('demoSpeed').hidden=state.index!==0||reducedMotion.matches;
  const atEnd=state.r>=measure(state).upper*(1-1e-10)&&state.b===0&&!isVacuumExample(state);
  const fastTrial=(isVacuumExample(state)&&measure(state).slow)||atEnd;
  const info=animation?['pause','Pause transition']:saved?['reset','Restore previous settings']:fastTrial?['play','Try a fast probe']:['play','Approach Newtonian limit'];
@@ -1127,7 +1446,7 @@ function fieldReadouts(x,position){
  }
  scene.setAttribute('aria-label',$('bodyName').textContent+'. '+position+' '+$('fieldBadge').textContent+'. '+description);
 }
-function update(){
+function update(playEffect=false){
  const s=state,x=measure(s),p=x.src,empty=isVacuumExample(s),ns=s.index===1;
  const narrow=$('results').clientWidth<490;
  const metric=n=>narrow?n.replace(' × ','×'):n;
@@ -1162,21 +1481,32 @@ function update(){
  $('delta').innerHTML=empty?'—':(narrow&&100*x.difference<.001?'':'+')+metric(fmt(100*x.difference,narrow&&100*x.difference<.001?3:4,1e5,.001))+'%';
  $('delta').className='value '+(empty?'zero':x.weak?'good':'');
  $('model').textContent=empty?'Flat spacetime with Λ = 0. The distant stars are illustrative.':ns?'Hover and clock values use a spherical approximation. Spin changes the frame-dragging estimate.':s.index===0?'Schwarzschild exterior. The grid illustrates field strength and is not to scale.':'Spherical exterior at a fixed body radius. Rotation and nearby masses are omitted.';
- lesson(s,x);actionButton();draw(s,x);
+ lesson(s,x,playEffect);actionButton();draw(s,x);
 }
-function stop(){if(animation)cancelAnimationFrame(animation);animation=null}
+function stop(){
+ if(animation){cancelAnimationFrame(animation);finishEffects()}
+ animation=null;
+}
 function play(){
  if(animation){stop();update();return}
- if(saved){state=saved;saved=null;update();return}
+ if(saved){finishEffects();state=saved;saved=null;update();return}
  const a={...state},b=targetState(a);
  if(a.r===b.r&&a.b===b.b)b.b=.9;
+ if(animated){
+  // Reveal the changing expressions without scrolling past Pause.
+  const below=document.querySelector('.calculations').getBoundingClientRect().bottom+12-innerHeight;
+  const room=$('limitBtn').getBoundingClientRect().top-12;
+  if(below>0&&room>0)window.scrollBy({top:Math.min(below,room),behavior:reducedMotion.matches?'instant':'smooth'});
+ }
  saved=a;
- const start=performance.now();
- const duration=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:2800;
+ // Accumulate playback time so a speed change never moves the probe backwards.
+ let last=performance.now(),elapsed=0;
  function frame(now){
-  const t=duration?Math.min(1,(now-start)/duration):1;
+  elapsed+=Math.max(0,now-last)*demoRate();
+  last=Math.max(now,last);
+  const t=reducedMotion.matches?1:Math.min(1,elapsed/2800);
   state=t>=1?b:interpolate(a,b,Math.max(0,t));
-  animation=t>=1?null:requestAnimationFrame(frame);update();
+  animation=t>=1?null:requestAnimationFrame(frame);update(true);
  }
  animation=requestAnimationFrame(frame);actionButton();
 }
@@ -1191,14 +1521,20 @@ function change(id){
   state.r=limits(state.index,state.mass).lower*10**(6*(step/steps));
  }else if(id==='v')state.b=speedAtStep(step,steps);
  else if(id==='s')state.f=step;
- update();
+ update(true);
 }
 for(const id of ['m','r','v','s'])$(id).addEventListener('input',()=>change(id));
 // Refresh the full-resolution texture after a drag.
 for(const event of ['pointerup','pointercancel'])$('r').addEventListener(event,()=>draw(state,measure(state)));
-function pressureExperiment(){
+function pressureExperiment(playEffect=false){
  const p=$('pressure'),w=Number(p.value)/900,density=$('density'),rho=10**(Number(density.value)/100);
  const data=fluid(rho,w);
+ const omit=animated&&w===0;
+ showTerm('pressureFactor',!omit,playEffect);
+ $('pressureEquation').setAttribute('aria-label','Rest frame time component of the Ricci tensor equals four pi G rho over c squared'+
+  (omit?'':' times the quantity one plus three w'));
+ $('pressureFactors').innerHTML=fmt(fluid(rho,0).curvature,5)+' × '+number(1+3*w,6);
+ $('pressureResult').innerHTML='≈ '+fmt(data.curvature,5)+' m⁻²';
  density.style.setProperty('--progress',(Number(density.value)+900)/27+'%');
  $('rhoNow').innerHTML=fmt(rho,3,1e5)+' kg/m³';density.setAttribute('aria-valuetext',plain($('rhoNow').innerHTML));
  $('fluidData').innerHTML=sample('Energy density ρc²',fmt(data.energy,4)+' J/m³')+sample('Pressure p',fmt(data.pressure,4)+' Pa')+sample('Curvature R<sub>0̂0̂</sub>',fmt(data.curvature,4)+' m⁻²');
@@ -1206,8 +1542,24 @@ function pressureExperiment(){
  p.style.setProperty('--progress',p.value/3+'%');p.setAttribute('aria-valuetext',$('pNow').textContent);
  $('pEffect').textContent=w===0?'At zero pressure, the multiplier is 1. Only the energy density contributes.':'Pressure increases the time component of the Ricci tensor by '+number(300*w,4)+'% at this density.';
 }
-$('pressure').oninput=pressureExperiment;$('density').oninput=pressureExperiment;
+$('pressure').oninput=()=>pressureExperiment(true);$('density').oninput=()=>pressureExperiment();
+function equationMode(on){
+ if(animated===on)return;
+ finishEffects();
+ animated=on;
+ $('animatedBtn').setAttribute('aria-pressed',on);
+ $('staticBtn').setAttribute('aria-pressed',!on);
+ lesson(state,measure(state));pressureExperiment();
+}
+$('animatedBtn').onclick=()=>equationMode(true);
+$('staticBtn').onclick=()=>equationMode(false);
 $('resetBtn').onclick=()=>pick(state.index);
+$('playbackRate').onchange=()=>{
+ if(!animation)return;
+ for(const [el,effect] of effects){
+  if(el.id!=='pressureFactor')effect.updatePlaybackRate(demoRate());
+ }
+};
 $('limitBtn').onclick=play;
 $('overviewBtn').onclick=()=>{probeView=false;update()};
 $('probeBtn').onclick=()=>{probeView=true;update()};
@@ -1219,11 +1571,13 @@ for(const [key,id] of Object.entries({grid:'meshBtn',curvature:'curvatureBtn',ti
 }
 $('tideMotion').onclick=()=>{tidePaused=!tidePaused;update()};
 reducedMotion.addEventListener('change',()=>{
+ finishEffects();
  tidePaused=reducedMotion.matches;
  if(tidePaused)tidePhase=releaseEnd;
  update();
 });
 $('stepsBtn').onclick=()=>{
+ finishEffects();
  const show=!stepsVisible();$('steps').hidden=!show;$('stepsBtn').setAttribute('aria-expanded',show);
  $('stepsBtn').firstElementChild.textContent=show?'Hide derivation':'Show derivation';
  lesson(state,measure(state));
@@ -1321,14 +1675,17 @@ document.querySelectorAll('[data-help]').forEach(el=>el.onclick=comparison);
 $('guideBtn').onclick=()=>showDialog('Field guide',
  '<h3>Look down from the probe</h3><p>Choose <b>Earth</b> and locate the mint probe marker in <b>Overview</b>. Switch to <b>Probe view</b> and move the distance slider slowly outward from the surface. Watch the globe shrink as altitude increases. Tap the altitude or radius above the scene for the camera geometry.</p>'+
  '<p>At large distances a small reticle marks the center. Switch between views at any time, including during the Newtonian limit transition. Both views share the same probe settings.</p>'+
- '<h3>Take a trip away from a black hole</h3><p>Select <b>Black hole</b> and press <b>Approach Newtonian limit</b>. The probe moves outward and slows down. Watch the hover values converge and the highlighted equation change. The source mass stays fixed.</p>'+
+ '<h3>Take a trip away from a black hole</h3><p>Select <b>Black hole</b> and press <b>Approach Newtonian limit</b>. The default ¼× speed gives you 11.2 seconds to watch the probe move outward and slow down at fixed source mass. The gravity factors disappear from the clock and hover equations first. The motion factor drops out when the probe slows enough.</p>'+
+ '<p>Change <b>Demo speed</b> at any time to adjust playback and the equation flips. The probe settings at each step stay the same. With reduced motion enabled, the lab goes straight to the final settings.</p>'+
  '<h3>Separate speed from gravity</h3><p>Select <b>Earth</b> and increase the probe speed. The hover values still agree closely, but the probe clock loses time. Tap the clock or any acceleration reading for the math.</p>'+
  '<h3>Explore stellar rotation</h3><p>Choose <b>Neutron star</b> and adjust its spin. The frame-dragging rate estimates how quickly local inertial frames rotate relative to distant stars. Double the distance to reduce this rate by a factor of eight.</p>'+
  '<h3>Compare curvature and tides</h3><p>Switch on <b>Curvature</b> for a heatmap and <b>Tides</b> for rings of freely falling particles. Each works independently of the <b>Grid</b>. Tap a reading below the scene for the equations. Use the pause button to inspect a ring as it stretches.</p>'+
  '<p>Compare <b>Earth</b> and the <b>Sun</b> at their surfaces. The Sun has stronger surface gravity, yet the relative acceleration across a metre is nearly four times greater on Earth. Try <b>Empty space</b> to see what happens when curvature vanishes.</p>'+
  '<h3>How to read the controls</h3><p>M☉, M⊕ and M☾ are the masses of the Sun, Earth and Moon. Mass and radius use logarithmic scales. We keep the probe outside the surface or at least 1.05 Schwarzschild radii from a black hole’s center. Changing mass can move that boundary.</p>'+
  '<p>Probe speed is local, with extra control near zero. The transition illustrates a sequence of settings. It does not integrate a physical trajectory.</p>'+
- '<h3>Follow the equations</h3><p>Open <b>Show derivation</b> for the weak-field expansion, the role of the geodesic equation and a separate pressure experiment. Reset restores the selected environment.</p>'+
+ '<h3>Follow the equations</h3><p><b>Animated</b> starts on. Follow arrow 1 to see the source and curvature give Poisson’s equation. Arrow 2 uses the slow probe and spherical field to give Newton’s law. Use <b>Replay</b> to repeat either completed step without moving the probe. <b>Static</b> shows all terms at the same settings.</p>'+
+ '<p>Try the reverse order. Reset the black hole and set speed to zero. The motion factor disappears, but the gravity factors remain until you pass 500 Schwarzschild radii. The numbers include the corrections throughout.</p>'+
+ '<p>Open <b>Show derivation</b> for the full calculation on a small screen. In the separate fluid sample, set the pressure ratio to zero. The multiplier 1 + 3w becomes 1. Moving the probe leaves that sample unchanged.</p>'+
  (true?'':'<a href="gravity-lab.html" download="gravity-lab.html" class="primary" style="display:flex;text-decoration:none" id="saveBtn">'+icon('download')+'Save offline copy</a>'));
 $('sourceBtn').onclick=()=>showDialog('Model & sources',
  '<h3>What the sliders represent</h3><p>Einstein’s field equation relates tensors. The mass sets the exterior geometry, radius chooses a measurement point and probe speed enters the motion and clock equations. The probe is too small to change the geometry. G and c are constants. The density and pressure controls in the derivation act directly on a separate perfect-fluid source.</p>'+
@@ -1355,7 +1712,7 @@ $('sourceBtn').onclick=()=>showDialog('Model & sources',
  ['https://ssd.jpl.nasa.gov/sats/phys_par/sep.html','NASA JPL · Satellite parameters'],
  ['https://heasarc.gsfc.nasa.gov/docs/nicer/science_nuggets/20240905.html','NASA NICER · Neutron-star scales'],
  ['https://iopscience.iop.org/article/10.3847/1538-4357/adba47','Astrophysical Journal · Slow rotation and moment of inertia']].map(([url,label])=>'<li><a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+'</a></li>').join('')+'</ul>');
-window.addEventListener("resize",update);
+window.addEventListener("resize",()=>update());
 pick(0);
 
 </script>

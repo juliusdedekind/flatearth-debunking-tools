@@ -17,7 +17,7 @@ for(const [,file] of page.matchAll(/(?:href|src)="([^"#]+)"/g)){
 }
 const offline=read('gravity-lab.html').toString();
 for(const html of [page,offline]){
-  for(const [button,on] of Object.entries({overviewBtn:true,probeBtn:false,meshBtn:true,curvatureBtn:false,tidesBtn:false})){
+  for(const [button,on] of Object.entries({overviewBtn:true,probeBtn:false,meshBtn:true,curvatureBtn:false,tidesBtn:false,animatedBtn:true,staticBtn:false})){
     assert.match(html,new RegExp('<button id="'+button+'"[^>]*aria-pressed="'+on+'"'));
   }
 }
@@ -29,6 +29,8 @@ for(const [,code] of scripts)new vm.Script(code);
 assert.ok(offline.includes(read('physics.js').toString()));
 assert.ok(offline.includes(read('probe-maps.js').toString()));
 assert.ok(offline.includes(read('probe.js').toString()));
+assert.ok(offline.includes(read('lab.css').toString()));
+assert.ok(offline.includes(read('lab.js').toString().replace("location.protocol==='file:'?",'true?')));
 assert.equal(offline.match(/data:image\/jpeg;base64,\/9j\//g).length,2);
 assert.equal(examples.length,6);
 for(const [i,src] of examples.entries()){
@@ -72,6 +74,21 @@ for(const [i,src] of examples.entries()){
 }
 close(measure(initialState(0)).difference,Math.sqrt(1.5)-1);
 const blackHole=initialState(0),rs=measure(blackHole).rs;
+// At r = 3 rₛ, 1 − 2GM/(rc²) = 2/3. Check the full numerical
+// results independently of the approximations drawn in the equations.
+const start=measure(blackHole);
+close(1-start.lag,Math.sqrt((2/3)*(1-.35**2)));
+close(start.aGR/start.aN,Math.sqrt(3/2));
+// u = rₛ/(2r), so exactly 500 rₛ still fails the strict weak-field test.
+// Bracket the irrational speed cutoff with decimal inputs, before rounding.
+for(const [radius,weak] of [[499.99,false],[500,false],[500.01,true]]){
+  for(const [b,slow] of [[.03162277,true],[.03162278,false]]){
+    const x=measure({...blackHole,r:radius*rs,b});
+    assert.deepEqual([x.weak,x.slow],[weak,slow]);
+    close(x.lapse*x.motion,Math.sqrt((1-1/radius)*(1-b*b)));
+  }
+}
+assert.equal(measure(initialState(5)).difference,null);
 close(measure(blackHole).angularRadius,Math.PI/4);
 close(measure({...blackHole,r:1.5*rs}).angularRadius,Math.PI/2,1e-7);
 assert.ok(measure({...blackHole,r:1.1*rs}).angularRadius>Math.PI/2);
@@ -121,4 +138,5 @@ close(measure(initialState(3)).aN,9.82,0.001);
 close(measure(initialState(4)).aN,1.624,0.001);
 close(measure({...initialState(5),b:0.8}).lag,0.4);
 close(fluid(1000,1/3).curvature,2*fluid(1000,0).curvature);
+close(fluid(1000,1/900).curvature,fluid(1000,0).curvature*(301/300));
 console.log('Verified all six environments, camera geometry, curvature and tides, local assets and portable scripts.');
