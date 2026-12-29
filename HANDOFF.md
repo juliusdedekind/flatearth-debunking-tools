@@ -25,6 +25,25 @@ maps editable pages to tracked downloads, tests and shared assets.
 
 ## Latest repository work
 
+### Earth Orbit Lab · camera controls planned
+
+2026-12-29 UTC on `feature/earth-orbit-camera-controls`, based on `a7e82f1`.
+The [orbit and distance plan](earth-orbit-lab/CAMERA_CONTROLS_PLAN.md)
+is ready for implementation. Ctrl-click selects a target, left-drag orbits
+it and the wheel changes observer distance. Follow is the default, with
+Aim only available. Keep the two cameras independent and preserve the
+experiment when changing the viewpoint.
+
+This checkpoint adds the plan and this entry only. All 20 existing tests
+passed with `npm test` in `earth-orbit-lab/` on Node.js 24.15.0. The HTML
+and source files are unchanged. The build and browser suite were skipped
+for this documentation change. No known blocker prevents starting work.
+
+Start with [target selection](earth-orbit-lab/CAMERA_CONTROLS_PLAN.md#1-select-a-target-without-changing-the-experiment).
+Verify that selecting the marker or object at launch preserves the release
+and that ordinary clicks still set the site. The plan includes the remaining
+checks and the offline build commands.
+
 ### Gravity Lab · complete
 
 2026-12-29 UTC on `main`, based on `cf77133`. The previously local
