@@ -1,0 +1,73 @@
+# Local account state, editor preferences and OS metadata
+.codex/
+.idea/
+.vscode/
+.vs/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~
+
+# Keep credentials outside the checkout. Use placeholders in shared examples.
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+.envrc
+*.local.json
+.npmrc
+.pypirc
+.netrc
+_netrc
+.git-credentials
+.secrets
+secrets/
+secrets.json
+secrets.yaml
+secrets.yml
+credentials/
+credentials*.json
+client_secret*.json
+service-account*.json
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Per-tool dependencies and caches. Keep package-lock.json in Git.
+node_modules/
+.npm/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
+
+# Disposable runs, browser captures and local diagnostics
+.test-output/
+test-results/
+playwright-report/
+blob-report/
+coverage/
+.nyc_output/
+*.log
+*.tmp
+/celestial-motion-lab/open.jpg
+/celestial-motion-lab/sketch.jpg
+/celestial-motion-lab/mobile.jpg
+/flat-earth-moon-face/sample.json
+
+# Local catalog imports and upstream files used only for data refreshes
+hip2.dat
+hip2.dat.gz
+hip_main.dat
+IAU-CSN.txt
+nut00b.c
+
+# Standalone HTML (including rainbow-optics/dist/rainbow-optics.html),
+# embedded maps, reference data, test fixtures and observations are tracked.

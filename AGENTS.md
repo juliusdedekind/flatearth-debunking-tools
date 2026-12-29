@@ -4,6 +4,35 @@ Help readers test a claim, inspect the assumptions and reproduce the result.
 Address the claim respectfully and let the calculation determine the outcome.
 Each tool can choose its own architecture and delivery model.
 
+## Start every session from Git
+
+1. Before editing, run `git status --short --branch`, `git log -10 --oneline --decorate`,
+   `git diff --stat` and `git diff --cached --stat`. Inspect relevant diffs and
+   untracked files. Protect existing work, including staged files and generated
+   downloads. Never silently stash, discard, rebuild over or commit someone else's work.
+2. Read the [repository guide](README.md#development) and [current handoff](HANDOFF.md).
+   Follow the [branch workflow](README.md#switching-developers) to identify the
+   correct branch and compare it with its upstream. After switching or syncing,
+   recheck status, recent commits, this file and the handoff on that branch.
+3. Read the affected tool's README, build script and tests. Check its recent
+   history with `git log -5 --oneline -- path/to/tool`. Reconcile stale notes
+   with the actual files and commits. If work mentioned in the handoff is
+   missing, locate its branch or contact its owner before recreating it.
+
+## Before committing or handing off
+
+- Update [HANDOFF.md](HANDOFF.md) **before committing completed work** and at
+  any unfinished checkpoint. Record the branch, scope, decisions, checks and
+  results, gaps and next action using its template. Keep other active entries.
+  Update affected READMEs and this guide when their instructions change.
+- Check `git status --short` and `git diff --check`. Stage only intended files,
+  including the handoff and required exports. Review `git diff --cached` and
+  `git diff --cached --check`. Keep credentials, private inputs, account settings
+  and disposable results local. See [what belongs in Git](README.md#what-belongs-in-git).
+- Commit and push only when authorized. Report the branch, actual commit if
+  created, what reached the remote and what remains local. A different account
+  cannot recover unpushed work from a chat, stash or another computer's checkout.
+
 ## Protect the scientific comparison
 
 - Explain what varies, what stays fixed and what the experiment can establish.
@@ -71,9 +100,11 @@ Each tool can choose its own architecture and delivery model.
 ## Current tools and commands
 
 This reference describes the present checkout. New tools can use different
-workflows. Run each row inside its folder, in order. Node.js 22+ covers the
-other listed builds and core tests without a package install. Earth Orbit Lab
-and Ship Horizon Lab use Node.js 22.12+ and an initial package install.
+workflows. Run each row inside its folder, in order. Sunlight & Shadow uses
+Python for packaging and browser checks. Earth Orbit Lab, Launch Lab and Ship
+Horizon Lab use Node.js 22.12+ and `npm ci` to restore locked packages. The
+remaining builds and core tests need only Node.js 22+ and its bundled npm,
+with no package install.
 
 | Folder | Editable page | Generated file | Build and test commands |
 | --- | --- | --- | --- |
@@ -87,14 +118,17 @@ and Ship Horizon Lab use Node.js 22.12+ and an initial package install.
 | `gravity-lab` | `index.html` | `gravity-lab.html` | `node tools/build.mjs` then `node tools/test.cjs` |
 | `looking-south-problem` | `src/index.template.html` | `Facing_South.html` | `npm run check` |
 | `rainbow-optics` | `index.html` | `dist/rainbow-optics.html` | `node tests/optics.test.js` then `node scripts/build.js` |
+| `rocket-orbit-app` | `src/page.html` | `index.html` | `npm ci` then `npm test` |
 | `ship-horizon-experiments` | `src/index.html` | `Ship_Horizon_Lab.html` | `npm ci` then `npm run check` |
 
 Edit sources and regenerate tracked outputs when their inputs change. Skip
 rebuilds for README-only edits. Avoid unrelated line-ending changes in large
 exports. Keep this reference current when changing the listed workflows.
 
-For Lunar Parallax, Celestial Motion Lab, Earth Orbit Lab and Ship Horizon Lab, `python tests/browser.py` adds offline browser coverage
-when Python Playwright and Chromium are available.
+For Lunar Parallax, Celestial Motion Lab, Earth Orbit Lab, Launch Lab and
+Ship Horizon Lab, `python tests/browser.py` adds offline browser coverage
+when Python Playwright and Chromium are available. Launch Lab also has
+`python tests/graphics.py` for rendering and camera checks.
 In Ship Horizon Lab, `python tests/browser.py --chrome --hope` also checks the external Hope Cove MP4 with installed Chrome.
 In Sunlight & Shadow, the browser checks use Python Playwright and installed Chrome. See the tool README for the FFmpeg commands to regenerate the opening and guided flight when their inputs change.
 
