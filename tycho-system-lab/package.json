@@ -1,0 +1,9 @@
+{
+  "name": "tycho-system-lab",
+  "private": true,
+  "scripts": {
+    "check": "node scripts/build.cjs && node --test tests/model.test.mjs",
+    "test": "node --test tests/model.test.mjs",
+    "browser": "python tests/browser.py"
+  }
+}

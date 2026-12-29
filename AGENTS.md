@@ -120,15 +120,19 @@ with no package install.
 | `rainbow-optics` | `index.html` | `dist/rainbow-optics.html` | `node tests/optics.test.js` then `node scripts/build.js` |
 | `rocket-orbit-app` | `src/page.html` | `index.html` | `npm ci` then `npm test` |
 | `ship-horizon-experiments` | `src/index.html` | `Ship_Horizon_Lab.html` | `npm ci` then `npm run check` |
+| `tycho-system-lab` | `src/index.html` | `Tycho_System_Lab.html` | `npm run check` |
 
 Edit sources and regenerate tracked outputs when their inputs change. Skip
 rebuilds for README-only edits. Avoid unrelated line-ending changes in large
 exports. Keep this reference current when changing the listed workflows.
 
-For Lunar Parallax, Celestial Motion Lab, Earth Orbit Lab, Launch Lab and
+For Lunar Parallax, Celestial Motion Lab, Earth Orbit Lab, Launch Lab, Tycho System Lab and
 Ship Horizon Lab, `python tests/browser.py` adds offline browser coverage
 when Python Playwright and Chromium are available. Launch Lab also has
 `python tests/graphics.py` for rendering and camera checks.
+Tycho System Lab also accepts `python tests/browser.py --realtime` for a full
+60-second tour. Its ordinary build uses local extracts. Only its optional
+data refresh reads `celestial-motion-lab/tests/original.json`.
 In Ship Horizon Lab, `python tests/browser.py --chrome --hope` also checks the external Hope Cove MP4 with installed Chrome.
 In Sunlight & Shadow, the browser checks use Python Playwright and installed Chrome. See the tool README for the FFmpeg commands to regenerate the opening and guided flight when their inputs change.
 

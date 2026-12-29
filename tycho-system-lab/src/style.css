@@ -1,0 +1,1091 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --bg: #070c15;
+  --surface: #0d1725;
+  --rule: #243549;
+  --soft: #a8b9cd;
+  --aqua: #66ebd6;
+  --gold: #ffbf72;
+  --violet: #b7a0ff;
+  --ink: #f0f5fc;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    15px/1.35 'Segoe UI',
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+main {
+  width: min(100%, 1580px);
+  padding: 12px 2.1vw;
+  margin: auto;
+  container-type: inline-size;
+}
+[hidden] {
+  display: none !important;
+}
+header,
+nav,
+.line,
+.zoom,
+.settings,
+#focusBar,
+footer,
+.controls,
+fieldset,
+#gravRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header,
+footer {
+  justify-content: space-between;
+}
+header {
+  padding-bottom: 12px;
+}
+h1,
+h2,
+h3,
+p,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+h1 {
+  font-size: clamp(28px, 2.35vw, 38px);
+  letter-spacing: -1.1px;
+  font-weight: 650;
+  line-height: 1.1;
+}
+header p {
+  color: #bfd0e3;
+  margin-top: 4px;
+  font-size: 16px;
+}
+button,
+select,
+input,
+summary {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  accent-color: var(--aqua);
+}
+button,
+select,
+input[type='number'] {
+  background: #152335;
+  border: 1px solid #324860;
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+button:hover,
+select:hover,
+summary:hover {
+  border-color: var(--aqua);
+  color: var(--aqua);
+}
+button[aria-pressed='true'] {
+  color: var(--aqua);
+  background: #103237;
+  border-color: #389689;
+}
+button.primary {
+  background: var(--aqua);
+  color: #062425;
+  border-color: transparent;
+}
+button.primary:hover {
+  background: #a4fff0;
+}
+:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+input[type='range'] {
+  min-width: 44px;
+  margin: 0;
+  height: 26px;
+}
+input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  flex-shrink: 0;
+}
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+b,
+output,
+#tourTime {
+  font:
+    600 14px/1.3 Consolas,
+    'Liberation Mono',
+    monospace;
+}
+small,
+.muted,
+footer {
+  color: var(--soft);
+  font-size: 13px;
+}
+em {
+  color: var(--gold);
+  font-style: normal;
+}
+.aqua,
+.ok,
+a {
+  color: var(--aqua);
+}
+.gold {
+  color: var(--gold);
+}
+.violet {
+  color: var(--violet);
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+.clocks {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 28px;
+  border-radius: 10px 10px 0 0;
+  padding: 6px 14px;
+}
+.clocks button {
+  min-width: 32px;
+  padding: 5px 8px;
+}
+.clocks .line {
+  gap: 7px;
+}
+.clocks label {
+  white-space: nowrap;
+}
+.line input {
+  flex: 1;
+  width: 0;
+}
+.zoom {
+  gap: 6px;
+  padding-left: 9px;
+  border-left: 1px solid var(--rule);
+}
+#zoom {
+  min-width: 44px;
+  text-align: center;
+}
+#daily,
+#play {
+  color: var(--aqua);
+}
+.orbits,
+.strip,
+.duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.orbits,
+.strip,
+.controls {
+  border-top: 0;
+}
+.orbits > div,
+.strip > section,
+article {
+  position: relative;
+  min-width: 0;
+}
+.orbits > div + div,
+.venusStrip {
+  border-left: 1px solid var(--rule);
+}
+h2 {
+  position: absolute;
+  left: 16px;
+  top: 10px;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+  text-shadow: 0 1px 6px #000;
+  pointer-events: none;
+}
+h2 small {
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-left: 6px;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 225px;
+}
+.orbits canvas {
+  height: clamp(198px, 25vh, 290px);
+}
+.strip {
+  grid-template-columns: 1.35fr 1fr;
+}
+.strip section {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  padding: 3px 16px;
+  gap: 12px;
+}
+h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.strip b,
+.strip small {
+  display: block;
+  margin-top: 3px;
+}
+.strip button {
+  font-size: 13px;
+  padding: 4px 9px;
+  margin-top: 5px;
+}
+.strip canvas {
+  height: 97px;
+  min-width: 0;
+}
+.controls {
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 0 0 10px 10px;
+  background: #101e2f;
+}
+fieldset {
+  gap: 16px;
+  font-size: 14px;
+}
+legend {
+  float: left;
+  color: var(--soft);
+  font-weight: 600;
+}
+.controls button {
+  color: var(--aqua);
+  padding: 7px 11px;
+}
+#diagnostic,
+#tour {
+  border-left: 3px solid var(--gold);
+  padding: 6px 12px;
+  background: #231e1c;
+  color: #ffdfb4;
+  font-size: 14px;
+  margin-top: 6px;
+}
+#tour {
+  margin: 0 0 10px;
+  background: #112937;
+  border-color: var(--aqua);
+  color: var(--ink);
+}
+#tour strong {
+  display: block;
+  font-size: 17px;
+  margin-top: 4px;
+}
+#tour button {
+  padding: 4px 10px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+thead th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+  color: var(--soft);
+  padding: 12px 12px 6px;
+}
+thead th:first-child {
+  width: 34%;
+}
+thead th:nth-child(2) {
+  width: 23%;
+  color: var(--aqua);
+}
+thead th:nth-child(3) {
+  width: 20%;
+  color: var(--gold);
+}
+tbody tr {
+  border-top: 1px solid var(--rule);
+}
+tbody th {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+tbody td,
+tbody th {
+  padding: 4px 12px;
+  height: clamp(54px, 6.3vh, 70px);
+}
+td small,
+#gravRow small {
+  display: block;
+  margin-top: 1px;
+}
+td b,
+#gravRow b {
+  font-size: 16px;
+  letter-spacing: -0.3px;
+}
+td b {
+  color: #deefff;
+}
+.cut b {
+  color: var(--gold);
+}
+td.cut {
+  background: #41291c66;
+}
+[data-row] {
+  cursor: pointer;
+}
+[data-row]:hover {
+  background: #142437;
+}
+[data-row] button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--ink);
+  font-size: 16px;
+  text-align: left;
+  border: 0;
+  padding: 5px 0;
+  background: transparent;
+}
+[data-row] button:after {
+  content: '↗';
+  color: #7795ac;
+  font-weight: 400;
+}
+[data-row]:hover button:after {
+  color: var(--aqua);
+}
+button i {
+  font:
+    14px Consolas,
+    monospace;
+  color: var(--soft);
+}
+tbody canvas {
+  width: clamp(98px, 9.4vw, 153px);
+  height: 48px;
+  flex: none;
+}
+#gravRow {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: #101b2a;
+  justify-content: space-between;
+  padding: 11px 14px;
+  gap: 10px;
+}
+#gravRow:hover {
+  background: #162839;
+}
+#gravRow canvas {
+  height: 45px;
+  width: 22%;
+}
+#gravRow strong {
+  font:
+    600 23px Consolas,
+    monospace;
+  color: var(--gold);
+}
+#gravRow b {
+  display: block;
+}
+#gravRow div small {
+  font-size: 12px;
+}
+footer {
+  align-items: baseline;
+  padding: 9px 3px;
+  flex-wrap: wrap;
+}
+summary {
+  color: #cde1f3;
+  font-weight: 600;
+}
+details[open] {
+  width: 100%;
+}
+details p,
+#detail p {
+  line-height: 1.5;
+  margin: 10px 0;
+  color: #c1d1e1;
+  max-width: 115ch;
+}
+details p {
+  font-size: 15px;
+}
+#focusBar {
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+#pinned {
+  margin-left: auto;
+}
+.settings {
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  gap: 9px;
+}
+.settings input[type='range'] {
+  width: 110px;
+}
+.settings input[type='number'] {
+  width: 85px;
+}
+.duo {
+  gap: 12px;
+}
+article {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  padding: 15px;
+  border-radius: 9px;
+}
+article h3 {
+  color: #d1e0f2;
+}
+article canvas {
+  height: clamp(185px, 24vh, 295px);
+}
+#planets canvas {
+  height: 165px;
+}
+#detail article p {
+  margin-bottom: 0;
+}
+#detail b {
+  color: var(--ink);
+}
+#magLabel {
+  font-size: 14px;
+}
+#summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 6px 0;
+}
+#summary button {
+  font-size: 12px;
+  padding: 5px;
+  text-align: left;
+}
+#summary button:last-child {
+  grid-column: 1/-1;
+}
+#summary small {
+  display: block;
+  font-size: 12px;
+}
+body.portrait main {
+  width: min(100%, 56.25vh);
+  min-height: min(177.78vw, 100vh);
+  padding: 8px;
+}
+@container (max-width:1200px) {
+  fieldset {
+    gap: 8px;
+    font-size: 13px;
+  }
+  legend {
+    float: none;
+    margin-bottom: 2px;
+    font-size: 12px;
+  }
+  .controls button {
+    max-width: 235px;
+  }
+  [data-row] button {
+    font-size: 14px;
+    gap: 6px;
+  }
+  td,
+  td b,
+  #gravRow b {
+    font-size: 14px;
+  }
+  tbody td,
+  tbody th {
+    padding: 5px 7px;
+  }
+  #gravRow {
+    font-size: 13px;
+  }
+  .clocks {
+    gap: 12px;
+  }
+  tbody canvas {
+    width: 94px;
+  }
+}
+@container (max-width:960px) {
+  header {
+    align-items: start;
+  }
+  header p {
+    font-size: 14px;
+  }
+  nav {
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: end;
+  }
+  .clocks {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .strip,
+  .duo {
+    grid-template-columns: 1fr;
+  }
+  .strip section + section {
+    border-top: 1px solid var(--rule);
+    border-left: 0;
+  }
+  .strip canvas {
+    height: 88px;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .controls button {
+    max-width: none;
+  }
+  fieldset {
+    grid-area: 2/1/3/3;
+    justify-content: space-evenly;
+  }
+  legend {
+    margin: auto;
+  }
+  thead {
+    display: none;
+  }
+  table,
+  tbody {
+    display: block;
+  }
+  tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  tbody th {
+    grid-column: 1/-1;
+    height: 48px;
+  }
+  tbody td {
+    height: auto;
+    padding-bottom: 10px;
+  }
+  tbody td:before {
+    content: 'Modern';
+    display: block;
+    color: var(--aqua);
+    font-size: 12px;
+  }
+  tbody td:nth-of-type(2):before {
+    content: 'Tycho';
+    color: var(--gold);
+  }
+  tbody td:nth-of-type(3):before {
+    content: 'Evidence';
+    color: var(--soft);
+  }
+  #gravRow {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  #gravRow button,
+  #gravRow canvas {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  #gravRow canvas {
+    grid-row: 2;
+  }
+  h2 small {
+    display: block;
+    margin: 2px 0;
+  }
+  .orbits canvas {
+    height: 207px;
+  }
+  .settings {
+    font-size: 13px;
+  }
+  .settings label {
+    flex-wrap: wrap;
+  }
+}
+@container (max-width:660px) {
+  header {
+    display: block;
+    padding-bottom: 6px;
+  }
+  nav {
+    justify-content: start;
+    margin-top: 7px;
+  }
+  button,
+  select {
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+  .line {
+    gap: 5px;
+  }
+  .clocks {
+    padding: 6px;
+  }
+  .clocks .line {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  #date {
+    flex: 1 0 96%;
+  }
+  #hours {
+    min-width: 32px;
+  }
+  .zoom {
+    padding-left: 3px;
+    gap: 2px;
+  }
+  .zoom button {
+    min-width: 30px;
+  }
+  .controls {
+    padding: 6px;
+    gap: 6px;
+    grid-template-columns: 0.85fr 1.4fr;
+  }
+  .controls button {
+    padding: 6px;
+    font-size: 12px;
+    height: 100%;
+  }
+  fieldset {
+    font-size: 12px;
+    align-items: start;
+  }
+  fieldset label {
+    gap: 5px;
+  }
+  .orbits canvas {
+    height: 201px;
+  }
+  h2 {
+    font-size: 16px;
+    left: 6px;
+    top: 6px;
+  }
+  h2 small {
+    font-size: 11px;
+  }
+  .strip section {
+    grid-template-columns: 1fr;
+    padding: 6px;
+    gap: 2px;
+  }
+  .strip section > div {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .strip button,
+  .strip b,
+  .strip small {
+    margin: 0;
+    font-size: 12px;
+  }
+  .strip h3 {
+    font-size: 14px;
+  }
+  tbody tr {
+    grid-template-columns: 1fr 1fr;
+  }
+  tbody td:nth-of-type(3) {
+    grid-column: 1/-1;
+    border-top: 1px dotted var(--rule);
+  }
+  tbody td:nth-of-type(3):before {
+    display: inline;
+    margin-right: 6px;
+  }
+  #gravRow {
+    padding: 8px;
+    gap: 6px;
+    grid-template-columns: 1fr 1fr;
+  }
+  #gravRow div:last-child {
+    grid-column: 1/-1;
+  }
+  #gravRow strong {
+    font-size: 18px;
+  }
+  #gravRow div:last-child small {
+    display: inline;
+    margin-left: 6px;
+  }
+  #detail p,
+  #diagnostic {
+    font-size: 14px;
+  }
+  #pinned {
+    margin: 0;
+  }
+  #focusBar {
+    gap: 6px;
+  }
+  article {
+    padding: 9px;
+  }
+  .settings {
+    gap: 6px;
+  }
+  .settings label {
+    flex: auto;
+  }
+  .settings input[type='range'] {
+    flex: 1;
+  }
+  #tour strong {
+    font-size: 14px;
+  }
+  footer {
+    font-size: 12px;
+  }
+  #summary button {
+    min-width: 0;
+  }
+}
+@media (max-width: 700px) {
+  main {
+    padding: 8px;
+  }
+}
+@media (pointer: coarse) {
+  button,
+  select,
+  .clocks button,
+  .strip button,
+  fieldset label {
+    min-height: 38px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Keep the tour's final measurement and acceleration comparison together. */
+.touring .orbits canvas {
+  height: clamp(180px, 20.5vh, 230px);
+}
+.touring header {
+  padding-bottom: 7px;
+}
+.touring #tour {
+  margin-bottom: 6px;
+}
+.touring tbody td,
+.touring tbody th {
+  height: 54px;
+}
+.touring #gravRow {
+  padding-block: 7px;
+}
+.touring .duo canvas {
+  height: 160px;
+}
+.touring article {
+  padding: 10px;
+}
+.touring #velocityInfo .duo {
+  margin-top: 8px;
+}
+.trackKey {
+  font-size: 12px;
+}
+#velocityInfo .duo {
+  margin-top: 12px;
+}
+#mars {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+@container (max-width:660px) {
+  .trackKey {
+    order: 4;
+    flex-basis: 100%;
+  }
+  .strip .marsStrip > div {
+    row-gap: 1px;
+  }
+  .orbits {
+    grid-template-columns: 1fr;
+  }
+  .orbits > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .orbits canvas {
+    height: 193px;
+  }
+  h2 small {
+    display: inline;
+    margin-left: 5px;
+  }
+  .clocks .line:first-child {
+    gap: 6px;
+  }
+  .settings input[type='number'] {
+    width: 72px;
+  }
+  .settings label {
+    font-size: 13px;
+  }
+  #focusBar {
+    margin: 8px 0;
+  }
+  .touring .orbits {
+    grid-template-columns: 1fr 1fr;
+  }
+  .touring h2 small {
+    display: block;
+    margin-left: 0;
+  }
+  .touring .orbits canvas {
+    height: 180px;
+  }
+}
+@container (max-width:410px) {
+  .zoom {
+    padding-left: 0;
+    border: 0;
+  }
+  #zoom {
+    min-width: 34px;
+    font-size: 12px;
+  }
+  .clocks label {
+    font-size: 13px;
+  }
+  #dateValue,
+  #hourValue {
+    font-size: 13px;
+  }
+  h2 small {
+    font-size: 11px;
+  }
+}
+
+/* A portrait presentation leads with the live summary and the instrument.
+   Keep the full controls and source notes available below the presentation. */
+body.portrait #experiments {
+  display: flex;
+  flex-direction: column;
+}
+body.portrait #summary {
+  order: -5;
+}
+body.portrait #focusBar {
+  order: -4;
+}
+body.portrait #scenes {
+  order: -3;
+}
+body.portrait #diagnostic {
+  order: 1;
+}
+body.portrait #detail {
+  order: -2;
+}
+body.portrait #overview {
+  display: none;
+}
+body.portrait header p,
+body.portrait #pinned,
+body.portrait .zoom {
+  display: none;
+}
+body.portrait h1 {
+  font-size: 24px;
+}
+body.portrait #summary {
+  padding-top: 6px;
+  gap: 4px;
+}
+body.portrait #summary button {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  padding: 5px 7px;
+}
+body.portrait #summary button:last-child {
+  flex-direction: row;
+  gap: 9px;
+  align-items: center;
+}
+body.portrait #summary small {
+  font-size: 11px;
+}
+body.portrait #focusBar {
+  margin: 4px 0 8px;
+}
+body.portrait .orbits {
+  grid-template-columns: 1fr 1fr;
+}
+body.portrait .orbits canvas {
+  height: clamp(166px, 21vh, 260px);
+}
+body.portrait h2 small {
+  display: block;
+  margin: 0;
+}
+body.portrait .strip canvas {
+  height: 78px;
+}
+body.portrait .strip section {
+  padding-block: 4px;
+}
+body.portrait .strip button {
+  min-height: 30px;
+}
+body.portrait .settings {
+  margin-block: 10px;
+  gap: 6px;
+}
+body.portrait .settings button,
+body.portrait .settings select {
+  font-size: 12px;
+}
+body.portrait .settings span {
+  display: none;
+}
+body.portrait #lab:not([data-focus='4']) .clocks > .line:nth-child(2) {
+  display: none;
+}
+body.portrait #lab[data-focus='4'] .clocks > .line:first-child {
+  display: none;
+}
+body.portrait .clocks {
+  border-radius: 7px;
+}
+body.portrait .duo {
+  gap: 6px;
+}
+body.portrait article {
+  padding: 9px;
+}
+body.portrait article canvas {
+  height: clamp(170px, 23vh, 255px);
+}
+body.portrait #stellar > .duo article:nth-child(2),
+body.portrait #gravity article:nth-child(2) {
+  order: -1;
+}
+body.portrait #stellar,
+body.portrait #rotation,
+body.portrait #gravity {
+  display: flex;
+  flex-direction: column;
+}
+body.portrait #detail .settings {
+  order: -1;
+}
+body.portrait #lab.touring .settings,
+body.portrait #lab.touring #focusBar {
+  display: none;
+}
+body.portrait #lab.touring .clocks button,
+body.portrait #lab.touring .clocks input {
+  display: none;
+}
+body.portrait #lab.touring .clocks .line {
+  justify-content: center;
+}
+body.portrait #lab.touring #tour strong {
+  font-size: 14px;
+}
+body.portrait #lab.touring #stellar > .duo article:first-child {
+  display: none;
+}
+body.portrait .controls {
+  border-top: 1px solid var(--rule);
+  margin-top: 8px;
+}
+@container (max-width:960px) {
+  #overview.testing tbody td:first-of-type:before {
+    content: 'Test prediction';
+  }
+}
+@media (max-height: 830px) {
+  @container (min-width:960px) {
+    .orbits canvas {
+      height: 182px;
+    }
+    #gravRow {
+      padding-block: 7px;
+    }
+    tbody td,
+    tbody th {
+      height: 52px;
+    }
+    .controls {
+      padding-block: 5px;
+    }
+    .strip canvas {
+      height: 92px;
+    }
+    header {
+      padding-bottom: 8px;
+    }
+  }
+}
