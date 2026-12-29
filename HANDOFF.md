@@ -9,8 +9,8 @@ use the branch history, code and tests to establish what actually shipped.
 
 ## Current baseline
 
-Reviewed 2026-12-29 UTC on `main` at base `cf77133`. Fetch to
-check for newer remote work. The [catalog](README.md#tools) lists 12 independent
+Reviewed 2026-12-29 UTC on `feature/tycho-system-lab` at base `a7e82f1`. Fetch to
+check for newer remote work. The [catalog](README.md#tools) lists 13 independent
 browser tools. The [build table](AGENTS.md#current-tools-and-commands)
 maps editable pages to tracked downloads, tests and shared assets.
 
@@ -24,6 +24,40 @@ maps editable pages to tracked downloads, tests and shared assets.
 | `1f1af4b`, `bdc8692`, `f5a1a21` | [Launch Lab](rocket-orbit-app/PLAN.md) completed its ten stages and received exhaust and heat shimmer updates. The [verification notes](rocket-orbit-app/README.md#verification-and-device-support) cover device limits. |
 
 ## Latest repository work
+
+### Tycho System Lab · complete
+
+2026-12-29 UTC on `feature/tycho-system-lab`, based on `origin/main` at
+`a7e82f1`. The new [offline lab](tycho-system-lab/Tycho_System_Lab.html)
+and [reproduction notes](tycho-system-lab/README.md) accompany its sources,
+data and tests in `tycho-system-lab/`. The root catalog and build table now
+include it. Existing lab sources and downloads are unchanged. Earth Orbit
+Lab's separate camera work remains on `feature/earth-orbit-camera-controls`
+at `82fb9b5`.
+
+The matched planetary comparison uses JPL DE442s geometric positions.
+The stellar model uses Earth relative to the solar system barycenter.
+Changing the view is independent of the two switches that remove motion
+terms. Bradley and Wettzell observations and Hipparcos fits stay fixed.
+The Newtonian trial tests an added force law. Keep the Hipparcos
+noncommercial license with the HTML.
+
+From `tycho-system-lab/`, `npm run check` passed all nine tests on Node.js
+26.15.0, including 24 DE441 Horizons checks. Regenerating the two extracts
+from the pinned kernel and catalog rows and rebuilding the HTML reproduced
+all three files byte for byte. `python tests/browser.py --realtime` passed
+in Chromium 159. The Firefox 159 and WebKit 27.2 runs checked tour steps
+without a real-time replay. All three used the isolated local file with
+networking disabled at 1440, 820, 390 and 320 px widths, including emulated
+touch, reduced motion, portrait and PNG checks. Physical touch devices and
+screen readers remain untested.
+
+The supplied plan stays untracked. The kernel cache and test captures stay
+ignored.
+For review, [repeat the comparison](tycho-system-lab/README.md#repeat-the-comparison)
+and check that centering on Earth preserves Mars at 0.644 AU and Sirius
+orbital Doppler at +4.64 km/s. Removing annual motion leaves the planetary
+range intact and takes orbital Doppler to zero.
 
 ### Gravity Lab · complete
 
