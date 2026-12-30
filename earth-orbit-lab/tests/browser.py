@@ -16,6 +16,184 @@ def change(sel,value):
     page.locator(sel).evaluate('(e,v)=>{e.value=v;e.dispatchEvent(new Event("change"))}',str(value))
 def snapshot():
     return [page.locator(q).text_content() for q in ('.meters','#xyz')]
+def coordinates():
+    return [page.input_value('#p'+i) for i in 'xyz']
+def clocks():
+    return page.locator('#clocks b').all_text_contents()[:2]
+def ctrl(canvas,x,y):
+    canvas.click(position=dict(x=x,y=y),modifiers=['Control'])
+def center_is_white(canvas):
+    # The main probe's optical center is at 40.8% of the width on desktop.
+    return canvas.evaluate("""c=>Array.from(c.getContext('2d').getImageData(
+        c.width*.408,c.height/2,1,1).data).every(v=>v===255)""")
+def drag(x,y,dx,dy,button='left'):
+    page.mouse.move(x,y)
+    page.mouse.down(button=button)
+    page.mouse.move(x+dx,y+dy,steps=3)
+    page.mouse.up(button=button)
+def camera_controls():
+    probe=page.locator('#probe canvas')
+    orbit=page.locator('#overview canvas')
+    def launch_object():
+        page.click('#reset')
+        page.click('[data-panel=sky]')
+        page.click('#find')
+        assert not page.input_value('#target')
+        page.click('[data-panel=surface]')
+        change('#lon',-60)
+        page.click('#fast')
+        page.click('#release')
+        change('#rate',600)
+        assert page.input_value('#minutes')=='75'
+    def choose(which):
+        # At 1440 x 900, the equatorial marker at 60° W is at (437,383).
+        ctrl(probe,437,383)
+        page.click('#choice button[value='+which+']')
+        page.wait_for_function("id=>document.querySelector('#target').value===id",arg=which)
+    launch_object()
+    start=coordinates()
+    release=page.text_content('#object')
+    original=snapshot()
+    lens=page.inner_text('#fov')
+    page.keyboard.down('Control')
+    drag(437,453,35,12)
+    page.keyboard.up('Control')
+    assert not page.is_visible('#choice') and not page.input_value('#target')
+    ctrl(probe,437,383)
+    page.keyboard.press('Escape')
+    assert page.text_content('#object')==release and not page.input_value('#target')
+    choose('marker')
+    assert page.inner_text('#probeTarget b')=='Marker · Follow'
+    assert coordinates()==start and page.text_content('#object')==release
+    probe.press('Escape')
+    page.click('#home')
+    choose('object')
+    ctrl(probe,60,230) # Miss
+    page.mouse.move(770,350)
+    assert page.inner_text('#probeTarget b')=='Object · Follow'
+    assert coordinates()==start and page.text_content('#object')==release
+    assert '32349' in page.text_content('#starTitle')
+    initial_range=page.text_content('#probeTarget span')
+    assert initial_range=='23325.241 km'
+    ctrl(orbit,117,46) # Earth locator
+    assert page.inner_text('#orbitTarget b')=='Earth · Follow'
+    orbit.press('Escape')
+    page.click('#swap')
+    page.click('#home')
+    page.click('#swap')
+    ctrl(orbit,140,136) # Small Sun disk
+    assert page.inner_text('#orbitTarget b')=='Sun · Follow'
+    assert coordinates()==start and snapshot()==original and page.inner_text('#fov')==lens
+    page.click('#swap')
+    page.click('#hide')
+    page.click('#step')
+    page.click('#hide')
+    page.click('#swap')
+    flight=page.text_content('#object')
+    result=snapshot()
+    assert 'Airborne' in flight and '438.820 km' in flight
+    assert center_is_white(probe) and page.text_content('#probeTarget span')==initial_range
+    eye=coordinates()
+    assert eye!=start and page.input_value('#target')=='object'
+    elapsed=clocks()
+    assert all(float(t.split()[0])>599 for t in elapsed)
+    page.click('[data-panel=camera]')
+    page.screenshot(path='.cache/tracking.png')
+    page.select_option('#tracking','aim')
+    assert coordinates()==eye and page.input_value('#lock')=='earth'
+    assert clocks()==['0.00000 s',elapsed[1]]
+    page.select_option('#tracking','follow')
+    assert coordinates()==eye and page.inner_text('#fov')==lens
+    drag(440,385,25,14)
+    turned=coordinates()
+    assert turned!=eye and page.text_content('#probeTarget span')==initial_range
+    assert center_is_white(probe)
+    page.mouse.wheel(0,-100)
+    page.wait_for_function("r=>document.querySelector('#probeTarget span').textContent!==r",arg=initial_range)
+    moved=coordinates()
+    assert moved!=turned and page.inner_text('#fov')==lens
+    assert float(page.inner_text('#probeTarget span').split()[0])<float(initial_range.split()[0])
+    assert snapshot()==result and page.text_content('#object')==flight
+    drag(440,385,20,10,'right')
+    page.keyboard.down('Shift')
+    drag(440,385,-20,-10)
+    page.keyboard.up('Shift')
+    assert coordinates()==moved and center_is_white(probe)
+    probe.press('Escape')
+    assert not page.input_value('#target') and coordinates()==moved and center_is_white(probe)
+    page.mouse.wheel(0,-120)
+    page.wait_for_function("f=>document.querySelector('#fov').textContent!==f",arg=lens)
+    assert coordinates()==moved
+    launch_object()
+    page.click('[data-panel=camera]')
+    page.select_option('#tracking','aim')
+    choose('object')
+    page.click('#step')
+    assert coordinates()==start and center_is_white(probe)
+    assert page.text_content('#probeTarget span')!=initial_range
+    assert snapshot()==result and page.text_content('#object')==flight
+    elapsed=clocks()
+    probe.press('Equal')
+    assert coordinates()==start and clocks()==elapsed
+    # Move between Earth and the object, 3% short of the object's radius.
+    # The object must draw and be pickable with Earth's center behind us.
+    page.click('#camera summary')
+    for axis,value in zip('xyz',[2506.21,-6119.10,0]):
+        page.fill('#p'+axis,str(value))
+    page.click('#place')
+    assert center_is_white(probe)
+    probe.press('Escape')
+    ctrl(probe,442,315)
+    assert page.input_value('#target')=='object'
+    page.select_option('#tracking','follow')
+    page.click('[data-panel=surface]')
+    page.click('#clear')
+    assert not page.input_value('#target') and 'release ended' in page.inner_text('#notice')
+    # Both ends of this one-hour step are safe. In between, following
+    # the object would put this particular offset inside Earth.
+    launch_object()
+    page.click('[data-panel=camera]')
+    page.select_option('#target','object')
+    if not page.is_visible('#px'):page.click('#camera summary')
+    for axis,value in zip('xyz',[-9500,-6000,0]):
+        page.fill('#p'+axis,str(value))
+    page.click('#place')
+    change('#rate',3600)
+    page.click('#step')
+    assert not page.input_value('#target') and 'Earth' in page.inner_text('#notice')
+    assert 'Airborne' in page.text_content('#object') and clocks()[0]=='0.00000 s'
+    launch_object()
+    choose('object')
+    for _ in range(5):page.click('#step')
+    assert 'Behind Earth' in page.inner_text('#probeTarget') and page.input_value('#target')=='object'
+    launch_object()
+    # Advance while the button is held. The points move away from the
+    # pointer, but confirmation must still offer the pair seen on press.
+    page.mouse.move(437,453)
+    page.keyboard.down('Control')
+    page.mouse.down()
+    page.locator('#step').evaluate('button=>button.click()')
+    page.mouse.up()
+    page.keyboard.up('Control')
+    page.click('#choice button[value=object]')
+    page.wait_for_selector('#probeTarget')
+    assert page.input_value('#target')=='object' and page.text_content('#object')==flight
+    page.click('#home')
+    probe.click(position=dict(x=440,y=315))
+    assert not page.text_content('#object') and page.input_value('#lat')!='0'
+    page.click('#reset')
+    ctrl(probe,440,315)
+    page.click('#step')
+    elapsed=clocks()
+    page.click('[data-panel=camera]')
+    change('#move',60000)
+    probe.press('w') # End beyond Earth, but segment crosses it
+    assert 'surface' in page.inner_text('#notice') and clocks()==elapsed and coordinates()==start
+    probe.press('s')
+    assert not page.is_visible('#notice') and clocks()==['0.00000 s',elapsed[1]]
+    page.click('#reset')
+    assert not page.input_value('#target') and not page.locator('.tracking:visible').count()
+    print('Camera selection, independent tracking, orbit, travel limits and release passed')
 def open_page(w,h):
     p=browser.new_page(viewport=dict(width=w,height=h),offline=True,reduced_motion='reduce',has_touch=True)
     p.on('pageerror',lambda e: errors.append(e.stack))
@@ -44,6 +222,7 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as pw:
     assert 'end of 2100' in page.inner_text('#notice')
     page.click('#reset')
     assert snapshot()==original
+    camera_controls()
     page.mouse.move(430,370)
     page.mouse.wheel(0,-220)
     page.wait_for_function('document.querySelector("#fov").textContent!="41.0°"')
@@ -125,6 +304,9 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as pw:
     assert '2 visible' in page.inner_text('#starData')
     assert '90.000' in page.inner_text('#clocks')
     page.screenshot(path='.cache/lens.png')
+    ctrl(page.locator('#probe canvas'),442,315)
+    assert page.inner_text('#probeTarget b')=='Black hole · Follow'
+    page.locator('#probe canvas').press('Escape')
     # At this viewport the two outlined Sirius images lie at (266,311)
     # and (670,321) in canvas coordinates. Select a different entry first.
     for x,y in [(266,311),(670,321)]:
@@ -171,16 +353,58 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as pw:
         assert not page.is_visible('#probe')
         page.tap('#hide')
         page.tap('#swap')
+        page.tap('[data-panel=camera]')
+        page.locator('#target').press('ArrowDown')
+        page.locator('#tracking').press('ArrowDown')
+        assert page.inner_text('#probeTarget b')=='Earth · Aim only'
+        before=coordinates()
+        probe=page.locator('#probe canvas')
+        probe.press('ArrowUp')
+        assert before!=coordinates() and page.inner_text('#fov')=='41.0°'
+        before=coordinates()
+        probe.press('PageUp')
+        assert before!=coordinates()
+        probe.press('PageDown')
+        assert before==coordinates()
+        page.tap('#swap')
+        page.select_option('#target','sun')
+        page.screenshot(path=f'.cache/targets{w}.png',full_page=True)
+        assert page.evaluate("""()=>document.documentElement.scrollWidth<=innerWidth &&
+            [...document.querySelectorAll('.tracking')].every(el=>{
+                const a=el.getBoundingClientRect(),b=el.parentNode.getBoundingClientRect()
+                return a.width>0 && a.x>=b.x && a.right<=b.right && a.y>=b.y && a.bottom<=b.bottom &&
+                    el.scrollWidth<=el.clientWidth
+            })""")
+        page.tap('#swap')
+        page.tap('#nearer')
+        assert coordinates()!=before
         if w==390:
             page.evaluate('window.scrollTo(0,0)')
             touch=page.context.new_cdp_session(page)
             def pinch(event,spread):
                 points=[] if not spread else [dict(x=195+k*spread,y=260,id=k+1) for k in [-1,1]]
                 touch.send('Input.dispatchTouchEvent',{'type':event,'touchPoints':points})
+            eye=coordinates()
+            site=page.input_value('#lat')
+            pinch('touchStart',35)
+            pinch('touchEnd',0)
+            assert coordinates()==eye and page.input_value('#lat')==site
             pinch('touchStart',45)
             pinch('touchMove',85)
             pinch('touchEnd',0)
             assert float(page.inner_text('#fov')[:-1])<30
+            assert coordinates()==eye and page.input_value('#lat')==site
+            def finger(event,x=None):
+                points=[] if x is None else [dict(x=x,y=260,id=1)]
+                touch.send('Input.dispatchTouchEvent',{'type':event,'touchPoints':points})
+            finger('touchStart',195)
+            finger('touchCancel')
+            assert coordinates()==eye and page.input_value('#lat')==site
+            finger('touchStart',195)
+            finger('touchMove',225)
+            finger('touchEnd')
+            assert coordinates()!=eye and page.input_value('#lat')==site
+            assert page.input_value('#target')=='earth'
         page.close()
     live=browser.new_page(offline=True,reduced_motion='no-preference')
     live.on('pageerror',lambda e:errors.append(e.stack))

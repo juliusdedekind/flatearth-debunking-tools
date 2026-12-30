@@ -25,6 +25,32 @@ maps editable pages to tracked downloads, tests and shared assets.
 
 ## Latest repository work
 
+### Earth Orbit Lab · camera controls complete
+
+2026-12-29 UTC on `feature/earth-orbit-camera-controls`, based on `00da936`.
+The [camera plan](earth-orbit-lab/CAMERA_CONTROLS_PLAN.md) is implemented in
+`earth-orbit-lab/src/`. Each view supports Ctrl-click or menu selection,
+Follow and Aim only, orbit drag, distance changes and Escape. The new
+`travel.js` checks full manual arcs and segments. Rendering, the sky and
+clock samples share the marker and object motion through contact and return.
+The [README](earth-orbit-lab/README.md#watch-the-same-release-from-two-positions)
+and in-app guide describe the controls and the 60° W release.
+
+From `earth-orbit-lab/`, `npm ci` and `npm run check` passed on Node.js
+26.15.0. All 30 tests passed and the build regenerated `Earth_Orbit_Lab.html`.
+`python tests/browser.py` passed offline in Chromium 159 at four viewport sizes
+with mouse, keyboard, emulated touch, pinch and reduced motion. Both tracking
+modes gave **438.820 km** at 600 s. Shorter Firefox 159 and WebKit 27.2 checks
+passed. Integrating over actual timestamp intervals corrected the one-day
+1 AU ISCO overview clock from 81,458.70127 s to 81,458.70119 s, matching
+86,400 √(8/9).
+
+Playback checks sample the path and can miss very brief crossings between
+samples. Physical touch devices, assistive technology and the optional full
+I/311 import were not tested. Captures and installed packages stay local.
+The standalone HTML matched a second build byte for byte. For review, repeat
+the 60° W release in both tracking modes and compare the height at 600 s.
+
 ### Gravity Lab · complete
 
 2026-12-29 UTC on `main`, based on `cf77133`. The previously local

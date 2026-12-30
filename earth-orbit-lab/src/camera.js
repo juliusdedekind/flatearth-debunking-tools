@@ -32,22 +32,72 @@ export function camera(s, overview = false) {
     offset,
     lock: overview ? 'sun' : 'earth',
     target: overview ? 'sun' : 'earth',
+    selection: null,
+    tracking: 'follow',
     fov: overview ? 46 : 41,
     overview
   }
 }
+// Keep the user's position lock available when switching back to Aim only.
+export function motionLock(cam) {
+  return cam.tracking === 'follow' && cam.selection ? cam.selection : cam.lock
+}
+export function targetAt(id, s) {
+  if (id === 'earth') return s.p
+  if (id === 'sun') return O
+  const body = id === 'marker' ? s.point : id === 'object' ? s.object : null
+  return body ? add(s.p, body.q) : null
+}
+function turn(lock, s) {
+  if (lock === 'marker') return s.angle
+  return lock === 'object' ? s.object.turn : 0
+}
 export function locate(cam, s) {
-  if (cam.lock === 'rot') {
+  const lock = motionLock(cam)
+  if (lock === 'rot') {
     const basis = frame(s)
     const r = cam.lagrange ? norm(s.p) : 1
     return basis.reduce((sum, v, i) => add(sum, mul(v, r * cam.offset[i])), O)
   }
-  return cam.lock === 'earth' ? add(s.p, cam.offset) : cam.offset
+  if (lock === 'marker' || lock === 'object')
+    return add(targetAt(lock, s), rotate(cam.offset, Z, turn(lock, s)))
+  return lock === 'earth' ? add(s.p, cam.offset) : cam.offset
+}
+export function atEye(cam, eye, s) {
+  const lock = motionLock(cam)
+  const offset =
+    lock === 'object' || lock === 'marker'
+      ? rotate(sub(eye, targetAt(lock, s)), Z, -turn(lock, s))
+      : coordinates(lock, eye, s)
+  return { ...cam, offset, lagrange: null }
+}
+// Retain roll through the poles. Transport the right vector along the
+// shortest arc from the previous sightline instead of choosing a new north.
+function rightAxis(cam, forward) {
+  if (!cam.right) return unit(cross(forward, Math.abs(forward[2]) > 0.999 ? X : Z))
+  const axis = cross(cam.aim, forward)
+  const right =
+    norm(axis) < 1e-12
+      ? cam.right
+      : rotate(cam.right, unit(axis), Math.atan2(norm(axis), dot(cam.aim, forward)))
+  return unit(sub(right, mul(forward, dot(right, forward))))
+}
+export function track(cam, s, o, selection, tracking = cam.tracking) {
+  const next = {
+    ...cam,
+    tracking,
+    selection,
+    target: selection || 'free',
+    aim: o.forward,
+    right: o.right,
+    pan: selection && selection !== cam.selection ? [0, 0] : cam.pan
+  }
+  return motionLock(next) === motionLock(cam) ? next : atEye(next, o.eye, s)
 }
 export function optics(cam, s, width, height, small = false) {
   const eye = locate(cam, s),
-    forward = cam.target === 'free' ? cam.aim : unit(sub(cam.target === 'earth' ? s.p : O, eye))
-  const right = unit(cross(forward, Math.abs(forward[2]) > 0.999 ? X : Z)),
+    forward = cam.target === 'free' ? cam.aim : unit(sub(targetAt(cam.target, s), eye))
+  const right = rightAxis(cam, forward),
     up = cross(right, forward)
   const f = (Math.min(width, height) * 0.5) / Math.tan((cam.fov * DEG) / 2)
   const cx = width * ((small || width < 560 || cam.overview ? 0.5 : 0.408) + cam.pan[0]),
@@ -92,54 +142,78 @@ export function zoom(cam, factor, o, x, y, dx = 0, dy = 0) {
   }
 }
 export function aim(cam, o, dx, dy) {
-  cam.aim = rotate(rotate(o.forward, o.right, dy / o.f), o.up, dx / o.f)
+  const next = rotate(rotate(o.forward, o.right, dy / o.f), o.up, dx / o.f)
+  cam.right = rightAxis({ aim: o.forward, right: o.right }, next)
+  cam.aim = next
   cam.target = 'free'
 }
-export function navigate(view, update, pick, move) {
+export function navigate(view, { update, pick, targets, select, move, turn, dolly }) {
   const c = view.canvas,
     pointers = new Map()
-  let moved = false
+  let press, multi
   const pos = (e) => [e.offsetX, e.offsetY]
   const pair = () => {
     const [[x, y], [u, v]] = pointers.values()
     return [(x + u) / 2, (y + v) / 2, Math.max(1, Math.hypot(x - u, y - v))]
   }
   c.oncontextmenu = (e) => e.preventDefault()
+  const drag = (dx, dy) => {
+    const o = view.o
+    if (view.cam.selection) {
+      const scale = Math.PI / Math.min(o.width, o.height)
+      turn(view, dx * scale, dy * scale)
+    } else aim(view.cam, o, dx, dy)
+  }
   c.onwheel = (e) => {
     e.preventDefault()
-    zoom(view.cam, Math.exp(-e.deltaY * (e.deltaMode ? 0.035 : 0.0015)), view.o, ...pos(e))
+    if (view.cam.selection) dolly(view, Math.exp(clamp(e.deltaY * (e.deltaMode ? 0.035 : 0.001), -2, 2)))
+    else zoom(view.cam, Math.exp(-e.deltaY * (e.deltaMode ? 0.035 : 0.0015)), view.o, ...pos(e))
     update()
   }
   c.onpointerdown = (e) => {
+    if (e.button !== 0 && e.button !== 2) return
     c.setPointerCapture(e.pointerId)
     c.focus({ preventScroll: true })
-    if (!pointers.size) moved = false
-    pointers.set(e.pointerId, pos(e))
+    const xy = pos(e)
+    multi = pointers.size > 0
+    if (multi) press = null
+    else {
+      const pan = e.shiftKey || e.button === 2
+      press = { xy, pan, candidates: !pan && e.ctrlKey ? targets(view, ...xy) : null }
+    }
+    pointers.set(e.pointerId, xy)
   }
   c.onpointermove = (e) => {
-    if (!pointers.has(e.pointerId)) return
+    if (!pointers.has(e.pointerId) || !e.buttons || (multi && pointers.size !== 2)) return
     const prev = pointers.get(e.pointerId),
       [x, y] = pos(e)
     const dx = x - prev[0],
       dy = y - prev[1],
       o = view.o
-    if (!moved && Math.hypot(dx, dy) < 3 && pointers.size === 1) return
-    moved = true
+    if (press && !press.moved && Math.hypot(dx, dy) < 3) return
+    if (press) press.moved = true
+    if (press?.candidates) return
     const before = pointers.size === 2 ? pair() : null
     pointers.set(e.pointerId, [x, y])
     if (before) {
       const [u, v, d] = pair()
       zoom(view.cam, d / before[2], o, before[0], before[1], u - before[0], v - before[1])
-    } else if (e.shiftKey || e.buttons === 2) zoom(view.cam, 1, o, x, y, dx, dy)
-    else aim(view.cam, o, dx, dy)
+    } else if (press?.pan || e.shiftKey || e.buttons === 2) zoom(view.cam, 1, o, x, y, dx, dy)
+    else drag(dx, dy)
     update()
   }
-  c.onpointercancel = (e) => pointers.delete(e.pointerId)
+  c.onpointercancel = c.onlostpointercapture = (e) => {
+    if (pointers.delete(e.pointerId)) press = null
+  }
   c.onpointerup = (e) => {
-    pointers.delete(e.pointerId)
-    if (!moved) pick(view, ...pos(e))
+    if (!pointers.delete(e.pointerId) || !press || press.pan || press.moved || e.button !== 0) return
+    const [x, y] = pos(e)
+    if (Math.hypot(x - press.xy[0], y - press.xy[1]) >= 3) return
+    if (press.candidates) select(view, press.candidates)
+    else if (!e.ctrlKey) pick(view, x, y)
   }
   c.onkeydown = (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return
     const key = e.key.toLowerCase(),
       o = view.o
     const step = {
@@ -150,15 +224,13 @@ export function navigate(view, update, pick, move) {
       q: o.up,
       e: mul(o.up, -1)
     }[key]
-    if (step) move(view, step)
+    if (key === 'escape' && view.cam.selection) select(view, [null])
+    else if (view.cam.selection && (key === 'pageup' || key === 'pagedown'))
+      dolly(view, key === 'pageup' ? 0.9 : 1 / 0.9)
+    else if (step) move(view, step)
     else if (key === '+' || key === '=' || key === '-') zoom(view.cam, key === '-' ? 0.8 : 1.25)
     else if (key.startsWith('arrow'))
-      aim(
-        view.cam,
-        o,
-        { arrowleft: 30, arrowright: -30 }[key] || 0,
-        { arrowup: 30, arrowdown: -30 }[key] || 0
-      )
+      drag({ arrowleft: 30, arrowright: -30 }[key] || 0, { arrowup: 30, arrowdown: -30 }[key] || 0)
     else return
     e.preventDefault()
     update()

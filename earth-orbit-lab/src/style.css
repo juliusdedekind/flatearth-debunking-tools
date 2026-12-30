@@ -174,6 +174,40 @@ canvas:active {
 .caption b {
   font-weight: 560;
 }
+.tracking {
+  position: absolute;
+  top: 51px;
+  left: 23px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  max-width: calc(100% - 46px);
+  padding: 5px 9px;
+  pointer-events: none;
+  font-size: 12px;
+  background: #091421ed;
+  border-left: 2px solid var(--blue);
+  border-radius: 0 6px 6px 0;
+}
+.tracking b {
+  color: var(--blue);
+  font-weight: 570;
+}
+.tracking em {
+  color: var(--gold);
+  font-style: normal;
+}
+.tracking em:empty {
+  display: none;
+}
+.small .tracking {
+  top: auto;
+  left: 10px;
+  bottom: 8px;
+  max-width: calc(100% - 20px);
+  column-gap: 6px;
+  padding-inline: 6px;
+}
 .caption i {
   color: var(--blue);
 }
@@ -229,7 +263,7 @@ canvas:active {
 }
 #notice {
   position: absolute;
-  top: 65px;
+  bottom: 70px;
   left: 22px;
   max-width: 70%;
   padding: 6px 12px;
@@ -237,6 +271,7 @@ canvas:active {
   background: #34251e;
   color: #ffda9a;
   z-index: 2;
+  pointer-events: none;
 }
 .meters,
 .time {
@@ -438,6 +473,16 @@ dialog::backdrop {
 dialog form {
   float: right;
 }
+#choice {
+  width: min(410px, 95vw);
+}
+#choice form {
+  float: none;
+  flex-wrap: wrap;
+}
+#choice [value='marker'] {
+  color: #ff9bc7;
+}
 [hidden] {
   display: none !important;
 }
@@ -462,11 +507,11 @@ section .row {
 section .row label {
   margin: 0;
 }
-.find button {
+section .find button {
   flex: none;
   padding-inline: 9px;
 }
-.find label {
+section .find label {
   min-width: 87px;
 }
 #warning,
@@ -594,6 +639,20 @@ section input[type='range'] {
   }
   .caption span {
     display: none;
+  }
+  .tracking {
+    top: 42px;
+    left: 12px;
+    max-width: calc(100% - 24px);
+  }
+  .view:not(.small) .tracking {
+    flex-direction: column;
+  }
+  #notice {
+    bottom: auto;
+    top: 115px;
+    left: 12px;
+    max-width: calc(100% - 24px);
   }
   #tools {
     bottom: auto;
