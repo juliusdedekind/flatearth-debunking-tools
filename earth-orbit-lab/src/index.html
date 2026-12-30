@@ -25,6 +25,12 @@
       </svg>
       <h1>Earth Orbit Lab</h1>
       <span class="badge" id="modeTag">JPL DE442s</span>
+      <div id="shortcuts">
+        <span><kbd>Ctrl-click</kbd> Select</span>
+        <span><kbd>Shift-drag</kbd> Move sideways</span>
+        <span><kbd>Ctrl-drag</kbd> Orbit</span>
+        <span><kbd>Scroll</kbd> Move in or out</span>
+      </div>
       <button id="reset"><i data-icon="reset"></i>Reset</button>
       <button id="guide"><i data-icon="help"></i>Guide</button>
     </header>
@@ -33,7 +39,10 @@
         <div id="views">
           <div class="view" id="probe">
             <canvas tabindex="0" aria-label="Earth probe view"></canvas>
-            <div class="caption"><i data-icon="camera"></i><b>Earth probe</b><span></span></div>
+            <div class="caption">
+              <i data-icon="camera"></i><b id="probeName">Earth probe</b><span></span>
+              <span id="probeRange"></span>
+            </div>
             <div class="tracking" id="probeTarget" hidden><b></b><span></span><em></em></div>
           </div>
           <div class="view small" id="overview">
@@ -283,8 +292,9 @@
             <button id="nearer">Move closer</button><button id="farther">Move farther</button>
           </div>
           <p>
-            Ctrl-click a target in either view or choose one above. Drag to orbit and scroll to change
-            distance. Escape clears the target. With no target, drag to aim and scroll to zoom.
+            Ctrl-click a target in either view or choose one above. Shift-drag moves the camera
+            left or right without turning. Ctrl-drag orbits the target. Scroll forward to approach
+            it or back to retreat. The lens stays fixed.
           </p>
           <p class="hint">
             Follow travels with the target. Aim only watches it from the position lock below.
@@ -319,8 +329,9 @@
             >
           </div>
           <p class="hint">
-            Shift-drag or right-drag to pan. Pinch or press + or − to zoom. Focus a view to use
-            arrows and Page Up or Page Down. Fly with W A S D and Q E.
+            Right-drag to pan. Pinch or press + or − to zoom. Focus a view to use the arrow keys
+            to aim or orbit, Page Up and Page Down to change distance, or Escape to stop tracking.
+            Fly with W A S D and Q E.
           </p>
           <div class="row find">
             <label
@@ -367,18 +378,26 @@
       </p>
       <p>
         Choose Surface to release an object at the equator. In Sky, the Sirius experiment puts both images
-        in view. Camera controls apply to the main view. Swap to edit the inset.
+        in view. The green Probe dot in Orbit marks the probe camera’s position. At this scale
+        it often sits inside Earth’s ring.
+      </p>
+      <h3>Quick camera</h3>
+      <p>
+        Use either view directly. The probe starts aimed at Earth. Orbit starts aimed at the central body.
+        Ctrl-click Earth, its ring, the central body, the pink marker or the white object to select
+        a target. If the points overlap, choose one. With no selection, start Ctrl-drag on a
+        single target to orbit it, or on empty sky to orbit the body in view.
       </p>
       <p>
-        Ctrl-click Earth, its locator ring, the central body, the pink marker or the white object.
-        When the points overlap, choose which to track. You can also use Orbit target in Camera.
-        Follow travels with the target. Aim only keeps your position lock as the target moves.
+        <b>Shift-drag</b> left or right to move sideways without turning. <b>Ctrl-drag</b> to
+        face the target and orbit it at a fixed distance. <b>Scroll</b> forward or back to travel
+        toward or away from the target, even when it’s off-center. Pinch or use + and − to zoom.
       </p>
       <p>
-        Release Ctrl. Drag or use the arrow keys to orbit. Scroll or use Page Up and Page Down to
-        change distance. The lens stays fixed. Pinch or use + and − for optical zoom.
-        Press Escape in the view to return to drag-to-aim and scroll-to-zoom.
-        Both cameras share one instant. Moving a camera changes its view and can change its clock.
+        Once you select a target, a plain drag, one finger or the arrow keys also orbit it.
+        Press Escape to stop tracking. In free aim, drag to look around and scroll to zoom.
+        The Camera panel controls the main view. Swap to edit the inset. Follow travels with
+        the target. Aim only keeps your position lock. Moving a camera restarts its clock.
       </p>
       <p>
         Sizes and distances share one scale. Labels, arrows, locator rings and the atmospheric glow are

@@ -1,5 +1,5 @@
 import { R, SUN, O, TAU, add, sub, mul, norm, dot, cross, unit, rotate, clamp } from './math.js'
-import { atEye, targetAt } from './camera.js'
+import { atEye, targetAt, track, optics } from './camera.js'
 
 const outer = 1e12
 // Keep a small numerical clearance from a point where the sightline vanishes.
@@ -33,18 +33,44 @@ export function travel(cam, s, eye, end) {
   return reason ? { reason } : { cam: next }
 }
 export function approach(cam, s, eye, factor) {
-  const target = targetAt(cam.selection, s)
-  const radius = cam.selection === 'earth' ? R : cam.selection === 'sun' ? (s.boundary ?? SUN) : 0
+  const target = targetAt(cam.target, s)
+  const radius = cam.target === 'earth' ? R : cam.target === 'sun' ? (s.boundary ?? SUN) : 0
   const offset = sub(eye, target)
   const distance = radius + (norm(offset) - radius) * factor
   return travel(cam, s, eye, add(target, mul(unit(offset), distance)))
 }
 
+// One pixel of drag moves the eye one pixel's width at the target's depth.
+// Keep the optical axes fixed, even over a long sequence of pointer events.
+export function translate(cam, s, o, dx) {
+  if (!dx) return { cam }
+  const target = targetAt(cam.target, s)
+  const depth = target
+    ? dot(sub(target, o.eye), o.forward)
+    : Math.min(norm(sub(s.p, o.eye)), norm(o.eye))
+  const end = add(o.eye, mul(o.right, (dx * depth) / o.f))
+  const result = travel(cam, s, o.eye, end)
+  if (target && result.cam && result.cam !== cam) {
+    result.cam.aim = o.forward
+    result.cam.right = o.right
+    result.cam.yaw = Math.atan2(dot(sub(target, end), o.right), depth)
+  }
+  return result
+}
+
 // dx, dy are angles in the camera's own axes. The combined rotation traces
 // one great circle, including for diagonal drags from the top-down view.
-export function orbit(cam, s, o, dx, dy) {
+export function orbit(cam, s, o, dx, dy, id = cam.target) {
   const angle = Math.hypot(dx, dy)
   if (!angle) return { cam }
+  // Align the rotation axes with the pivot after free aim or translation.
+  // Commit an implicit selection only if the whole arc is safe.
+  if (id === 'free') id = cam.overview ? 'sun' : 'earth'
+  if (cam.selection !== id || cam.yaw) {
+    cam = track(cam, s, o, id)
+    cam.yaw = 0
+    o = optics(cam, s, o.width, o.height, o.small)
+  }
   const axis = unit(add(mul(o.up, -dx), mul(o.right, -dy)))
   const target = targetAt(cam.selection, s)
   const offset = sub(o.eye, target)

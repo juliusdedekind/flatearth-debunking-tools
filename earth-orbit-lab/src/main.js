@@ -40,7 +40,7 @@ import {
   targetAt,
   track
 } from './camera.js'
-import { positionLimit, travel, orbit, approach } from './travel.js'
+import { positionLimit, travel, orbit, approach, translate } from './travel.js'
 import { texture } from './globe.js'
 import { draw, fmt, targets } from './view.js'
 
@@ -316,6 +316,7 @@ function select(v, ids) {
   if (ids[0] === 'object' && !s.object) return notice('Release an object first.')
   notice()
   retarget(v, ids[0])
+  v.cam.yaw = 0
   render()
 }
 function reposition(v, { cam, reason }) {
@@ -327,8 +328,12 @@ function reposition(v, { cam, reason }) {
 function dolly(v, factor) {
   reposition(v, approach(v.cam, s, v.o.eye, factor))
 }
-function turn(v, dx, dy) {
-  reposition(v, orbit(v.cam, s, v.o, dx, dy))
+function slide(v, dx) {
+  reposition(v, translate(v.cam, s, v.o, dx))
+}
+function turn(v, dx, dy, id) {
+  if (id === 'object' && !s.object) return notice('Release an object first.')
+  reposition(v, orbit(v.cam, s, v.o, dx, dy, id))
 }
 function move(v, step) {
   if (!$('move').checkValidity() || !number('move'))
@@ -343,8 +348,8 @@ function caption(v) {
   const id = cam.selection
   const tag = box.querySelector('.tracking')
   tag.hidden = !id
-  if (id) v.canvas.setAttribute('aria-describedby', tag.id)
-  else v.canvas.removeAttribute('aria-describedby')
+  const description = cam.overview ? 'probeName probeRange' : id ? '' : 'probeRange'
+  v.canvas.setAttribute('aria-describedby', [id && tag.id, description].filter(Boolean).join(' '))
   box.querySelector('.caption span').textContent = id
     ? ''
     : '·  ' + { earth: 'Earth-relative', rot: 'Rotating', sun: 'Center-relative' }[cam.lock]
@@ -366,7 +371,7 @@ function cameraUI() {
   if (central.text !== centralName()) central.text = centralName()
   $('target').querySelector('[value=object]').disabled = !s.object
   $('tracking').value = c.tracking
-  $('rangeControls').hidden = !c.selection
+  $('rangeControls').hidden = c.target === 'free'
   $('aim').value = c.selection ? 'tracked' : c.target
   $('lens').value = String(c.fov)
   if ($('lens').selectedIndex < 0) $('lens').value = ''
@@ -407,7 +412,7 @@ function updateObserver(v) {
   }
   // A hidden view also advances. Its last rendered optics can be stale,
   // so recover the latest safe eye from the observer, not the canvas.
-  const free = { ...cam, selection: null, target: 'free', aim: v.o.forward, right: v.o.right }
+  const free = { ...cam, selection: null, target: 'free', yaw: 0, aim: v.o.forward, right: v.o.right }
   if (removed && motionLock(cam) === cam.lock && !positionLimit(locate(free, s), s)) v.cam = free
   else {
     const eye = positionLimit(previous.eye, s) ? mul(Z, 3 * AU) : previous.eye
@@ -472,7 +477,7 @@ function selectStar(id, aim = false) {
     const img = images(stars.get(id), main().sky)[0]
     if (img) {
       retarget(main(), null)
-      Object.assign(main().cam, { target: 'free', aim: img.ray, right: null, pan: [0, 0] })
+      Object.assign(main().cam, { target: 'free', yaw: 0, aim: img.ray, right: null, pan: [0, 0] })
     }
   }
   render()
@@ -490,6 +495,7 @@ function pick(v, x, y) {
   if (v.locator && Math.hypot(x - v.locator[0], y - v.locator[1]) <= 14) {
     retarget(v, null)
     v.cam.target = 'earth'
+    v.cam.yaw = 0
     v.cam.pan = [0, 0]
     render()
     return
@@ -513,13 +519,18 @@ function render() {
     track: checked('track')
   }
   for (const v of views) {
+    updateObserver(v)
+    v.drop = drop
+  }
+  const probeEye = views[0].observer.eye
+  $('probeRange').textContent = fmt(norm(sub(probeEye, s.p)), 1) + ' km from Earth’s center'
+  $('probeRange').hidden = !!views[0].cam.selection
+  for (const v of views) {
     const small = v !== main()
     v.box.classList.toggle('small', small)
     v.box.hidden = hidden && small
-    updateObserver(v)
-    v.drop = drop
     if (!v.box.hidden) {
-      draw(v, s, settings)
+      draw(v, s, settings, probeEye)
       caption(v)
     }
   }
@@ -652,7 +663,7 @@ function init(map) {
   views = ['probe', 'overview'].map((id) => ({ box: $(id), canvas: $(id).querySelector('canvas'), map }))
   for (const view of views) {
     resetCam(view)
-    navigate(view, { update: render, pick, targets, select, move, turn, dolly })
+    navigate(view, { update: render, pick, targets, select, move, turn, dolly, slide })
   }
   for (const b of document.querySelectorAll('nav button'))
     b.onclick = () => {
@@ -706,7 +717,7 @@ function init(map) {
   }
   $('aim').onchange = (e) => {
     retarget(main(), null)
-    Object.assign(main().cam, { target: e.target.value, aim: main().o.forward, right: null, pan: [0, 0] })
+    Object.assign(main().cam, { target: e.target.value, yaw: 0, aim: main().o.forward, right: null, pan: [0, 0] })
     render()
   }
   $('lens').onchange = () => {
@@ -737,6 +748,7 @@ function init(map) {
         lock: 'rot',
         lagrange: id,
         target: 'earth',
+        yaw: 0,
         pan: [0, 0],
         fov: [0, 1, 1, 1, 2][id]
       })

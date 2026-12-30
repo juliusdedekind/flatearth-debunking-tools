@@ -9,7 +9,7 @@ use the branch history, code and tests to establish what actually shipped.
 
 ## Current baseline
 
-Reviewed 2026-12-30 UTC on `integration/tycho-system-lab` at base `5c8bd25`. Fetch to
+Reviewed 2026-12-30 UTC on `main` at base `0b80cbb`. Fetch to
 check for newer remote work. The [catalog](README.md#tools) lists 13 independent
 browser tools. The [build table](AGENTS.md#current-tools-and-commands)
 maps editable pages to tracked downloads, tests and shared assets.
@@ -24,6 +24,35 @@ maps editable pages to tracked downloads, tests and shared assets.
 | `1f1af4b`, `bdc8692`, `f5a1a21` | [Launch Lab](rocket-orbit-app/PLAN.md) completed its ten stages and received exhaust and heat shimmer updates. The [verification notes](rocket-orbit-app/README.md#verification-and-device-support) cover device limits. |
 
 ## Latest repository work
+
+### Earth Orbit Lab · quick camera controls complete
+
+2026-12-30 UTC on `main`, based on `0b80cbb`. Fetch and fast-forward pull
+confirmed the clean checkout matched `origin/main` before editing.
+
+The [quick controls](earth-orbit-lab/README.md#quick-camera) extend the
+tracking controls from `82fb9b5`. In either view, Shift-drag translates the
+eye horizontally without turning. Ctrl-drag orbits a selection or picks a
+pivot on first movement. The wheel follows the line to the target, including
+after translation. The initial aims are Earth and the central body. Free aim
+keeps wheel zoom. Right drag pans. The Camera panel retains the advanced
+controls. Orbit projects the current probe position even when both positions
+fall inside Earth’s locator ring. The source, guide, README, camera plan,
+tests and standalone HTML changed under `earth-orbit-lab/`.
+
+`npm ci` and `npm run check` in `earth-orbit-lab/` passed on Node.js 24.15.0.
+All 33 tests passed. A repeat build reproduced `Earth_Orbit_Lab.html` byte
+for byte. `tests/browser.py` passed offline in Chromium 149 at four viewport
+sizes with the local I/311 import, keyboard, mouse, emulated touch, pinch
+and reduced motion. Both tracking modes still gave **438.820 km** at 600 s.
+Python used the lab’s existing virtual environment. Captures stayed in
+ignored `.test-output/`. Firefox, WebKit, physical touch devices and screen
+readers were not tested for this change. Playback collision checks remain
+sampled and can miss brief crossings.
+
+For review, open the [download](earth-orbit-lab/Earth_Orbit_Lab.html), reset,
+Shift-drag right, scroll toward Earth and Ctrl-drag to orbit. The lens
+stays at 41°. Choose Camera → L3 to see the probe opposite Earth in Orbit.
 
 ### Tycho System Lab · complete
 
@@ -67,32 +96,6 @@ For review, [repeat the comparison](tycho-system-lab/README.md#repeat-the-compar
 and check that centering on Earth preserves Mars at 0.644 AU and Sirius
 orbital Doppler at +4.64 km/s. Removing annual motion leaves the planetary
 range intact and takes orbital Doppler to zero.
-
-### Earth Orbit Lab · camera controls complete
-
-2026-12-29 UTC on `feature/earth-orbit-camera-controls`, based on `00da936`.
-The [camera plan](earth-orbit-lab/CAMERA_CONTROLS_PLAN.md) is implemented in
-`earth-orbit-lab/src/`. Each view supports Ctrl-click or menu selection,
-Follow and Aim only, orbit drag, distance changes and Escape. The new
-`travel.js` checks full manual arcs and segments. Rendering, the sky and
-clock samples share the marker and object motion through contact and return.
-The [README](earth-orbit-lab/README.md#watch-the-same-release-from-two-positions)
-and in-app guide describe the controls and the 60° W release.
-
-From `earth-orbit-lab/`, `npm ci` and `npm run check` passed on Node.js
-26.15.0. All 30 tests passed and the build regenerated `Earth_Orbit_Lab.html`.
-`python tests/browser.py` passed offline in Chromium 159 at four viewport sizes
-with mouse, keyboard, emulated touch, pinch and reduced motion. Both tracking
-modes gave **438.820 km** at 600 s. Shorter Firefox 159 and WebKit 27.2 checks
-passed. Integrating over actual timestamp intervals corrected the one-day
-1 AU ISCO overview clock from 81,458.70127 s to 81,458.70119 s, matching
-86,400 √(8/9).
-
-Playback checks sample the path and can miss very brief crossings between
-samples. Physical touch devices, assistive technology and the optional full
-I/311 import were not tested. Captures and installed packages stay local.
-The standalone HTML matched a second build byte for byte. For review, repeat
-the 60° W release in both tracking modes and compare the height at 600 s.
 
 ### Gravity Lab · complete
 

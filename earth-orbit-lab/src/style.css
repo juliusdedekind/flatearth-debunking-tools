@@ -67,6 +67,19 @@ h1 {
   border-radius: 6px;
   letter-spacing: 0.6px;
 }
+#shortcuts {
+  display: flex;
+  gap: clamp(12px, 1.6vw, 32px);
+  margin-right: auto;
+  color: #b5c3d4;
+  font-size: 12px;
+}
+#shortcuts kbd {
+  margin-right: 3px;
+  font: inherit;
+  color: var(--blue);
+  font-weight: 550;
+}
 button,
 input,
 select {
@@ -208,12 +221,19 @@ canvas:active {
   column-gap: 6px;
   padding-inline: 6px;
 }
+.small.probe-low .tracking {
+  top: 34px;
+  bottom: auto;
+}
 .caption i {
   color: var(--blue);
 }
 .caption span {
   color: #acbdd0;
   font-size: 12px;
+}
+#probeRange::before {
+  content: '· ';
 }
 .small .caption {
   top: 10px;
@@ -542,6 +562,13 @@ section input[type='range'] {
 #spinComponents b {
   text-align: left;
 }
+@media (max-width: 1100px) {
+  #shortcuts {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 3px 20px;
+  }
+}
 @media (max-width: 1050px) {
   .meters strong {
     font-size: 17px;
@@ -578,6 +605,9 @@ section input[type='range'] {
   }
 }
 @media (max-width: 920px) {
+  #shortcuts {
+    display: none;
+  }
   main {
     display: block;
   }

@@ -1,5 +1,6 @@
 """Run with Python Playwright and Chromium, from earth-orbit-lab."""
 from pathlib import Path
+from math import hypot
 import tempfile, shutil, os
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
@@ -22,15 +23,60 @@ def clocks():
     return page.locator('#clocks b').all_text_contents()[:2]
 def ctrl(canvas,x,y):
     canvas.click(position=dict(x=x,y=y),modifiers=['Control'])
-def center_is_white(canvas):
+def center_is_white(canvas,dx=0):
     # The main probe's optical center is at 40.8% of the width on desktop.
-    return canvas.evaluate("""c=>Array.from(c.getContext('2d').getImageData(
-        c.width*.408,c.height/2,1,1).data).every(v=>v===255)""")
-def drag(x,y,dx,dy,button='left'):
+    return canvas.evaluate("""(c,dx)=>Array.from(c.getContext('2d').getImageData(
+        c.width*.408+dx,c.height/2,1,1).data).every(v=>v===255)""",dx)
+def probe_dot(x,y):
+    return page.locator('#overview canvas').evaluate("""(c,[x,y])=>
+        Array.from(c.getContext('2d').getImageData(x,y,1,1).data).join()==='120,245,204,255'""",[x,y])
+def drag(x,y,dx,dy,button='left',modifier=None):
+    if modifier:page.keyboard.down(modifier)
     page.mouse.move(x,y)
     page.mouse.down(button=button)
     page.mouse.move(x+dx,y+dy,steps=3)
     page.mouse.up(button=button)
+    if modifier:page.keyboard.up(modifier)
+def quick_camera():
+    # Use the views directly while the Orbit panel stays open.
+    page.click('#reset')
+    assert probe_dot(117,45) # At this scale the probe projects inside Earth's ring.
+    assert page.is_visible('#shortcuts')
+    page.click('#step')
+    elapsed=clocks()
+    initial=snapshot()
+    start=coordinates()
+    lens=page.inner_text('#fov')
+    distance=lambda: hypot(*map(float,coordinates()))
+    radius=distance()
+    drag(430,380,0,45,modifier='Shift')
+    assert coordinates()==start and clocks()==elapsed
+    drag(430,380,90,30,modifier='Shift')
+    assert distance()>radius and not page.input_value('#target')
+    assert clocks()==['0.00000 s',elapsed[1]]
+    drag(430,380,-90,0,modifier='Shift')
+    assert coordinates()==start
+    page.mouse.wheel(0,-120)
+    page.wait_for_function("x=>document.querySelector('#px').value!==x",arg=start[0])
+    assert distance()<radius and page.inner_text('#fov')==lens
+    page.mouse.wheel(0,120)
+    page.wait_for_function("x=>document.querySelector('#px').value===x",arg=start[0])
+    assert coordinates()==start
+    drag(155,250,60,18,modifier='Control') # Begin on empty sky, orbit the current aim.
+    assert page.input_value('#target')=='earth' and coordinates()!=start
+    # Rounded X, Y and Z coordinates each have a half-unit error of 0.00005 km.
+    assert abs(distance()-radius)<0.0002
+    eye=coordinates()
+    drag(970,590,18,15,modifier='Control')
+    assert page.inner_text('#orbitTarget b')=='Sun · Follow'
+    assert coordinates()==eye and page.inner_text('#fov')==lens
+    assert page.is_visible('#orbit') and snapshot()==initial
+    page.click('#reset')
+    drag(898,479,12,6,modifier='Control') # Start on Earth's locator in Orbit.
+    assert page.inner_text('#orbitTarget b')=='Earth · Follow'
+    assert not page.input_value('#target') and not page.is_visible('#choice')
+    page.click('#reset')
+    print('Direct translation, orbit, target-relative scrolling and probe locator passed')
 def camera_controls():
     probe=page.locator('#probe canvas')
     orbit=page.locator('#overview canvas')
@@ -55,10 +101,10 @@ def camera_controls():
     release=page.text_content('#object')
     original=snapshot()
     lens=page.inner_text('#fov')
-    page.keyboard.down('Control')
-    drag(437,453,35,12)
-    page.keyboard.up('Control')
-    assert not page.is_visible('#choice') and not page.input_value('#target')
+    drag(437,453,35,12,modifier='Control')
+    assert not page.is_visible('#choice') and page.input_value('#target')=='earth'
+    assert coordinates()!=start and page.text_content('#object')==release
+    page.click('#home')
     ctrl(probe,437,383)
     page.keyboard.press('Escape')
     assert page.text_content('#object')==release and not page.input_value('#target')
@@ -104,7 +150,7 @@ def camera_controls():
     assert clocks()==['0.00000 s',elapsed[1]]
     page.select_option('#tracking','follow')
     assert coordinates()==eye and page.inner_text('#fov')==lens
-    drag(440,385,25,14)
+    drag(440,385,25,14,modifier='Control')
     turned=coordinates()
     assert turned!=eye and page.text_content('#probeTarget span')==initial_range
     assert center_is_white(probe)
@@ -115,10 +161,22 @@ def camera_controls():
     assert float(page.inner_text('#probeTarget span').split()[0])<float(initial_range.split()[0])
     assert snapshot()==result and page.text_content('#object')==flight
     drag(440,385,20,10,'right')
-    page.keyboard.down('Shift')
-    drag(440,385,-20,-10)
-    page.keyboard.up('Shift')
+    drag(440,385,-20,-10,'right')
     assert coordinates()==moved and center_is_white(probe)
+    drag(440,385,60,15,modifier='Shift')
+    shifted=coordinates()
+    assert shifted!=moved and center_is_white(probe,-60)
+    assert page.input_value('#target')=='object'
+    shifted_range=page.inner_text('#probeTarget span')
+    page.mouse.wheel(0,120)
+    page.wait_for_function("r=>document.querySelector('#probeTarget span').textContent!==r",arg=shifted_range)
+    assert coordinates()!=shifted and center_is_white(probe,-60)
+    assert page.inner_text('#fov')==lens and page.text_content('#object')==flight
+    farther=page.inner_text('#probeTarget span')
+    assert float(farther.split()[0])>float(shifted_range.split()[0])
+    drag(440,385,12,10,modifier='Control')
+    assert center_is_white(probe) and page.inner_text('#probeTarget span')==farther
+    moved=coordinates()
     probe.press('Escape')
     assert not page.input_value('#target') and coordinates()==moved and center_is_white(probe)
     page.mouse.wheel(0,-120)
@@ -222,10 +280,8 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as pw:
     assert 'end of 2100' in page.inner_text('#notice')
     page.click('#reset')
     assert snapshot()==original
+    quick_camera()
     camera_controls()
-    page.mouse.move(430,370)
-    page.mouse.wheel(0,-220)
-    page.wait_for_function('document.querySelector("#fov").textContent!="41.0°"')
     assert snapshot()==original
     page.click('#home')
     page.locator('#probe canvas').click(position=dict(x=430,y=290))
@@ -250,6 +306,13 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as pw:
     page.click('#points button:nth-child(3)')
     page.screenshot(path='.cache/L3.png')
     assert 'L3' in page.inner_text('#where')
+    # The zoomed overview crops L3. Restore only the overview camera.
+    assert not probe_dot(163,228)
+    page.click('#swap')
+    page.click('#home')
+    page.click('#swap')
+    # L3 is almost exactly opposite Earth about the Sun at (140,136).
+    assert probe_dot(163,228) and not probe_dot(117,45)
     change('#move',3000000)
     page.click('#side')
     assert 'Custom' in page.inner_text('#where')

@@ -74,7 +74,7 @@ To check the effect of latitude, enter `90` or `-90`. The spin acceleration fall
 
 1. Reset. In **Surface**, set latitude to `0` and longitude to `-60` (60° west). Select **75 min** and **Release object**.
 2. Ctrl-click the overlapping points and choose **White object**. On a touchscreen, choose **Camera → Orbit target → Object**. Leave **Tracking** on **Follow**. The probe starts **23,325.241 km** from the object.
-3. Advance one playback second at **600×**. The distance stays fixed while the probe travels with the object. Look at **Camera → Set position · km** to see the probe’s coordinates relative to Earth. Drag to orbit and scroll to move closer. The lens stays at **41°**.
+3. Advance one playback second at **600×**. The distance stays fixed while the probe travels with the object. With playback paused, **Shift-drag** right. The object moves left in the image. Scroll forward to approach it, then **Ctrl-drag** to orbit it at the new distance. The lens stays at **41°**. Inspect the Earth-relative coordinates in **Camera → Set position · km**.
 4. Repeat from Reset with the same site, release and playback step. Before advancing, choose **Aim only** and keep the **Earth · nonrotating** position lock. The probe turns to face the moving object. Its Earth-relative coordinates stay fixed and the distance to the object changes.
 
 Both runs give **Airborne** and **438.820 km** above Earth after ten simulated minutes. Compare the height in **Surface** with the distance in the camera label. The measurements use different origins.
@@ -116,9 +116,22 @@ You can also enter `32349` in **HIP number** and choose **Select** or **Aim**. I
 
 ## Reading and moving the cameras
 
-Initially the probe keeps a fixed offset from Earth in nonrotating axes and the overview stays fixed relative to the central body. Both views share one simulated instant. Each keeps its own position, aim, lens, target, tracking mode and clock, even while hidden. Neither starts with an orbit target.
+### Quick camera
 
-**Ctrl-click** Earth or its locator ring, the Sun, trial star or black hole, the pink marker or the white object. Release Ctrl. If the points overlap, choose one in the dialog. A plain click on the globe changes the site and clears the release. Catalog stars have separate identification and aiming controls in **Sky**.
+Use the shortcuts directly in either view. The Earth probe starts aimed at Earth and the Orbit overview at the central body. Try scrolling immediately after **Reset**. The probe’s distance from Earth changes while the lens stays at **41°**.
+
+| Gesture | What changes |
+| --- | --- |
+| **Ctrl-click** | Select Earth, its locator ring, the central body, the pink marker or the white object. Choose one if the points overlap. |
+| **Shift-drag** left or right | Move the camera sideways in a straight line. The viewing direction stays fixed, so the target moves across the image. Vertical motion has no effect. |
+| **Ctrl-drag** | Face the selected target and orbit it at a fixed distance. With no selection, start on a single target to select and orbit it. Otherwise the camera orbits the body it’s aimed at, defaulting to Earth for the probe and the central body for Orbit. |
+| **Scroll** | Move toward the target or back away along the line to it, even after moving sideways. Scrolling uses the aimed body until you select a target. In free aim with no target, scrolling zooms at the pointer. |
+
+The green **Probe** dot in **Orbit** shows the probe camera’s projected position. Near Earth the two positions can fall within the same pixel. Only the label is offset. Select **Camera → L3** to see the dot move to the opposite side of the Sun. If you see **Probe off screen**, widen the Orbit view or reset that camera. A plain click on the globe changes the site and clears the release. Catalog stars have separate identification and aiming controls in **Sky**.
+
+### Tracking and advanced controls
+
+Initially the probe keeps a fixed offset from Earth in nonrotating axes and the overview stays fixed relative to the central body. Both views share one simulated instant. Each keeps its own position, aim, lens, target, tracking mode and clock, even while hidden. Neither starts with an explicit orbit selection.
 
 The label in each active view gives the target, tracking mode and distance in kilometers. For Earth and the central body this is distance to the center. **Follow** travels with the target at the chosen distance. **Aim only** restores the previous position lock at the current location and keeps looking at the moving target. Changing modes leaves the lens and instantaneous position alone.
 
@@ -126,12 +139,12 @@ The label in each active view gives the target, tracking mode and distance in ki
 | --- | --- |
 | Edit the other camera | Select **Swap views**, then open **Camera**. Use **Toggle inset** to hide or show the smaller view. |
 | Choose a target or mode without Ctrl | Use **Orbit target** and **Tracking** in **Camera**. Swap views to edit the inset. |
-| Orbit a selected target | Drag with the left button or one finger, or focus the view and press the arrow keys. Horizontal and vertical movements change the viewing direction at fixed distance. |
-| Change distance | Scroll forward or back, press Page Up or Page Down, or use **Move closer** and **Move farther**. The wheel scales clearance above a body or distance to a point. |
+| Orbit a selected target | Once selected, a plain drag, one finger or the arrow keys also orbit the target. Horizontal and vertical movements change the viewing direction at fixed distance. |
+| Change distance | Press Page Up or Page Down, or use **Move closer** and **Move farther**. Like scrolling, these scale clearance above a body or distance to a point. |
 | Stop tracking | Press Escape in the focused view or choose **None**. The current view stays in place. |
 | Aim without an orbit target | Drag or press the arrow keys. **Aim at** can keep Earth or the central body in sight without activating orbit controls. |
-| Pan | Hold Shift and drag, drag with the right mouse button, or slide two fingers together. |
-| Zoom optically | Pinch, use **Zoom in**, **Zoom out**, the `+` and `−` keys, or choose a **Lens** preset. With no orbit target, scrolling zooms at the pointer. |
+| Pan the image | Drag with the right mouse button or slide two fingers together. The camera stays in place. |
+| Zoom optically | Pinch, use **Zoom in**, **Zoom out**, the `+` and `−` keys, or choose a **Lens** preset. |
 | Move the camera | Set **Move step · km**. Focus the view and press W or S for forward or back, A or D for left or right, and Q or E for up or down. |
 | Enter a position | Pause, choose **Position lock**, expand **Set position · km**, enter X, Y, and Z, and select **Apply position**. |
 | Restore the main view | Select **Reset main camera**. |
@@ -341,11 +354,11 @@ Run the [browser suite](tests/browser.py) against the generated HTML.
 python tests/browser.py
 ```
 
-The suite copies only the HTML to a temporary directory and opens it from a local file URL with networking disabled. It checks playback, circular launches, both Sirius images and the sky switches. Camera checks cover both modes of the equatorial release, target picking, hidden views, obstruction, travel limits, clock resets and optical zoom. It also checks invalid input, graphics and catalog failures, keyboard focus, pointer controls, emulated touch and pinch, and reduced motion.
+The suite copies only the HTML to a temporary directory and opens it from a local file URL with networking disabled. It checks playback, circular launches, both Sirius images and the sky switches. Camera checks cover direct translation and orbit, scrolling toward an off-center object, the probe locator at Earth and L3, both modes of the equatorial release, target picking, hidden views, obstruction, travel limits, clock resets and optical zoom. It also checks invalid input, graphics and catalog failures, keyboard focus, pointer controls, emulated touch and pinch, and reduced motion.
 
 Optional. To test a full catalog import, set the `HIP2_FILE` environment variable to the local path of the [corrected catalog](#import-the-2007-hipparcos-reduction) before running the browser suite. The numerical tests use synthetic fixed-width records for import checks.
 
-The camera checks ran on Windows with Node.js 26.15.0, Python 3.15.0, Playwright 1.65.3 and headless Chromium 159.0.8154.6. The browser suite used 1440 × 900, 820 × 1024, 390 × 844 and 320 × 720 viewports. Shorter offline checks in Firefox 159 and WebKit 27.2 covered the release, orbit drag, mode switch and Escape. Physical touch devices and assistive technology remain unverified.
+The quick camera checks ran on Windows with Node.js 24.15.0, Python 3.14.4, Playwright 1.66.1 and headless Chromium 149.0.7827.55. The browser suite used 1440 × 900, 820 × 1024, 390 × 844 and 320 × 720 viewports. Earlier offline checks in Firefox 159 and WebKit 27.2 covered the release, plain orbit drag, mode switch and Escape. The new shortcuts remain unverified in those browsers, on physical touch devices and with assistive technology.
 
 ### Independent checks
 

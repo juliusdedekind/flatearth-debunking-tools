@@ -1,6 +1,7 @@
 # Earth Orbit Lab · Orbit and distance controls
 
-**Implemented · 2026-12-29 UTC.** This follow-up to the [completed lab plan](PLAN.md)
+**Implemented · 2026-12-29 UTC. Updated for quick camera controls · 2026-12-30 UTC.**
+This follow-up to the [completed lab plan](PLAN.md)
 starts from the planning checkpoint `00da936`. See the [camera controls](README.md#reading-and-moving-the-cameras),
 [two-viewpoint experiment](README.md#watch-the-same-release-from-two-positions)
 and [developer handoff](../HANDOFF.md) for verification and coverage limits.
@@ -14,10 +15,12 @@ the same.
 
 | Action | Result in the view under the pointer |
 | --- | --- |
-| Ctrl + left-click | Select Earth, the central body (Sun, trial star or black hole), the surface marker or the released object. Release Ctrl after selecting. |
-| Hold the left button and drag | Move around the target. Drag horizontally to circle it and vertically to look from above or below. Keep the same distance at a given instant. |
+| Ctrl + left-click | Select Earth, the central body (Sun, trial star or black hole), the surface marker or the released object. |
+| Shift + drag | Move the camera left or right with fixed optical axes. Retain the target for scrolling or orbiting. |
+| Ctrl + drag | Orbit the selection at fixed distance. Without a selection, use a single target under the pointer or the view’s current aim. |
+| Plain drag | Orbit a selected target or turn to aim when nothing is selected. |
 | Move without pressing a button | Leave the observer alone. The reader can reach the controls without disturbing the view. |
-| Scroll with a target selected | Move closer or farther along the line of sight. Keep the lens setting unchanged, as for dragging. |
+| Scroll with a target or an aimed body | Move closer or farther along the line to that point, even when it is off-center. Keep the lens setting unchanged. |
 
 **Follow is the default.** Between manual adjustments, the observer travels
 with the selected target at the chosen distance. **Aim only** keeps the
@@ -34,7 +37,8 @@ are outside the lab's travel range or unavailable.
 ### 1. Select a target without changing the experiment
 
 - [x] Give each view its own explicit selection and tracking mode. The initial
-  camera aim and the star selected in Sky do not activate the new controls.
+  camera aim sets the initial scroll direction. Selecting a catalog star in
+  Sky leaves the orbit selection alone.
   Show the target name, observer distance with units and mode in that view.
 - [x] In [camera.js](src/camera.js) and [main.js](src/main.js), distinguish a
   Ctrl-click from a drag, cancellation or multi-touch gesture. Record the
@@ -63,9 +67,11 @@ camera remain intact. A plain Earth click still sets the site.
   the central surface or event horizon, passing through a point target or
   exceeding the existing 10¹² km limit from the center. Use physical radii.
   Explain a limit and allow reversal. A rejected move preserves the clock.
+- [x] Project the probe camera’s position into Orbit. Offset the label when
+  the probe is too close to Earth to resolve at the current scale.
 - [x] Escape clears tracking in the focused view and preserves the current
-  viewpoint. With no target, drag aims and the wheel zooms at the pointer.
-  Keep Shift/right drag for pan and the lens controls, +/− and pinch for
+  viewpoint. In free aim the wheel zooms at the pointer.
+  Keep right drag for pan and the lens controls, +/− and pinch for
   optical zoom. Provide keyboard access to target and mode controls.
 
 **Check.** In [camera tests](tests/camera.test.js), compare a quarter turn

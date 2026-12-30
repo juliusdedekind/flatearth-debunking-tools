@@ -139,7 +139,31 @@ function surfaceLayer(view, ctx, s, earth, er) {
   } else if (!o.small && earth && !view.cam.selection && throughEarth(eyeLocal, s.point.q))
     label(ctx, 'Marker on far side', 24, 65, '#ff9bc7')
 }
-export function draw(view, s, settings) {
+// At orbital scale the probe can be a fraction of a pixel from Earth's
+// center. Only displace the label. The dot stays at the projected eye.
+function probeLocator(ctx, view, eye) {
+  const o = view.o
+  const p = o.screen(eye)
+  const color = '#78f5cc'
+  const visible = p && p[0] >= 0 && p[0] < o.width && p[1] >= 0 && p[1] < o.height
+  // Keep the inset's tracking readout clear of a low probe and its label.
+  view.box.classList.toggle('probe-low', !!visible && p[1] > o.height * 0.55)
+  if (!visible) {
+    label(ctx, 'Probe off screen', o.small ? o.width - 110 : 24, o.small ? 24 : 110, color)
+    return
+  }
+  const [x, y] = p
+  const side = x > o.width - 75 ? -1 : 1
+  const row = y > o.height - 42 ? y - 32 : y + 22
+  const end = x + side * 24
+  const leader = [p, [x + side * 16, row], [end, row]]
+  line(ctx, leader, '#061421', 3)
+  line(ctx, leader, color, 1.5)
+  ring(ctx, x, y, 5, '#061421', true)
+  ring(ctx, x, y, 3.5, color, true)
+  label(ctx, 'Probe', end + (side > 0 ? 4 : -39), row + 4, color)
+}
+export function draw(view, s, settings, probeEye) {
   const { canvas, cam, map } = view,
     ctx = canvas.getContext('2d', { willReadFrequently: true })
   if (!ctx) throw Error('Canvas 2D unavailable. Enable graphics in your browser or try another browser.')
@@ -235,7 +259,7 @@ export function draw(view, s, settings) {
     const blockedByEarth = cam.selection !== 'earth' && throughEarth(sub(eye, s.p), sub(goal, s.p))
     view.obstruction = blockedByEarth
       ? 'Behind Earth'
-      : cam.selection !== 'sun' && norm(sub(goal, eye)) > norm(eye) && inside(o.forward, view.disk)
+      : cam.selection !== 'sun' && norm(sub(goal, eye)) > norm(eye) && inside(unit(sub(goal, eye)), view.disk)
         ? 'Behind center'
         : ''
   }
@@ -286,4 +310,5 @@ export function draw(view, s, settings) {
     if (chosen.length > 2) continue
     label(ctx, star.name || 'HIP ' + star.id, x + 11, y - 7, '#dfc5ff')
   }
+  if (cam.overview) probeLocator(ctx, view, probeEye)
 }
