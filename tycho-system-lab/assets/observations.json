@@ -1,0 +1,21 @@
+{
+  "bradley": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/7/72/Bradley-New_Discovered_Motion_of_the_Fixed_Stars.pdf#page=20",
+    "quantity": "γ Draconis, arcseconds south of northern limit, dates as printed, p. 656",
+    "points": [
+      ["1727-10-20",4.5], ["1727-11-17",11.5], ["1727-12-06",17.5],
+      ["1727-12-28",25], ["1728-01-24",34], ["1728-02-10",38],
+      ["1728-03-07",39], ["1728-03-24",37], ["1728-04-06",36],
+      ["1728-05-06",28.5], ["1728-06-05",18.5], ["1728-06-15",17.5],
+      ["1728-07-03",11.5], ["1728-08-02",4], ["1728-09-06",0]
+    ]
+  },
+  "wettzell": {
+    "source": "https://doi.org/10.1140/epjc/s10052-022-10798-9",
+    "quantity": "G beat note mean, Table 1, Hz",
+    "mean": 348.516,
+    "runs": "2020 days 99–101 and 2022 days 121–123",
+    "residualSDmicroHz": [7.73,7.14],
+    "residualSDErrorMicroHz": 0.05
+  }
+}

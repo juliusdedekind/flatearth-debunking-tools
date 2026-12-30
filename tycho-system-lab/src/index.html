@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Does Earth move? · Tycho System Lab</title>
+    <style>
+      /* CSS */
+    </style>
+  </head>
+  <body>
+    <main id="lab">
+      <header>
+        <div>
+          <h1>Does Earth move?</h1>
+          <p>If both systems can draw the same sky, what can we measure to tell them apart?</p>
+        </div>
+        <nav aria-label="Presentation">
+          <button id="guide" class="primary"><span aria-hidden="true">▶</span> 60 s tour</button>
+          <button id="portrait" aria-pressed="false">9:16</button>
+          <button id="export">↓ PNG</button>
+          <button id="reset">Reset</button>
+        </nav>
+      </header>
+      <div id="tour" hidden>
+        <div class="line">
+          <button id="pauseTour">Pause</button><span id="tourTime"></span>
+          <input
+            type="range"
+            id="tourSeek"
+            aria-label="Tour seconds"
+            min="0"
+            max="60"
+            step="0.1"
+            value="0"
+          />
+          <button id="stopTour">Exit tour</button>
+        </div>
+        <strong id="caption" aria-live="polite"></strong>
+      </div>
+
+      <div class="clocks panel">
+        <div class="line">
+          <button id="play" aria-label="Play annual motion">▶</button>
+          <button id="prev" aria-label="Previous day">−1d</button>
+          <button id="next" aria-label="Next day">+1d</button>
+          <label for="date"><b id="dateValue"></b> <small>TDB</small></label>
+          <input type="range" id="date" min="0" max="366" step="0.25" aria-label="Orbital date" />
+        </div>
+        <div class="line">
+          <button id="daily" aria-label="Play daily motion">▶</button>
+          <label for="hours">Daily <b id="hourValue"></b></label>
+          <input aria-label="Daily hours" type="range" id="hours" min="0" max="24" step="0.1" />
+          <span class="zoom"
+            ><button id="minus" aria-label="Zoom out">−</button><output id="zoom"></output
+            ><button id="plus" aria-label="Zoom in">+</button></span
+          >
+        </div>
+      </div>
+      <div id="experiments">
+        <div id="scenes">
+          <section class="orbits panel">
+            <div>
+              <h2><span class="aqua">Modern</span> <small id="origin"></small></h2>
+              <canvas id="modern" aria-label="Modern orbits viewed above the ecliptic"></canvas>
+            </div>
+            <div>
+              <h2><span class="gold">Tycho</span> <small>Fixed Earth · rotating stars</small></h2>
+              <canvas
+                id="tycho"
+                aria-label="Matched reconstruction around a stationary Earth"
+              ></canvas>
+            </div>
+          </section>
+          <div class="strip panel">
+            <section class="marsStrip">
+              <div>
+                <h3>Mars from Earth</h3>
+                <small class="trackKey"
+                  ><span class="aqua">━ Modern</span> <span class="gold">┄ Tycho</span></small
+                ><b id="range"></b>
+                <button id="peel" aria-pressed="false">Peel tracks apart</button>
+              </div>
+              <canvas
+                id="mars"
+                aria-label="Calculated ecliptic longitude against date with both reversals"
+              ></canvas>
+            </section>
+            <section class="venusStrip">
+              <div>
+                <h3>Venus phases</h3>
+                <b id="phase"></b><small id="venusRange"></small>
+              </div>
+              <canvas id="venus" aria-label="Calculated phases at the same angular scale"></canvas>
+            </section>
+          </div>
+        </div>
+
+        <div class="controls panel">
+          <button id="center" aria-pressed="false">Center view on Earth</button>
+          <fieldset>
+            <legend>Test a stationary Earth</legend>
+            <label><input type="checkbox" id="annualOff" />Remove annual orbital motion</label>
+            <label><input type="checkbox" id="spinOff" />Remove daily spin</label>
+          </fieldset>
+          <button id="restore">Modern physics in Earth-centered coordinates</button>
+        </div>
+        <p id="diagnostic" role="status" hidden></p>
+        <div id="summary" hidden aria-label="Experiment summary"></div>
+        <div id="focusBar" hidden>
+          <button id="back">← Overview</button>
+          <select id="choose" aria-label="Enlarged experiment">
+            <option value="1">01 · Planets</option>
+            <option value="2">02 · Position</option>
+            <option value="3">03 · Velocity</option>
+            <option value="4">04 · Rotation</option>
+            <option value="5">05 · Gravity</option>
+          </select>
+          <small id="pinned"></small>
+        </div>
+        <section id="overview">
+          <table>
+            <thead>
+              <tr>
+                <th>Test</th>
+                <th id="modelHeading">Modern prediction</th>
+                <th>Tycho’s assumptions</th>
+                <th>What we measure</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-row="1">
+                <th scope="row">
+                  <button><i>01</i> Can both draw the planets?</button
+                  ><canvas id="mini1" aria-label="Matched Mars tracks"></canvas>
+                </th>
+                <td id="prediction1"></td>
+                <td>Same relative geometry<small>Matched reconstruction</small></td>
+                <td>
+                  Retrograde Mars · Venus phases<small class="ok"
+                    >Both explain these appearances</small
+                  >
+                </td>
+              </tr>
+              <tr data-row="2">
+                <th scope="row">
+                  <button><i>02</i> Does Earth change position?</button
+                  ><canvas
+                    id="mini2"
+                    aria-label="Annual parallax of near and distant stars"
+                  ></canvas>
+                </th>
+                <td id="prediction2"></td>
+                <td>Fixed star sphere · 0″<small>No annual parallax</small></td>
+                <td>
+                  <span id="fixedHIP"></span
+                  ><small>Hipparcos fit · <em>Nonzero parallax</em></small>
+                </td>
+              </tr>
+              <tr data-row="3">
+                <th scope="row">
+                  <button><i>03</i> Does Earth change velocity?</button
+                  ><canvas id="mini3" aria-label="Shift relative to a fixed spectral line"></canvas>
+                </th>
+                <td id="prediction3"></td>
+                <td>No orbital velocity<small>0″ aberration · 0 km/s orbital</small></td>
+                <td>
+                  Bradley · <span id="bradleyValue"></span
+                  ><small>γ Dra · 1727–28 · <em>Annual variation</em></small>
+                </td>
+              </tr>
+              <tr data-row="4">
+                <th scope="row">
+                  <button><i>04</i> Does Earth spin?</button
+                  ><canvas id="mini4" aria-label="Pendulum senses in two hemispheres"></canvas>
+                </th>
+                <td id="prediction4"></td>
+                <td>Ground at rest · 0°/h<small>0 Hz relative to inertial axes</small></td>
+                <td>
+                  Wettzell G · <span id="laserValue"></span
+                  ><small>Measured beat · <em>Rotation detected</em></small>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <section id="gravRow" data-row="5">
+            <button><i>05</i> Can gravity produce these orbits?</button>
+            <div>Required <b id="required"></b><small>1 AU · one sidereal year</small></div>
+            <canvas
+              id="mini5"
+              aria-label="Log acceleration scale in meters per second squared"
+            ></canvas>
+            <div>Earth alone <b id="supplied"></b><small>Earth inertially fixed</small></div>
+            <div><strong id="ratio"></strong><small>Newtonian shortfall</small></div>
+          </section>
+        </section>
+        <section id="detail" hidden>
+          <div id="planets" hidden>
+            <div class="duo">
+              <article>
+                <h3>Mars · calculated sky path</h3>
+                <canvas
+                  id="skyPath"
+                  aria-label="Mars against a schematic star field with ecliptic longitude and latitude"
+                ></canvas>
+                <p id="planetText"></p>
+              </article>
+              <article>
+                <h3>Venus · same scale, both systems</h3>
+                <canvas
+                  id="disks"
+                  aria-label="Venus illuminated fractions and angular diameters"
+                ></canvas>
+                <p id="venusText"></p>
+              </article>
+            </div>
+            <p>
+              Both use identical timing and geometry. Subtract Earth’s position from every body and
+              the sightlines, phase angles and ranges survive. This reconstruction borrows modern
+              orbits. It cannot establish the accuracy of Tycho’s tables. Mercury stays close to the
+              Sun in angle in either arrangement. Jupiter can carry its own moons in both.
+            </p>
+            <p>
+              Calculated at the same TDB instant, without light time, refraction or
+              apparent-direction corrections.
+              <a href="https://eclipse.gsfc.nasa.gov/SKYCAL/SKYCAL.html?cal=2025"
+                >NASA’s opposition</a
+              >
+              is on Jan 16, 2025. The opening date is near this event.
+              <a href="https://galileo.library.rice.edu/sci/brahe.html">Tycho’s geometry</a> ·
+              <a href="https://galileo.library.rice.edu/sci/clavius.html"
+                >Venus and Jupiter observations</a
+              >
+            </p>
+          </div>
+          <div id="stellar" hidden>
+            <div class="settings">
+              <select id="orbit" aria-label="Stellar baseline">
+                <option value="dated">Dated · DE442s</option>
+                <option value="circle">Circular · 1 AU</option>
+              </select>
+              <select id="star" aria-label="Star direction">
+                <option value="0">Sirius · HIP 32349</option>
+                <option value="1">α Cen A · HIP 71683</option>
+                <option value="custom">Custom · 1 pc</option>
+              </select>
+              <button id="pole">Ecliptic pole</button><button id="plane">In the ecliptic</button>
+              <label
+                >Longitude <input type="range" id="lon" min="-180" max="180" /><output
+                  id="lonOut"
+                ></output
+              ></label>
+              <label
+                >Latitude <input type="range" id="lat" min="-90" max="90" /><output
+                  id="latOut"
+                ></output
+              ></label>
+            </div>
+            <div class="duo">
+              <article>
+                <h3>
+                  Observer · <span class="aqua">position r</span> and
+                  <span class="violet">velocity v</span>
+                </h3>
+                <canvas
+                  id="vector"
+                  aria-label="Top view of the observer orbit and projected line of sight"
+                ></canvas>
+                <p id="vectorText"></p>
+              </article>
+              <article>
+                <h3 id="tangentTitle"></h3>
+                <canvas
+                  id="tangent"
+                  aria-label="Annual displacement projected on the tangent plane"
+                ></canvas>
+                <label id="magLabel"
+                  >Magnifier <input type="range" id="mag" min="1" max="100" /><output
+                    id="magValue"
+                  ></output
+                ></label>
+                <p id="tangentText"></p>
+              </article>
+            </div>
+            <div id="positionInfo">
+              <p id="catalog"></p>
+              <p>
+                For a direction <b>n</b> from observer to star, the displacement is −[r − n(n·r)] /
+                d radians in consistent length units. A circular 1 AU baseline gives a semimajor
+                axis of 1/d arcseconds for d in parsecs. The major-axis span is twice that.
+                <a
+                  href="https://gea.esac.esa.int/archive/documentation/GEDR3/Data_processing/chap_cu3ast/sec_cu3ast_prop/ssec_cu3ast_prop_orbit.html"
+                  >Gaia’s observer orbit</a
+                >
+                supplies a real example of this calculation. The distance dependence tests the
+                changing baseline under fixed stellar directions. It cannot identify the force
+                driving the motion.
+              </p>
+              <p>
+                <a
+                  href="https://sci.esa.int/documents/33580/36006/1567260353925-ESA_Gaia_DR2_MediaKit_23042018.pdf#page=12"
+                  >ESA Gaia · parallax and proper motion</a
+                >
+                ·
+                <a href="https://vizier.cfa.harvard.edu/ftp/cats/I/239/ReadMe"
+                  >Hipparcos fields and standard errors</a
+                >
+              </p>
+            </div>
+            <div id="velocityInfo">
+              <div class="duo">
+                <article>
+                  <h3>Orbital Doppler · calculated</h3>
+                  <canvas
+                    id="spectrum"
+                    aria-label="Signed radial velocity and illustrative absorption line"
+                  ></canvas>
+                  <p id="lineText"></p>
+                </article>
+                <article>
+                  <h3>Bradley · measured γ Draconis</h3>
+                  <canvas
+                    id="bradley"
+                    aria-label="15 observed displacements in arcseconds from 1727 to 1728"
+                  ></canvas>
+                  <p>
+                    Arcseconds south of the northern limit. Transcribed from the
+                    <a id="bradleyLink">observation column, p. 656</a> in the original calendar.
+                    Entries in steps of ½″, no individual error bars reported. Different epoch and
+                    direction from the simulation.
+                  </p>
+                </article>
+              </div>
+              <p>
+                Aberration ≈ [v − n(n·v)] / c radians. The transverse component changes direction on
+                the sky independently of distance. Recession is positive, Δλ/λ ≈ −v·n/c. We isolate
+                orbital motion, excluding the star’s systemic velocity, daily spin and instrument
+                offsets. Barycentric correction already removes observer motion. These are linked
+                tests of one velocity. Neither determines the origin of coordinates.
+                <a href="https://arxiv.org/abs/1409.4774">Wright &amp; Eastman</a>
+              </p>
+            </div>
+          </div>
+          <div id="rotation" hidden>
+            <div class="settings">
+              <label
+                >Latitude <input id="site" type="range" min="-90" max="90" step=".1" />
+                <input
+                  type="number"
+                  min="-90"
+                  max="90"
+                  step=".1"
+                  id="latitude"
+                  aria-label="Latitude in degrees"
+                />°</label
+              >
+              <button data-site="33">North Texas</button><button data-site="0">Equator</button>
+              <button data-site="30">+30°</button><button data-site="-30">−30°</button>
+              <button data-site="90">N pole</button><button data-site="-90">S pole</button>
+              <label
+                >Tilt north <input id="tilt" type="range" min="-90" max="90" /><output
+                  id="tiltValue"
+                ></output
+              ></label>
+            </div>
+            <div class="duo">
+              <article>
+                <h3>Foucault pendulum · calculated from above</h3>
+                <canvas
+                  id="dial"
+                  aria-label="Pendulum swing plane and illustrative northbound Coriolis drift"
+                ></canvas>
+                <p id="dialText"></p>
+              </article>
+              <article>
+                <h3>Ring laser · calculated locally</h3>
+                <canvas
+                  id="laser"
+                  aria-label="Ring normal tilted toward north and projected rotation"
+                ></canvas>
+                <p id="laserText"></p>
+              </article>
+            </div>
+            <p>
+              Clockwise rate = Ω sin φ, with Ω = 360° per 86,164.09 s. A horizontal ring has the
+              same vertical projection. At the equator the rotation axis lies along the horizon.
+              Tilt the normal north to recover the signal. Both instruments test ground rotation
+              relative to inertial axes independently of annual revolution.
+            </p>
+            <p id="report"></p>
+            <p>
+              <a
+                href="https://www-meg.phys.cmu.edu/~schumach/ras_papers/Schumacher_Tarbet_Foucault_0902.1829.pdf"
+                >Pendulum latitude law</a
+              >
+              · <a id="ringLink">Wettzell data, Table 1 and Fig. 4</a> ·
+              <a
+                href="https://www.tum.de/en/news-and-events/all-news/press-releases/details/tum-makes-first-daily-current-measurements-of-changes-in-the-earths-rotation"
+                >TUM instrument</a
+              >
+              · <a href="https://doi.org/10.1038/s41566-023-01286-x">Schreiber et al. 2023</a>
+            </p>
+          </div>
+          <div id="gravity" hidden>
+            <div class="settings">
+              <button id="release" class="primary">Release both bodies</button
+              ><button id="gravityReset">Rewind</button>
+              <label
+                >Elapsed days <input id="days" type="range" min="0" max="366" step=".1" /><output
+                  id="elapsed"
+                ></output
+              ></label>
+              <span>Change the center to compare barycentric and Earth-centered coordinates.</span>
+            </div>
+            <div class="duo">
+              <article>
+                <h3>One AU · Newtonian benchmark</h3>
+                <canvas
+                  id="forces"
+                  aria-label="Required and available accelerations on a logarithmic scale"
+                ></canvas>
+                <p id="forceText"></p>
+              </article>
+              <article>
+                <h3 id="pairTitle"></h3>
+                <canvas
+                  id="pair"
+                  aria-label="Two-body orbit and magnified Sun reflex around the barycenter"
+                ></canvas>
+                <p id="pairText"></p>
+              </article>
+            </div>
+            <p>
+              An Earth held inertially fixed cannot pull the Sun around in a year by its gravity
+              alone. <b>Contradicted</b> applies to this added hypothesis. Tycho proposed no
+              Newtonian force law. <b>No prediction supplied</b> applies to his historical model.
+              Once both bodies fall freely their inward accelerations add in relative motion.
+              Subtract Earth’s acceleration in Earth-centered axes to recover the Sun’s annual path.
+            </p>
+            <details>
+              <summary>From a circular orbit to a numerical ephemeris</summary>
+              <p>
+                For semimajor axis a, T² = 4π²a³/(GM₁ + GM₂). Add the other bodies’ gravitational
+                accelerations and their paths perturb each other. Integrating those same forces from
+                a spacecraft’s initial position and velocity predicts a trajectory, with corrections
+                for thrust and other forces. JPL fits much richer integrations to data such as Mars
+                orbiter ranges. A tabulated predicted position is distinct from the ranging
+                observation.
+                <a
+                  href="https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de442_tech-comments.txt"
+                  >DE442 notes</a
+                >
+              </p>
+            </details>
+          </div>
+        </section>
+      </div>
+      <footer>
+        <details id="methods">
+          <summary>Frames, assumptions &amp; sources</summary>
+          <p>
+            Modern dynamics uses mutual gravity about shared centers of mass. Even the Sun moves. In
+            common nonrotating axes r′ᵢ = rᵢ − rEarth, so a′ᵢ = aᵢ − aEarth. Apply the translation
+            to stars too. Transform the light ray at emission and reception using the origin at each
+            instant and retain the receiver’s velocity when transforming direction and frequency
+            into its rest frame. A moving coordinate grid cannot cancel the observed aberration or
+            Doppler shift.
+          </p>
+          <p>
+            Axes attached to the surface must rotate too. Differentiating the rotation adds Coriolis
+            and centrifugal accelerations, and an Euler term for changing spin. Moving the origin
+            leaves the ground’s rotation relative to a gyroscope unchanged. Tycho’s original
+            spherical Earth neither travels nor spins. His star sphere turns daily. Later
+            rotating-Earth variants make different terrestrial predictions.
+          </p>
+          <p>
+            Switches isolate terms. Removing annual motion holds stellar directions and distances
+            fixed and sets the observer’s annual baseline and velocity to zero. Removing spin holds
+            latitude and instruments fixed and sets ground rotation to zero. Matched planetary
+            geometry and the separate two-body trial stay intact. These diagnostic changes do not
+            describe stable orbits.
+          </p>
+          <p>
+            Calculated orbits use NASA/JPL
+            <a href="https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/">DE442s</a> in
+            the J2000 ecliptic, including the Mars system barycenter.
+            <a href="https://naif.jpl.nasa.gov/naif/rules.html">NAIF rules</a> ·
+            <a href="https://ssd.jpl.nasa.gov/horizons/manual.html">Horizons frames</a> ·
+            <a href="https://ssd.jpl.nasa.gov/astro_par.html">JPL constants</a> ·
+            <a href="https://ssd.jpl.nasa.gov/planets/phys_par.html">Venus radius</a>. Body sizes,
+            lunar separation, stars and daily clock phase are illustrative. The oblique orbit guides
+            follow each planet relative to today’s Sun. Dotted and solid paths in the strip use the
+            same geometry. The two clocks advance independently. Only the polar inset shows daily
+            star rotation. Orbit guides use a fixed orientation and the scale bar measures the
+            horizontal axis. Stellar and terrestrial readouts are calculated unless marked as
+            measured or fitted.
+          </p>
+          <p>
+            Fitted astrometry from ESA, <i>The Hipparcos and Tycho Catalogues</i>, 1997, SP-1200,
+            via <a href="https://vizier.cfa.harvard.edu/ftp/cats/I/239/ReadMe">CDS I/239</a>. Two
+            records, selected columns,
+            <a href="https://creativecommons.org/licenses/by-nc/3.0/igo/">CC BY-NC 3.0 IGO</a>.
+            Preserve attribution and noncommercial terms. Wettzell numerical summary from
+            <a href="https://doi.org/10.1140/epjc/s10052-022-10798-9">Di Virgilio et al. 2022</a>,
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Source links
+            require a connection.
+          </p>
+        </details>
+        <span>Space play / pause · ← → day · 1–5 enlarge · Esc overview · R reset</span>
+      </footer>
+      <noscript>Enable JavaScript to run the offline lab.</noscript>
+    </main>
+    <script>
+      /* SCRIPT */
+    </script>
+  </body>
+</html>
