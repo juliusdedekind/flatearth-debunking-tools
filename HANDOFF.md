@@ -9,9 +9,9 @@ use the branch history, code and tests to establish what actually shipped.
 
 ## Current baseline
 
-Reviewed 2026-12-30 UTC on `main` at base `0b80cbb`. Fetch to
-check for newer remote work. The [catalog](README.md#tools) lists 13 independent
-browser tools. The [build table](AGENTS.md#current-tools-and-commands)
+Reviewed 2026-12-31 UTC on `docs/laser-simulator-requirements` at base
+`6740314`, matching `origin/main` after fetch. The [catalog](README.md#tools)
+lists 13 independent browser tools. The [build table](AGENTS.md#current-tools-and-commands)
 maps editable pages to tracked downloads, tests and shared assets.
 
 | Recent commits | Where to continue |
@@ -24,6 +24,42 @@ maps editable pages to tracked downloads, tests and shared assets.
 | `1f1af4b`, `bdc8692`, `f5a1a21` | [Launch Lab](rocket-orbit-app/PLAN.md) completed its ten stages and received exhaust and heat shimmer updates. The [verification notes](rocket-orbit-app/README.md#verification-and-device-support) cover device limits. |
 
 ## Latest repository work
+
+### Lake laser simulator · Pass 1 research complete
+
+2026-12-31 UTC on `docs/laser-simulator-requirements`, base `6740314`.
+See the [tool handoff](laser-experiments-simulation/HANDOFF.md) and
+[requirements](laser-experiments-simulation/PRODUCT_REQUIREMENTS.md).
+Keep research, planning and execution separate. Stop here pending further
+direction. No implementation plan or app has been started.
+
+#### Pass 1 — Research and gap analysis
+
+Read the [organizer debate and 26-page review](laser-experiments-simulation/docs/METABUNK_2016.md)
+and [graded gap analysis](laser-experiments-simulation/docs/GAP_ANALYSIS.md).
+All four PDFs were preserved and converted. Nine rows and six routes passed
+the archive checks. Two 2016 photo timestamps and both Utah location displays
+were checked directly. Beam profiles, historical pointing and route weather
+remain unresolved. Any newly recovered records belong in the evidence review.
+
+#### Pass 2 — Plan the simulator
+
+Read the completed gap report first. Use the product requirements as guidance.
+Write `laser-experiments-simulation/PLAN.md` linking each proposed comparison
+to its evidence, explicit assumptions and acceptance checks. Distinguish
+reported sightings from hypothetical scenarios, including fixed aim
+versus solving for a connecting path. Record scope, deferred features,
+technical choices, implementation order and verification steps. End with
+the completed plan and leave coding for pass 3.
+
+#### Pass 3 — Build and verify
+
+Follow the completed plan. Keep field observations independent of predictions.
+Implement the app, tests and documented delivery modes. Check the numerical
+baselines, boundary cases, offline use, accessibility and agreement between
+readouts and exports. Deliver the verified build, reproduction instructions
+and limitations. Update the tool README, root catalog and build table when
+the tool ships.
 
 ### Earth Orbit Lab · quick camera controls complete
 
