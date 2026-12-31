@@ -1,0 +1,268 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Lake laser observations | 2018 and 2021</name>
+    <description>Published station positions, grouped by campaign. Lines are WGS84 surface routes. No ray paths or absolute elevations are inferred. The two optional folders contain screen entries with no run number and a 2016 precursor.</description>
+    <Style id="hu">
+      <IconStyle>
+        <color>ff96650c</color>
+        <scale>1.1</scale>
+        <Icon>
+          <href>https://maps.google.com/mapfiles/kml/paddle/wht-circle.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0.87</scale>
+      </LabelStyle>
+      <LineStyle>
+        <color>ff96650c</color>
+        <width>3.5</width>
+      </LineStyle>
+    </Style>
+    <Style id="nl">
+      <IconStyle>
+        <color>ff648900</color>
+        <scale>1.1</scale>
+        <Icon>
+          <href>https://maps.google.com/mapfiles/kml/paddle/wht-circle.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0.87</scale>
+      </LabelStyle>
+      <LineStyle>
+        <color>ff648900</color>
+        <width>3.5</width>
+      </LineStyle>
+    </Style>
+    <Style id="ut">
+      <IconStyle>
+        <color>ff296aba</color>
+        <scale>1.1</scale>
+        <Icon>
+          <href>https://maps.google.com/mapfiles/kml/paddle/wht-circle.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0.87</scale>
+      </LabelStyle>
+      <LineStyle>
+        <color>ff296aba</color>
+        <width>3.5</width>
+      </LineStyle>
+    </Style>
+    <Style id="ref">
+      <IconStyle>
+        <color>ff925d74</color>
+        <scale>1.1</scale>
+        <Icon>
+          <href>https://maps.google.com/mapfiles/kml/paddle/wht-circle.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0.87</scale>
+      </LabelStyle>
+      <LineStyle>
+        <color>ff925d74</color>
+        <width>3.5</width>
+      </LineStyle>
+    </Style>
+    <Folder>
+      <name>01  Lake Balaton | February 2018</name>
+      <visibility>1</visibility>
+      <Placemark>
+        <name>S  Siófok pier</name>
+        <visibility>1</visibility>
+        <description>&lt;b&gt;Siófok pier&lt;/b&gt;&lt;br/&gt;46.9117027777778, 18.0444944444444&lt;br/&gt;Hungary. Blue source for M1, observation site for M2. Pins do not resolve shifts along the pier.&lt;br/&gt;&lt;br/&gt;&lt;a href="https://walter.bislins.ch/blog/media/FECORE-experiment-description-Final-version.pdf#page=31"&gt;Open evidence&lt;/a&gt;</description>
+        <styleUrl>#hu</styleUrl>
+        <Point>
+          <coordinates>18.0444944444444,46.9117027777778,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>B  Balatonvilágos</name>
+        <visibility>1</visibility>
+        <description>&lt;b&gt;Balatonvilágos&lt;/b&gt;&lt;br/&gt;46.9820972222222, 18.162325&lt;br/&gt;Hungary. Waberer’s Club Hotel site. Camera for M1, source for M2. Garden and terrace positions are not independently surveyed.&lt;br/&gt;&lt;br/&gt;&lt;a href="https://walter.bislins.ch/blog/media/FECORE-experiment-description-Final-version.pdf#page=31"&gt;Open evidence&lt;/a&gt;</description>
+        <styleUrl>#hu</styleUrl>
+        <Point>
+          <coordinates>18.162325,46.9820972222222,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>M1 / M2  ·  11.904 km</name>
+        <description>&lt;b&gt;M1  S → B&lt;/b&gt;&lt;br/&gt;2018-02-22 22:44  CET assumed&lt;br/&gt;Source and observer heights 1.5 m / 1.6 m&lt;br/&gt;Initial true bearing 48.8563°&lt;br/&gt;Handheld blue signal on return path. Identified in recordings.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;M2  B → S&lt;/b&gt;&lt;br/&gt;2018-02-26 20:00  CET assumed&lt;br/&gt;Source and observer heights 2.2 m / 1.6 m&lt;br/&gt;Initial true bearing 228.9424°&lt;br/&gt;SALAD mount. A separate green source at 13 m is also pictured.&lt;br/&gt;&lt;br/&gt;WGS84 geodesic drawn at the surface. The optical path is unknown.</description>
+        <styleUrl>#hu</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>18.04449444444,46.91170277778,0 18.04939788595,46.91463831614,0 18.05430186298,46.91757364295,0 18.05920637563,46.92050875817,0 18.06411142396,46.92344366176,0 18.06901700805,46.92637835367,0 18.07392312798,46.92931283386,0 18.07882978381,46.93224710228,0 18.08373697564,46.93518115889,0 18.08864470352,46.93811500364,0 18.09355296753,46.94104863650,0 18.09846176776,46.94398205741,0 18.10337110427,46.94691526633,0 18.10828097715,46.94984826322,0 18.11319138646,46.95278104803,0 18.11810233228,46.95571362073,0 18.12301381468,46.95864598125,0 18.12792583374,46.96157812957,0 18.13283838955,46.96451006564,0 18.13775148216,46.96744178940,0 18.14266511165,46.97037330083,0 18.14757927811,46.97330459987,0 18.15249398161,46.97623568648,0 18.15740922221,46.97916656061,0 18.16232500000,46.98209722222,0</coordinates>
+        </LineString>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>02  IJsselmeer | April 2018</name>
+      <visibility>1</visibility>
+      <Placemark>
+        <name>E  Enkhuizen</name>
+        <visibility>1</visibility>
+        <description>&lt;b&gt;Enkhuizen&lt;/b&gt;&lt;br/&gt;52.7100944444445, 5.29597222222222&lt;br/&gt;Netherlands. Restaurant terrace. Source for M3–M7. Also printed on pp. 71, 82, 93 and 103.&lt;br/&gt;&lt;br/&gt;&lt;a href="https://walter.bislins.ch/blog/media/FECORE-experiment-description-Final-version.pdf#page=60"&gt;Open evidence&lt;/a&gt;</description>
+        <styleUrl>#nl</styleUrl>
+        <Point>
+          <coordinates>5.29597222222222,52.7100944444445,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>T1  IJsselmeer / T1</name>
+        <visibility>1</visibility>
+        <description>&lt;b&gt;IJsselmeer / T1&lt;/b&gt;&lt;br/&gt;52.8362027777778, 5.53254166666667&lt;br/&gt;M3 shoreline. First Dutch reference. See p. 49.&lt;br/&gt;&lt;br/&gt;&lt;a href="https://walter.bislins.ch/blog/media/FECORE-experiment-description-Final-version.pdf#page=60"&gt;Open evidence&lt;/a&gt;</description>
+        <styleUrl>#nl</styleUrl>
+        <Point>
+          <coordinates>5.53254166666667,52.8362027777778,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>T2  IJsselmeer / T2</name>
+        <visibility>1</visibility>
+        <description>&lt;b&gt;IJsselmeer / T2&lt;/b&gt;&lt;br/&gt;52.8602638888889, 5.64140555555556&lt;br/&gt;M4 dike near a channel and breakwater. See p. 62.&lt;br/&gt;&lt;br/&gt;&lt;a href="https://walter.bislins.ch/blog/media/FECORE-experiment-description-Final-version.pdf#page=71"&gt;Open evidence&lt;/a&gt;</description>
+        <styleUrl>#nl</styleUrl>
+        <Point>
+          <coordinates>5.64140555555556,52.8602638888889,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>T3  IJsselmeer / T3</name>
+        <visibility>1</visibility>
+        <description>&lt;b&gt;IJsselmeer / T3&lt;/b&gt;&lt;br/&gt;52.8724444444444, 5.36933055555556&lt;br/&gt;M5 shore near marina. Second Dutch reference. See p. 73.&lt;br/&gt;&lt;br/&gt;&lt;a href="https://walter.bislins.ch/blog/media/FECORE-experiment-description-Final-version.pdf#page=82"&gt;Open evidence&lt;/a&gt;</description>
+        <styleUrl>#nl</styleUrl>
+        <Point>
+          <coordinates>5.36933055555556,52.8724444444444,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>T4  IJsselmeer / T4</name>
+        <visibility>1</visibility>
+        <description>&lt;b&gt;IJsselmeer / T4&lt;/b&gt;&lt;br/&gt;53.0700555555556, 5.33469166666667&lt;br/&gt;M6 and M7. West arm of the harbor at Kornwerderzand. See pp. 84, 95 and 103.&lt;br/&gt;&lt;br/&gt;&lt;a href="https://walter.bislins.ch/blog/media/FECORE-experiment-description-Final-version.pdf#page=93"&gt;Open evidence&lt;/a&gt;</description>
+        <styleUrl>#nl</styleUrl>
+        <Point>
+          <coordinates>5.33469166666667,53.0700555555556,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>M3  ·  21.257 km</name>
+        <description>&lt;b&gt;M3  E → T1&lt;/b&gt;&lt;br/&gt;2018-04-08 01:00  CEST assumed&lt;br/&gt;Source and observer heights 2.85 m / 1.2 m&lt;br/&gt;Initial true bearing 48.5910°&lt;br/&gt;SALAD / T1 reference. Narrative and summary disagree on receiver height.&lt;br/&gt;&lt;br/&gt;WGS84 geodesic drawn at the surface. The optical path is unknown.</description>
+        <styleUrl>#nl</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>5.29597222222,52.71009444444,0 5.30145832480,52.71303257537,0 5.30694516452,52.71597045099,0 5.31243274148,52.71890807123,0 5.31792105581,52.72184543604,0 5.32341010761,52.72478254535,0 5.32889989700,52.72771939912,0 5.33439042408,52.73065599726,0 5.33988168899,52.73359233974,0 5.34537369182,52.73652842647,0 5.35086643270,52.73946425741,0 5.35635991173,52.74239983249,0 5.36185412903,52.74533515165,0 5.36734908472,52.74827021483,0 5.37284477890,52.75120502198,0 5.37834121169,52.75413957302,0 5.38383838321,52.75707386790,0 5.38933629356,52.76000790655,0 5.39483494287,52.76294168893,0 5.40033433124,52.76587521495,0 5.40583445879,52.76880848458,0 5.41133532563,52.77174149773,0 5.41683693187,52.77467425436,0 5.42233927764,52.77760675440,0 5.42784236304,52.78053899780,0 5.43334618818,52.78347098448,0 5.43885075318,52.78640271439,0 5.44435605816,52.78933418747,0 5.44986210322,52.79226540366,0 5.45536888848,52.79519636289,0 5.46087641406,52.79812706511,0 5.46638468006,52.80105751025,0 5.47189368660,52.80398769825,0 5.47740343380,52.80691762906,0 5.48291392176,52.80984730261,0 5.48842515060,52.81277671883,0 5.49393712044,52.81570587768,0 5.49944983139,52.81863477908,0 5.50496328355,52.82156342298,0 5.51047747705,52.82449180931,0 5.51599241200,52.82741993802,0 5.52150808851,52.83034780904,0 5.52702450669,52.83327542231,0 5.53254166667,52.83620277778,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>M4  ·  28.678 km</name>
+        <description>&lt;b&gt;M4  E → T2&lt;/b&gt;&lt;br/&gt;2018-04-08 03:00  CEST assumed&lt;br/&gt;Source and observer heights 2.85 m / 0.85 m&lt;br/&gt;Initial true bearing 54.2212°&lt;br/&gt;SALAD / GPS retarget from T1.&lt;br/&gt;&lt;br/&gt;WGS84 geodesic drawn at the surface. The optical path is unknown.</description>
+        <styleUrl>#nl</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>5.29597222222,52.71009444444,0 5.30190783760,52.71269210757,0 5.30784415808,52.71528947240,0 5.31378118371,52.71788653888,0 5.31971891457,52.72048330694,0 5.32565735073,52.72307977652,0 5.33159649226,52.72567594756,0 5.33753633922,52.72827181999,0 5.34347689169,52.73086739376,0 5.34941814973,52.73346266879,0 5.35536011342,52.73605764503,0 5.36130278283,52.73865232242,0 5.36724615801,52.74124670089,0 5.37319023905,52.74384078037,0 5.37913502600,52.74643456081,0 5.38508051895,52.74902804214,0 5.39102671795,52.75162122430,0 5.39697362308,52.75421410722,0 5.40292123441,52.75680669085,0 5.40886955200,52.75939897512,0 5.41481857593,52.76199095997,0 5.42076830625,52.76458264533,0 5.42671874305,52.76717403114,0 5.43266988639,52.76976511734,0 5.43862173634,52.77235590387,0 5.44457429296,52.77494639066,0 5.45052755634,52.77753657765,0 5.45648152652,52.78012646477,0 5.46243620359,52.78271605197,0 5.46839158761,52.78530533918,0 5.47434767865,52.78789432633,0 5.48030447679,52.79048301337,0 5.48626198207,52.79307140023,0 5.49222019459,52.79565948685,0 5.49817911440,52.79824727316,0 5.50413874157,52.80083475911,0 5.51009907617,52.80342194462,0 5.51606011827,52.80600882964,0 5.52202186794,52.80859541410,0 5.52798432525,52.81118169794,0 5.53394749026,52.81376768109,0 5.53991136304,52.81635336350,0 5.54587594366,52.81893874510,0 5.55184123220,52.82152382583,0 5.55780722871,52.82410860562,0 5.56377393326,52.82669308441,0 5.56974134593,52.82927726213,0 5.57570946678,52.83186113873,0 5.58167829588,52.83444471414,0 5.58764783330,52.83702798830,0 5.59361807910,52.83961096114,0 5.59958903336,52.84219363260,0 5.60556069614,52.84477600262,0 5.61153306750,52.84735807113,0 5.61750614753,52.84993983807,0 5.62347993628,52.85252130338,0 5.62945443382,52.85510246700,0 5.63542964022,52.85768332886,0 5.64140555556,52.86026388889,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>M5  ·  18.732 km</name>
+        <description>&lt;b&gt;M5  E → T3&lt;/b&gt;&lt;br/&gt;2018-04-22 00:00  CEST assumed&lt;br/&gt;Source and observer heights 2.92 m / 1.6 m&lt;br/&gt;Initial true bearing 15.2894°&lt;br/&gt;SALAD / T3 reference. Narrative and summary disagree on receiver height.&lt;br/&gt;&lt;br/&gt;WGS84 geodesic drawn at the surface. The optical path is unknown.</description>
+        <styleUrl>#nl</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>5.29597222222,52.71009444444,0 5.29789572157,52.71436744989,0 5.29981959683,52.71864042103,0 5.30174384814,52.72291335786,0 5.30366847561,52.72718626035,0 5.30559347939,52.73145912852,0 5.30751885959,52.73573196233,0 5.30944461635,52.74000476179,0 5.31137074980,52.74427752688,0 5.31329726007,52.74855025758,0 5.31522414728,52.75282295390,0 5.31715141157,52.75709561582,0 5.31907905306,52.76136824332,0 5.32100707189,52.76564083640,0 5.32293546818,52.76991339505,0 5.32486424206,52.77418591926,0 5.32679339366,52.77845840901,0 5.32872292312,52.78273086429,0 5.33065283055,52.78700328509,0 5.33258311610,52.79127567141,0 5.33451377989,52.79554802323,0 5.33644482205,52.79982034054,0 5.33837624271,52.80409262334,0 5.34030804200,52.80836487160,0 5.34224022005,52.81263708532,0 5.34417277699,52.81690926448,0 5.34610571295,52.82118140909,0 5.34803902807,52.82545351911,0 5.34997272246,52.82972559456,0 5.35190679627,52.83399763541,0 5.35384124962,52.83826964165,0 5.35577608263,52.84254161327,0 5.35771129546,52.84681355027,0 5.35964688821,52.85108545263,0 5.36158286103,52.85535732033,0 5.36351921404,52.85962915338,0 5.36545594738,52.86390095176,0 5.36739306118,52.86817271545,0 5.36933055556,52.87244444444,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>M6 / M7  ·  40.143 km</name>
+        <description>&lt;b&gt;M6  E → T4&lt;/b&gt;&lt;br/&gt;2018-04-22 02:19  CEST assumed&lt;br/&gt;Source and observer heights 2.92 m / 1.5 m&lt;br/&gt;Initial true bearing 3.7069°&lt;br/&gt;SALAD / T4 first observation.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;M7  E → T4&lt;/b&gt;&lt;br/&gt;2018-04-22 23:20  CEST assumed&lt;br/&gt;Source and observer heights 2.92 m / 1.5 m&lt;br/&gt;Initial true bearing 3.7069°&lt;br/&gt;SALAD / T4 return later on the same local date.&lt;br/&gt;&lt;br/&gt;WGS84 geodesic drawn at the surface. The optical path is unknown.</description>
+        <styleUrl>#nl</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>5.29597222222,52.71009444444,0 5.29644634790,52.71453861923,0 5.29692056996,52.71898278877,0 5.29739488842,52.72342695306,0 5.29786930333,52.72787111211,0 5.29834381471,52.73231526591,0 5.29881842261,52.73675941445,0 5.29929312705,52.74120355775,0 5.29976792808,52.74564769580,0 5.30024282572,52.75009182859,0 5.30071782002,52.75453595614,0 5.30119291101,52.75898007843,0 5.30166809872,52.76342419547,0 5.30214338318,52.76786830726,0 5.30261876445,52.77231241379,0 5.30309424254,52.77675651507,0 5.30356981750,52.78120061110,0 5.30404548935,52.78564470187,0 5.30452125814,52.79008878738,0 5.30499712391,52.79453286764,0 5.30547308667,52.79897694265,0 5.30594914648,52.80342101239,0 5.30642530337,52.80786507688,0 5.30690155736,52.81230913611,0 5.30737790851,52.81675319008,0 5.30785435684,52.82119723879,0 5.30833090238,52.82564128224,0 5.30880754518,52.83008532043,0 5.30928428527,52.83452935335,0 5.30976112268,52.83897338102,0 5.31023805745,52.84341740343,0 5.31071508962,52.84786142057,0 5.31119221921,52.85230543245,0 5.31166944628,52.85674943906,0 5.31214677084,52.86119344041,0 5.31262419295,52.86563743650,0 5.31310171262,52.87008142732,0 5.31357932991,52.87452541287,0 5.31405704484,52.87896939316,0 5.31453485745,52.88341336818,0 5.31501276778,52.88785733793,0 5.31549077585,52.89230130242,0 5.31596888172,52.89674526163,0 5.31644708540,52.90118921558,0 5.31692538695,52.90563316426,0 5.31740378639,52.91007710766,0 5.31788228376,52.91452104580,0 5.31836087909,52.91896497866,0 5.31883957243,52.92340890625,0 5.31931836380,52.92785282857,0 5.31979725325,52.93229674562,0 5.32027624081,52.93674065739,0 5.32075532651,52.94118456389,0 5.32123451039,52.94562846511,0 5.32171379249,52.95007236106,0 5.32219317284,52.95451625173,0 5.32267265148,52.95896013713,0 5.32315222844,52.96340401725,0 5.32363190377,52.96784789209,0 5.32411167749,52.97229176165,0 5.32459154964,52.97673562594,0 5.32507152026,52.98117948494,0 5.32555158939,52.98562333867,0 5.32603175706,52.99006718711,0 5.32651202330,52.99451103028,0 5.32699238815,52.99895486816,0 5.32747285166,53.00339870076,0 5.32795341385,53.00784252808,0 5.32843407476,53.01228635011,0 5.32891483442,53.01673016687,0 5.32939569288,53.02117397833,0 5.32987665017,53.02561778452,0 5.33035770633,53.03006158541,0 5.33083886139,53.03450538102,0 5.33132011538,53.03894917135,0 5.33180146835,53.04339295639,0 5.33228292033,53.04783673614,0 5.33276447136,53.05228051060,0 5.33324612147,53.05672427977,0 5.33372787070,53.06116804366,0 5.33420971909,53.06561180225,0 5.33469166667,53.07005555556,0</coordinates>
+        </LineString>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>03  Great Salt Lake | January 2021</name>
+      <visibility>1</visibility>
+      <Placemark>
+        <name>N  Antelope Island / Ben</name>
+        <visibility>1</visibility>
+        <description>&lt;b&gt;Antelope Island / Ben&lt;/b&gt;&lt;br/&gt;41.037384, -112.278569&lt;br/&gt;Utah. Phone location on the northwest shoreline near White Rock Bay. Accuracy unspecified.&lt;br/&gt;&lt;br/&gt;&lt;a href="https://www.youtube.com/watch?v=ZsnmX0XRNTk&amp;amp;t=263s"&gt;Open evidence&lt;/a&gt;</description>
+        <styleUrl>#ut</styleUrl>
+        <Point>
+          <coordinates>-112.278569,41.037384,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>U  Great Salt Lake Marina / Robert</name>
+        <visibility>1</visibility>
+        <description>&lt;b&gt;Great Salt Lake Marina / Robert&lt;/b&gt;&lt;br/&gt;40.736869, -112.211345&lt;br/&gt;Utah. Screen position near harbor entrance. 2021-01-17 01:14:29 UTC. CEP 4 m. This timestamps a location frame only.&lt;br/&gt;&lt;br/&gt;&lt;a href="https://www.youtube.com/watch?v=ZsnmX0XRNTk&amp;amp;t=266s"&gt;Open evidence&lt;/a&gt;</description>
+        <styleUrl>#ut</styleUrl>
+        <Point>
+          <coordinates>-112.211345,40.736869,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>UT-N / UT-S  ·  33.850 km</name>
+        <description>&lt;b&gt;UT-N  N → U&lt;/b&gt;&lt;br/&gt;2021-01-16   MST / evening, exact detection times unknown&lt;br/&gt;Source and observer heights 1.524 m / 1.524 m&lt;br/&gt;Initial true bearing 170.3430°&lt;br/&gt;Ben to Robert. Both heights approximate. WORD GX retail link applies to Ben only.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;UT-S  U → N&lt;/b&gt;&lt;br/&gt;2021-01-16   MST / evening, exact detection times unknown&lt;br/&gt;Source and observer heights 1.524 m / 1.524 m&lt;br/&gt;Initial true bearing 350.3870°&lt;br/&gt;Robert to Ben. Both heights approximate. Robert’s emitter model is unconfirmed.&lt;br/&gt;&lt;br/&gt;WGS84 geodesic drawn at the surface. The optical path is unknown.</description>
+        <styleUrl>#ut</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>-112.27856900000,41.03738400000,0 -112.27757599136,41.03296506036,0 -112.27658311550,41.02854610876,0 -112.27559037239,41.02412714522,0 -112.27459776199,41.01970816972,0 -112.27360528426,41.01528918228,0 -112.27261293917,41.01087018290,0 -112.27162072668,41.00645117157,0 -112.27062864674,41.00203214831,0 -112.26963669933,40.99761311311,0 -112.26864488439,40.99319406597,0 -112.26765320190,40.98877500691,0 -112.26666165182,40.98435593592,0 -112.26567023410,40.97993685300,0 -112.26467894872,40.97551775816,0 -112.26368779562,40.97109865140,0 -112.26269677478,40.96667953271,0 -112.26170588616,40.96226040212,0 -112.26071512972,40.95784125961,0 -112.25972450541,40.95342210519,0 -112.25873401321,40.94900293886,0 -112.25774365307,40.94458376063,0 -112.25675342496,40.94016457049,0 -112.25576332884,40.93574536845,0 -112.25477336467,40.93132615451,0 -112.25378353241,40.92690692868,0 -112.25279383203,40.92248769095,0 -112.25180426348,40.91806844134,0 -112.25081482674,40.91364917983,0 -112.24982552175,40.90922990644,0 -112.24883634849,40.90481062117,0 -112.24784730692,40.90039132402,0 -112.24685839699,40.89597201499,0 -112.24586961868,40.89155269408,0 -112.24488097193,40.88713336130,0 -112.24389245673,40.88271401664,0 -112.24290407302,40.87829466012,0 -112.24191582077,40.87387529174,0 -112.24092769994,40.86945591149,0 -112.23993971050,40.86503651938,0 -112.23895185240,40.86061711541,0 -112.23796412561,40.85619769959,0 -112.23697653010,40.85177827191,0 -112.23598906582,40.84735883239,0 -112.23500173273,40.84293938101,0 -112.23401453080,40.83851991779,0 -112.23302746000,40.83410044273,0 -112.23204052028,40.82968095582,0 -112.23105371160,40.82526145708,0 -112.23006703393,40.82084194650,0 -112.22908048723,40.81642242409,0 -112.22809407147,40.81200288984,0 -112.22710778660,40.80758334377,0 -112.22612163259,40.80316378587,0 -112.22513560940,40.79874421615,0 -112.22414971700,40.79432463461,0 -112.22316395534,40.78990504125,0 -112.22217832439,40.78548543607,0 -112.22119282411,40.78106581909,0 -112.22020745446,40.77664619029,0 -112.21922221541,40.77222654968,0 -112.21823710692,40.76780689726,0 -112.21725212895,40.76338723304,0 -112.21626728147,40.75896755702,0 -112.21528256443,40.75454786921,0 -112.21429797780,40.75012816959,0 -112.21331352155,40.74570845819,0 -112.21232919562,40.74128873499,0 -112.21134500000,40.73686900000,0</coordinates>
+        </LineString>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>04  SALAD screen | no assigned run</name>
+      <visibility>0</visibility>
+      <Placemark>
+        <name>C0  Controller / source</name>
+        <visibility>0</visibility>
+        <description>&lt;b&gt;Controller / source&lt;/b&gt;&lt;br/&gt;52.7100944, 5.2959718&lt;br/&gt;SALAD screen. No run number or dated fix on the panel.&lt;br/&gt;&lt;br/&gt;&lt;a href="https://walter.bislins.ch/blog/media/FECORE-experiment-description-Final-version.pdf#page=118"&gt;Open evidence&lt;/a&gt;</description>
+        <styleUrl>#ref</styleUrl>
+        <Point>
+          <coordinates>5.2959718,52.7100944,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>C1  Controller / reference</name>
+        <visibility>0</visibility>
+        <description>&lt;b&gt;Controller / reference&lt;/b&gt;&lt;br/&gt;52.8851776, 5.3582677&lt;br/&gt;SALAD reference field. No confirmed assignment to a numbered run.&lt;br/&gt;&lt;br/&gt;&lt;a href="https://walter.bislins.ch/blog/media/FECORE-experiment-description-Final-version.pdf#page=118"&gt;Open evidence&lt;/a&gt;</description>
+        <styleUrl>#ref</styleUrl>
+        <Point>
+          <coordinates>5.3582677,52.8851776,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>C2  Controller / target</name>
+        <visibility>0</visibility>
+        <description>&lt;b&gt;Controller / target&lt;/b&gt;&lt;br/&gt;52.8843498, 5.3566131&lt;br/&gt;SALAD target field. No confirmed assignment to a numbered run.&lt;br/&gt;&lt;br/&gt;&lt;a href="https://walter.bislins.ch/blog/media/FECORE-experiment-description-Final-version.pdf#page=118"&gt;Open evidence&lt;/a&gt;</description>
+        <styleUrl>#ref</styleUrl>
+        <Point>
+          <coordinates>5.3566131,52.8843498,0</coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>05  Balaton precursor | August 2016</name>
+      <visibility>0</visibility>
+      <Placemark>
+        <name>P  2016 shore / precursor</name>
+        <visibility>0</visibility>
+        <description>&lt;b&gt;2016 shore / precursor&lt;/b&gt;&lt;br/&gt;46.94922, 17.88929&lt;br/&gt;Balatonfüred area. Camera and laser coordinates in the August 2016 test description. Predates FECORE.&lt;br/&gt;&lt;br/&gt;&lt;a href="https://www.youtube.com/watch?v=GBhDFO4NMrw"&gt;Open evidence&lt;/a&gt;</description>
+        <styleUrl>#ref</styleUrl>
+        <Point>
+          <coordinates>17.88929,46.94922,0</coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+  </Document>
+</kml>
