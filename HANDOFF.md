@@ -10,7 +10,8 @@ use the branch history, code and tests to establish what actually shipped.
 ## Current baseline
 
 Reviewed 2026-12-31 UTC on `docs/laser-simulator-requirements` at base
-`6740314`, matching `origin/main` after fetch. The [catalog](README.md#tools)
+`153d5a1`, matching its upstream after fetch. Pass 1 is on this branch.
+`origin/main` was at `6740314`. The [catalog](README.md#tools)
 lists 13 independent browser tools. The [build table](AGENTS.md#current-tools-and-commands)
 maps editable pages to tracked downloads, tests and shared assets.
 
@@ -25,13 +26,20 @@ maps editable pages to tracked downloads, tests and shared assets.
 
 ## Latest repository work
 
-### Lake laser simulator · Pass 1 research complete
+### Lake laser simulator · ready for Pass 2 planning
 
-2026-12-31 UTC on `docs/laser-simulator-requirements`, base `6740314`.
-See the [tool handoff](laser-experiments-simulation/HANDOFF.md) and
-[requirements](laser-experiments-simulation/PRODUCT_REQUIREMENTS.md).
-Keep research, planning and execution separate. Stop here pending further
-direction. No implementation plan or app has been started.
+2026-12-31 UTC on `docs/laser-simulator-requirements`, base `153d5a1`.
+Continue from the latest remote tip of this branch. Follow the
+[checkout and evidence checks](laser-experiments-simulation/HANDOFF.md#resume-from-git)
+before starting work. The next deliverable is `laser-experiments-simulation/PLAN.md`.
+There is no plan, simulator build or app test suite yet. The
+[tool handoff](laser-experiments-simulation/HANDOFF.md) contains separate
+instructions for the planning and implementation sessions.
+
+This update changed only the two handoffs. From the tool folder,
+`python docs/tools/check.py` passed for all nine rows, six routes and 42
+summary cells. All 21 local links in the laser handoff sections resolved.
+No application builds or exports were needed.
 
 #### Pass 1 — Research and gap analysis
 
@@ -44,17 +52,17 @@ remain unresolved. Any newly recovered records belong in the evidence review.
 
 #### Pass 2 — Plan the simulator
 
-Read the completed gap report first. Use the product requirements as guidance.
-Write `laser-experiments-simulation/PLAN.md` linking each proposed comparison
-to its evidence, explicit assumptions and acceptance checks. Distinguish
-reported sightings from hypothetical scenarios, including fixed aim
-versus solving for a connecting path. Record scope, deferred features,
-technical choices, implementation order and verification steps. End with
-the completed plan and leave coding for pass 3.
+Follow the [Pass 2 instructions](laser-experiments-simulation/HANDOFF.md#pass-2).
+Start with the gap report and use the [requirements](laser-experiments-simulation/PRODUCT_REQUIREMENTS.md)
+as guidance. Finish the plan, record its location and update both handoffs.
+Stop before coding. Missing historical measurements remain explicit unknowns
+and do not block planning.
 
 #### Pass 3 — Build and verify
 
-Follow the completed plan. Keep field observations independent of predictions.
+When asked to implement, resume from the checkpoint containing the completed
+plan and follow the [Pass 3 instructions](laser-experiments-simulation/HANDOFF.md#pass-3).
+Keep field observations independent of predictions.
 Implement the app, tests and documented delivery modes. Check the numerical
 baselines, boundary cases, offline use, accessibility and agreement between
 readouts and exports. Deliver the verified build, reproduction instructions
