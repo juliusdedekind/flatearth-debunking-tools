@@ -1,87 +1,69 @@
 # Laser experiments handoff
 
-31 December 2026 UTC · `docs/laser-simulator-requirements` · base `153d5a1`
+31 December 2026 UTC · `docs/laser-simulator-requirements` · base `4475d95`
 
-**Pass 1 is complete. The next session is Pass 2, planning only.**
-The research was committed in `153d5a1`. There is no `PLAN.md`, app source,
-build script, simulator test suite or HTML export yet. Keep the plan and
-implementation in separate passes.
+**Pass 3 implementation is ready for human review.** [Open the lab](Laser_Experiments.html)
+or read the [M6 walkthrough](README.md#repeat-the-opening-experiment).
+The [Pass 2 plan](PLAN.md), implementation, tests, download, docs and both
+handoffs are included in this checkpoint.
 
 ## Resume from Git
 
-1. Follow the [repository checklist](../AGENTS.md) and
-   [branch workflow](../README.md#switching-developers). Fetch origin and
-   continue on `docs/laser-simulator-requirements`. For a first checkout use
-   `git switch --track origin/docs/laser-simulator-requirements`. For an
-   existing clean checkout switch to the branch and run `git pull --ff-only`.
-   Check `git status --short --branch` and the latest commits. The research
-   commit is a reference point. Use the branch tip so later handoffs travel
-   with the evidence.
-2. Read the [gap analysis](docs/GAP_ANALYSIS.md) before the
-   [requirements](PRODUCT_REQUIREMENTS.md). Use the [evidence index](docs/README.md)
-   to locate the sources behind a disputed value. The 2016 debate is context.
-   The nine comparison records are M1–M7, UT-N and UT-S.
-3. From `laser-experiments-simulation`, run `python docs/tools/check.py`
-   with [PyMuPDF and GeographicLib](docs/README.md#reproduction). This handoff
-   rechecked nine rows, 74 columns, nine active pins, six lines, 318 vertices
-   and 42 summary cells successfully. This verifies the archived data. No app
-   build or regeneration of the PDF conversions is needed to start planning.
+Follow the [repository checklist](../AGENTS.md) and
+[branch workflow](../README.md#switching-developers). The base `4475d95`
+predates the plan and implementation. On another machine, verify that
+`git log -1 -- laser-experiments-simulation/Laser_Experiments.html` from
+the repository root shows the expected build. Preserve the archive and
+unrelated local work.
 
 ## Pass 2
 
-**Session instruction**
-
-> Write `laser-experiments-simulation/PLAN.md` from the completed gap analysis
-> and product requirements. Show how a reader can test the proposed
-> counterexample while keeping the reported sighting fixed. Cover the evidence,
-> modeling choices, user interaction, implementation order and verification.
-> Update both handoffs and stop before writing simulator code.
-
-The plan is ready for implementation when another developer can answer these questions.
-
-- Which comparisons are in scope and which are deferred? For each comparison,
-  identify the run, source page or timestamp, reported observation, unknowns,
-  inputs held fixed, assumption varied, predicted quantity and independent check.
-  Label fitted or illustrative inputs. Historical pointing and route weather
-  can stay unknown without delaying the work.
-- How does [the M6 walkthrough](PRODUCT_REQUIREMENTS.md#the-first-minute)
-  distinguish solving for an aim from testing the same launch on both surfaces?
-  Explain the difference between the 29.407 m midpoint obstruction, 89.454 m
-  receiver shortfall and 129.388 m far height for a level launch. Include
-  the M5 height conflict and separate Utah directions.
-- Which of [Bislin's methods](PRODUCT_REQUIREMENTS.md#methods-to-retain-and-improve)
-  carry over, what changes and how will accuracy be checked? Record decisions
-  about the [proposed stack and offline delivery](PRODUCT_REQUIREMENTS.md#proposed-stack-and-delivery),
-  accessible controls, data provenance, exports and behavior when a calculation
-  cannot resolve a path.
-- What is the first implementable step? For each step specify the expected
-  output, dependencies and how to verify it. Map the
-  [acceptance checks](PRODUCT_REQUIREMENTS.md#acceptance-checks) to the
-  steps, including numerical tolerances, manual checks and offline browser tests.
-
-At the end of Pass 2, link the completed plan from here and the
-[root handoff](../HANDOFF.md). Record unresolved decisions and the first
-step to execute. Follow the repository's commit and push instructions when
-authorized. Give the next developer the branch and commit containing the plan.
+The [gap analysis](docs/GAP_ANALYSIS.md) and [requirements](PRODUCT_REQUIREMENTS.md)
+led to the [six-step plan](PLAN.md#implementation-order). The nine planned
+geometry baselines matched the CSV. The 2016 trial remains context. Keep
+the reported sighting independent of every change in the model.
 
 ## Pass 3
 
-**Session instruction for a later implementation request**
+The TypeScript app in [src](src/) compares both surfaces with straight
+light and a selected model. The illustrative short arc, Bislin reference
+and Ciddor air are separate options. A connection solves for elevation.
+**Use this aim** transfers the unrounded solution to a common fixed launch.
+The air search starts at 48 intervals across ±0.35° and refines to 96 by
+default. See [model and limits](README.md#model-and-limits) for precision,
+sampling and the meaning of an unresolved result.
 
-> Resume from the branch and commit containing the completed laser simulator
-> plan. Read both handoffs, the plan, gap analysis and requirements. Implement
-> the plan in its recorded order, verify each step and keep reported observations
-> independent of model outputs. Deliver and test the standalone offline HTML.
+The local build uses [scripts](scripts/), the locked npm packages and the
+unchanged CSV and KML. It embeds a worker, Three.js and a local copy of
+Inter with licenses. The download is 789,582 bytes, solver 1.0.0, dataset
+`94c8aabcf471`. The [catalog](../README.md#tools) and [build table](../AGENTS.md#current-tools-and-commands)
+now include Lake Laser Lab. No other tool or research file was regenerated.
 
-If the plan is missing, check the recorded branch and history before coding.
-Use the plan's first unfinished step. Record commands and results at each
-checkpoint, including unverified behavior and the next action. Before release,
-reproduce the nine geometry baselines and the M6 walkthrough from the exported
-file via `file://` with networking disabled. Check keyboard, touch, small screens,
-reduced motion, the fallback without WebGL and agreement across plots, tables
-and exports. Document the actual build, tests, assumptions and limitations in
-the tool README. Update the root catalog, build table and both handoffs when
-the tool ships.
+Checks from this directory on Windows passed.
+
+- `npm ci` and `npm run check` on Node 26.15.0 with npm 11.21.3.
+  npm warned about the esbuild install script. The locked platform package
+  worked without changing account settings. Strict types, 23 data and model
+  tests, packaging and byte-for-byte repeat build passed.
+- `python docs/tools/check.py` on Python 3.14.11 with PyMuPDF 1.27.2 and
+  GeographicLib 2.1 checked nine rows, 74 columns, nine active pins, six
+  routes, 318 vertices and 42 slide cells.
+- `python tests/browser.py`, then runs with `--engine firefox` and
+  `--engine webkit`, on Python 3.15.0 with Playwright 1.65.3. The standalone
+  file worked offline at 1,440 and 320 px. Chromium covered 3D and the
+  fallback. Firefox and WebKit covered the fallback. Checked the opening
+  views, 3D and PNG visually. See [verification coverage](README.md#verification-and-open-checks).
+- M6 reproduced the 29.407 m midpoint obstruction, 89.454 m camera shortfall,
+  129.388 m level launch and 126.468 m matched-aim miss. At k = 0.95 the
+  illustrative arc cleared by 0.549 m at 24.579 km. The M5 alternate height
+  survived switching records and reset followed by undo.
+
+**Next review.** Run the [first-use and accessibility checks](PRODUCT_REQUIREMENTS.md#acceptance-checks)
+with a new reader, a screen reader and a physical touch device. Hardware
+GPU coverage is also open. Record results before claiming those checks.
+The [README](README.md#build-and-verify) has the reproduction commands.
+New measurements, if recovered, belong in the source review before they
+can change a preset.
 
 ## Pass 1 evidence to preserve
 
