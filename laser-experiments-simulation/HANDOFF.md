@@ -1,20 +1,35 @@
 # Laser experiments handoff
 
-31 December 2026 UTC · `docs/laser-simulator-requirements` · base `4475d95`
+1 January 2027 UTC · `docs/handoff-review` · base `869d680`
 
-**Pass 3 implementation is ready for human review.** [Open the lab](Laser_Experiments.html)
-or read the [M6 walkthrough](README.md#repeat-the-opening-experiment).
-The [Pass 2 plan](PLAN.md), implementation, tests, download, docs and both
-handoffs are included in this checkpoint.
+**Implementation merged. Human review remains open.** The [lab](Laser_Experiments.html)
+and [plan](PLAN.md) landed in `245d797` and reached `main` in `869d680`.
+See the [implementation archive](../docs/handoffs/2027-01-01.md) for the
+checks against the merged code.
+
+## Remaining acceptance checks
+
+1. Give M6 to a new reader without showing the [walkthrough](README.md#repeat-the-opening-experiment).
+   Ask them what blocks the straight ray, what they would have to assume
+   to conclude the water was flat and what the illustrative arc can establish.
+2. Using a keyboard and screen reader, inspect M5's source, switch models,
+   select the 0.85 m camera height and correct an invalid air profile. Check
+   that both predictions and their units can be identified. Repeat on a
+   physical touch screen without dragging or hovering.
+
+Record the outcomes under the [acceptance checks](PRODUCT_REQUIREMENTS.md#acceptance-checks)
+for **First use** and **Accessible comparison**.
+The [latest checks](README.md#verification-and-open-checks) covered keyboard
+navigation, emulated touch and hardware WebGL 2. The reader and device
+sessions above are still needed.
 
 ## Resume from Git
 
 Follow the [repository checklist](../AGENTS.md) and
-[branch workflow](../README.md#switching-developers). The base `4475d95`
-predates the plan and implementation. On another machine, verify that
+[branch workflow](../README.md#switching-developers). Verify that
 `git log -1 -- laser-experiments-simulation/Laser_Experiments.html` from
-the repository root shows the expected build. Preserve the archive and
-unrelated local work.
+the repository root shows `245d797` or a reviewed successor. Preserve the
+evidence archive and unrelated local work.
 
 ## Pass 2
 
@@ -39,7 +54,7 @@ Inter with licenses. The download is 789,582 bytes, solver 1.0.0, dataset
 `94c8aabcf471`. The [catalog](../README.md#tools) and [build table](../AGENTS.md#current-tools-and-commands)
 now include Lake Laser Lab. No other tool or research file was regenerated.
 
-Checks from this directory on Windows passed.
+The original Windows checks on 31 December 2026 passed.
 
 - `npm ci` and `npm run check` on Node 26.15.0 with npm 11.21.3.
   npm warned about the esbuild install script. The locked platform package
@@ -57,13 +72,6 @@ Checks from this directory on Windows passed.
   129.388 m level launch and 126.468 m matched-aim miss. At k = 0.95 the
   illustrative arc cleared by 0.549 m at 24.579 km. The M5 alternate height
   survived switching records and reset followed by undo.
-
-**Next review.** Run the [first-use and accessibility checks](PRODUCT_REQUIREMENTS.md#acceptance-checks)
-with a new reader, a screen reader and a physical touch device. Hardware
-GPU coverage is also open. Record results before claiming those checks.
-The [README](README.md#build-and-verify) has the reproduction commands.
-New measurements, if recovered, belong in the source review before they
-can change a preset.
 
 ## Pass 1 evidence to preserve
 

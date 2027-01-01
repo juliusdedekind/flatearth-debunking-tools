@@ -244,8 +244,20 @@ WebGL with software rendering on desktop and at 320 px. The tests used
 reduced motion and exercised keyboard input, recovery, beam sampling,
 sweep cancellation, saved settings, CSV and PNG.
 
-Human first-use testing, a full keyboard and screen-reader walkthrough,
-physical touch devices and hardware GPU coverage remain open. For the
+On 1 January 2027, the merged build passed the offline checks again in
+all three engines. Installed Chrome 159.0.8154.113 also passed at 1,440 and
+320 px with WebGL and workers enabled and with both disabled. Both 3D
+panels reported Intel Graphics through ANGLE and Direct3D 11. Switching
+among the four cameras, zooming and forcing WebGL context loss preserved
+the predictions. Context loss returned the comparison to **Section**.
+
+At both widths, a keyboard-only check opened M5's source, switched to the
+arc and back, selected the 0.85 m height and submitted an invalid air
+profile. Focus returned to the source rows. After correction the form
+accepted the profile and the shortfall remained 11.674 m.
+
+First-use testing with a new reader, a keyboard and screen-reader
+walkthrough and physical touch testing remain open. For the
 [acceptance review](PRODUCT_REQUIREMENTS.md#acceptance-checks), give M6 to a
 new reader without coaching. Ask them to identify the blocked construction,
 the assumption about straight light and the limit of the bent-path example.
