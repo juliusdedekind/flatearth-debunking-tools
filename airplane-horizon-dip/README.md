@@ -19,7 +19,7 @@ The photographer reports level flight at constant cruising speed for the stills.
 ## Explore the model
 
 - Select **Video**, then play, pause or drag the time control. The earlier recording has its own position, altitude and orientation. It starts muted. Switching to Simulation pauses the clip and preserves the playhead.
-- Scroll or pinch over Earth, click **+** and **−**, or select **Focus on aircraft**. The aircraft marker also accepts a click. **Whole Earth** restores the overview. With the globe focused, use +, −, Home or End.
+- Scroll or pinch over Earth, click **+** and **−**, or select **Focus on aircraft**. The aircraft marker also accepts a click. From 4× to 64× the stars fade into a daylight sky. This illustrative transition follows zoom and has no effect on the predicted dip. **Whole Earth** restores the overview. With the globe focused, use +, −, Home or End.
 - In **Simulation**, set 10,000 ft, select **Aim at horizon**, then change the height to 40,000 ft. The camera stays at −1.77° while the predicted horizon falls to −3.54°. **Level** returns the camera to 0°. Drag vertically to tilt, or focus the simulated view and use the arrow keys. Shift makes finer adjustments.
 - Select **Geometric dip** for the tangent triangle and the current prediction. Select **Radius from 3.6° dip** on Still 2 to use the measured dip, try a different value and see how the estimate changes. **How it works** explains the instrument, the experiment and its limitations.
 

@@ -30,17 +30,27 @@ const Visuals = (() => {
     c.fillStyle='#142a48'; c.fillRect(11,0,4,1.6);c.restore();
   }
   function random(seed) {return ()=> (seed=seed*16807%2147483647)/2147483647}
-  function atmosphere(c,w,h,x,y,r){
-    const shade=r>1e6 ? c.createLinearGradient(0,y-r,0,0)
-      : c.createRadialGradient(x,y,r,x,y,r+max(45,r*.42));
-    shade.addColorStop(0,'#4282bc45');shade.addColorStop(1,'#122a4900');
-    c.fillStyle='#050c18';c.fillRect(0,0,w,h);
-    const rnd=random(1337);
-    for(let i=0;i<w*h/475;i++){
-      const X=rnd()*w,Y=rnd()*h;
-      c.globalAlpha=.18+.6*rnd();dot(c,X,Y,.25+.85*rnd()**4,'#b8d4f5');
+  function atmosphere(c,w,h,x,top,r,z){
+    // Fade over four zoom doublings as the view closes in on the aircraft.
+    const daylight=smooth(Math.log2(z/4)/4);
+    if(daylight<1){
+      c.fillStyle='#050c18';c.fillRect(0,0,w,h);
+      const rnd=random(1337);
+      for(let i=0;i<w*h/475;i++){
+        const X=rnd()*w,Y=rnd()*h;
+        c.globalAlpha=.18+.6*rnd();dot(c,X,Y,.25+.85*rnd()**4,'#b8d4f5');
+      }
+      const shade=c.createRadialGradient(x,top+r,r,x,top+r,r+max(45,r*.42));
+      shade.addColorStop(0,'#4282bc45');shade.addColorStop(1,'#122a4900');
+      c.globalAlpha=1;c.fillStyle=shade;c.fillRect(0,0,w,h);
     }
-    c.globalAlpha=1;c.fillStyle=shade;c.fillRect(0,0,w,h);
+    if(daylight>0){
+      const sky=c.createLinearGradient(0,0,0,top);
+      sky.addColorStop(0,'#10477f');
+      sky.addColorStop(.58,'#3689c4');
+      sky.addColorStop(1,'#a5dcf6');
+      c.save();c.globalAlpha=daylight;c.fillStyle=sky;c.fillRect(0,0,w,h);c.restore();
+    }
   }
 
   // Low-amplitude, deterministic cloud detail for the illustrative globe.
@@ -131,7 +141,7 @@ const Visuals = (() => {
     const x=w*(.535+.105*tr),oy=42+(h*.32-42)*tr;
     const top=oy+gap,y=top+r;
     const small=w<420;
-    atmosphere(c,w,h,x,y,r);
+    atmosphere(c,w,h,x,top,r,z);
     if(z<14)paint(c,w,h,x,y,r,s,quick);
     if(z>7){
       // At close range the orthographic limb is viewed edge-on. Fade relief
