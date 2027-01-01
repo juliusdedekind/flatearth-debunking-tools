@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lake Laser Lab · Testing a sighting beyond the horizon</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<a class="skip" href="#question">Skip to experiment</a>
+<header><div class="wrap bar">
+ <div class="brand"><svg width="39" height="39" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#063d4b"/><path d="M6 26Q20 17 34 26M9 31Q20 25 31 31" stroke="#50d3bd" stroke-width="2.2" fill="none"/><path d="M8 16L32 11" stroke="#fff" stroke-width="2.4"/><circle cx="10" cy="15.6" r="3.4" fill="#ffbe79"/></svg>Lake Laser Lab</div>
+ <nav><button data-ico="play" id="tour">Walkthrough</button><button data-ico="undo" id="undo" title="Undo last change">Undo</button><button data-ico="reset" id="reset">Reset run</button><button data-ico="share" id="share" class="dark">Save &amp; share</button></nav>
+</div></header>
+<main class="wrap">
+ <section class="intro">
+ <div><div class="eyebrow">Sightlines over water</div>
+ <h1 id="question">How could the camera see the laser?</h1></div>
+ <label class="run">Field record<select id="run"></select></label>
+ </section>
+ <div class="report box" id="report"></div>
+ <section id="guide" class="box" hidden aria-label="Guided walkthrough"></section>
+ <div class="tools">
+ <div class="seg"><button id="find" data-ico="target">Find a path to the camera</button><button id="fixed" data-ico="angle">Test a fixed aim</button></div>
+ <div class="row"><button id="try" class="primary" data-ico="bend">Try a bent path</button><button id="inspect" data-ico="settings">Inspect assumptions</button></div>
+ </div>
+ <div id="fast"></div>
+ <div id="edits" hidden></div>
+ <div id="progress" role="status"></div><div class="sr" id="announce" role="status"></div>
+ <div id="compact"></div>
+ <div id="pair" class="pair" aria-label="Compared predictions"></div>
+ <div id="framing" class="row">
+ <div class="seg"><button id="section" aria-pressed="true" data-ico="chart">Section</button><button id="orbit" data-ico="cube">3D view</button></div>
+ <span id="scale"></span>
+ <button id="trueScale">True scale</button><button id="resetView" data-ico="reset">Reset view</button>
+ </div>
+ <div id="threeTools" class="row" hidden>
+ <label>Camera <select id="camera"><option>Orbit</option><option>Source</option><option>Receiver</option><option>Impact</option></select></label>
+ <span class="viewInput"><label for="zoom">Zoom (×)</label><input id="zoom" type="range" min="1" max="12" step=".1" value="1"></span>
+ <span class="viewInput"><label for="orbitAngle">Orbit angle (°)</label><input id="orbitAngle" type="range" min="-180" max="180" value="0"></span>
+ <span class="viewInput"><label for="orbitElev">Elevation (°)</label><input id="orbitElev" type="range" min="-15" max="89" value="14"></span>
+ </div>
+ <div class="takeaway" id="takeaway"></div>
+ <div id="history" hidden></div>
+ <div class="workspace box">
+ <div class="tabs" id="tabs" aria-label="Analysis tools">
+ <button data-tab="compare" data-ico="grid">Compare</button>
+ <button data-tab="profiles" data-ico="chart">Profiles</button>
+ <button data-tab="method" data-ico="book">Check the method</button>
+ <button data-tab="sensitivity" data-ico="sweep">Sensitivity</button>
+ <button data-tab="beam" data-ico="target">Beam &amp; camera</button>
+ </div>
+ <section id="compare" class="pane"></section>
+ <section id="profiles" class="pane" hidden><div class="row"><h2>Inspect the route</h2>
+ <span class="viewInput"><label for="range">Distance from source (%)</label><input id="range" type="range" min="0" max="100" step="1" value="50"></span><output id="distance"></output>
+ <label>Quantity <select id="quantity"></select></label></div>
+ <div id="charts" class="pair"></div><div id="samples"></div></section>
+ <section id="method" class="pane" hidden></section>
+ <section id="sensitivity" class="pane" hidden>
+ <h2>Change one assumption</h2><p>All remaining inputs stay at their current values. These are illustrative trials. Gaps mark a stop or an unresolved result.</p>
+ <div class="row"><label>Model <select id="sCell"></select></label><label>Vary <select id="sKey"><option value="a">Laser height (m)</option><option value="b">Camera height (m)</option><option value="pitch">Fixed pitch (°)</option><option value="vertical">Full vertical spread (mrad)</option><option value="layer">Second source air point (°C)</option></select></label>
+ <label>From <input type="number" id="lo" step="any" value="1"></label><label>To <input type="number" id="hi" step="any" value="100"></label>
+ <button id="sweep" class="primary">Run sweep</button></div><div id="sweepResult" role="status"></div></section>
+ <section id="beam" class="pane" hidden></section>
+ </div>
+ <footer><span>Lake Laser Lab · <span id="version"></span></span><button id="about" data-ico="book">Equations, sources &amp; credits</button></footer>
+</main>
+<dialog id="editor" aria-labelledby="editorTitle"><form id="config"><div class="modalTitle"><h2 id="editorTitle">Inspect assumptions</h2><button type="button" data-close aria-label="Close" data-ico="close"></button></div>
+<div id="fields"></div><div class="sticky"><div id="fieldError" role="alert"></div><div class="row"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Apply changes</button></div></div></form></dialog>
+<dialog id="info" aria-labelledby="infoTitle"><div class="modalTitle"><h2 id="infoTitle"></h2><button data-close aria-label="Close" data-ico="close"></button></div><div id="body"></div></dialog>
+<script type="text/plain" id="notices"><!--LICENSES--></script>
+<script>/*SCRIPT*/</script>
+</body></html>

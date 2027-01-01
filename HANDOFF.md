@@ -9,9 +9,9 @@ use the branch history, code and tests to establish what actually shipped.
 
 ## Current baseline
 
-Reviewed 2026-12-30 UTC on `main` at base `0b80cbb`. Fetch to
-check for newer remote work. The [catalog](README.md#tools) lists 13 independent
-browser tools. The [build table](AGENTS.md#current-tools-and-commands)
+Reviewed 2027-01-01 UTC on `docs/laser-simulator-requirements` at
+`245d797` with `origin/main` at `0ed3962`. The [catalog](README.md#tools)
+lists 14 independent browser tools. The [build table](AGENTS.md#current-tools-and-commands)
 maps editable pages to tracked downloads, tests and shared assets.
 
 | Recent commits | Where to continue |
@@ -24,6 +24,40 @@ maps editable pages to tracked downloads, tests and shared assets.
 | `1f1af4b`, `bdc8692`, `f5a1a21` | [Launch Lab](rocket-orbit-app/PLAN.md) completed its ten stages and received exhaust and heat shimmer updates. The [verification notes](rocket-orbit-app/README.md#verification-and-device-support) cover device limits. |
 
 ## Latest repository work
+
+### Lake Laser Lab · implementation complete, human review open
+
+2027-01-01 UTC · [PR #4](https://github.com/juliusdedekind/flatearth-debunking-tools/pull/4)
+combines `245d797` with `origin/main` at `0ed3962`. Both branches added
+entries here. Kept the Lake Laser Lab and Horizon Dip notes together.
+All 10 Horizon Dip tests passed. Lake Laser Lab passed the 23 tests,
+type check, repeat build, archive verification and offline Chrome runs
+at 1,440 and 320 px, including the fallback at 320 px. The rebuilt lab
+matched the tracked download. Human review steps appear below.
+
+2026-12-31 UTC on `docs/laser-simulator-requirements`, base `4475d95`.
+The [plan](laser-experiments-simulation/PLAN.md), [app](laser-experiments-simulation/Laser_Experiments.html),
+tests, build, docs and handoffs are included in this checkpoint.
+Use `git log -1 -- laser-experiments-simulation/Laser_Experiments.html`
+to identify the latest standalone build on the branch.
+See the [tool handoff](laser-experiments-simulation/HANDOFF.md#resume-from-git).
+
+Nine field records keep reported observations separate from straight
+connections, illustrative arcs, assumed air and fixed launches. Historical
+aim, beam profiles and route weather remain unknown. The 2016 boat run
+is separate. The [walkthrough](laser-experiments-simulation/README.md#repeat-the-opening-experiment)
+reproduces the M6 comparison. The catalog and build table include the lab.
+
+From `laser-experiments-simulation/`, `npm ci`, `npm run check` and
+`python docs/tools/check.py` passed. All 23 automated tests passed and a
+repeat build matched the standalone HTML byte for byte. The offline
+`python tests/browser.py` checks passed in Chromium, Firefox and WebKit
+at 1,440 and 320 px, including the fallback without WebGL or workers.
+The archive, other tools and shared assets were unchanged.
+
+Next, observe a new reader using M6 and test a screen reader, physical
+touch input and hardware graphics. Record the outcome against the
+[acceptance checks](laser-experiments-simulation/PRODUCT_REQUIREMENTS.md#acceptance-checks).
 
 ### Horizon Dip · still descriptions complete
 

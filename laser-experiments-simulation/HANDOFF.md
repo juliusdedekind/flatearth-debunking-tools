@@ -1,114 +1,88 @@
-# Handoff
-* Convert pdf to markdown (include any and all multimedia by embedding in the markdown)--this will reduce agentic overhead in further processing
-* Review all converted pdf documentation in markdown copies, be sure to do a quality check on the generated markdown copies
-* Check the Lake_Laser_Evidence_Review, the Laser_Observations.csv and Laser_Stations.kml for consistency and correct any mistakes
-* Review https://walter.bislins.ch/bloge/index.asp?page=FECORE+Report+Review%3A+Detailed+Technical+Review
-* Create a docs folder and move all source and derived documentation; separate source documentation and data from derived
+# Laser experiments handoff
 
-Goals: 
-* Attempt to research and close critical and high gaps in the flatearther's records of all the experiments and give a grade (A-F) for each of the experiments graded on categories like documentation, methodology, repeatability, applicability, etc (use industry and scientific standards as needed and build the list).
-* Egregious errors and omissions need to be called out for each experiment and what is in common for all experiments (focus on record-keeping, methodology, and consistency)
+31 December 2026 UTC · `docs/laser-simulator-requirements` · base `4475d95`
 
+**Pass 3 implementation is ready for human review.** [Open the lab](Laser_Experiments.html)
+or read the [M6 walkthrough](README.md#repeat-the-opening-experiment).
+The [Pass 2 plan](PLAN.md), implementation, tests, download, docs and both
+handoffs are included in this checkpoint.
 
-## Additional Information to Review
-Go through all 26 pages of the https://www.metabunk.org/threads/lake-balaton-laser-experiment-to-determine-the-curvature-of-the-earth-if-any.7780/ and give me a detailed report on what information we can extract to fill the gaps in our documentation. Keep the 2016 experiment separate from the 2018 FECORE experiments.
+## Resume from Git
 
-[Agent note: below is output from an earlier session agent: 6.3 Astra: agent was instructed to re-check information against FECORE-experiment-description-Final-version.pdf]
-## Laser experiments — documentation review
+Follow the [repository checklist](../AGENTS.md) and
+[branch workflow](../README.md#switching-developers). The base `4475d95`
+predates the plan and implementation. On another machine, verify that
+`git log -1 -- laser-experiments-simulation/Laser_Experiments.html` from
+the repository root shows the expected build. Preserve the archive and
+unrelated local work.
 
-I reviewed both PDFs, all 74 CSV columns, every station and route in the KML, and relevant sections of the [original 121-page FECORE report](https://walter.bislins.ch/blog/media/FECORE-experiment-description-Final-version.pdf).
+## Pass 2
 
-**The documentation provides a strong geographical and mathematical foundation. The largest remaining gaps concern atmospheric conditions, optical equipment and measurement uncertainty.**
+The [gap analysis](docs/GAP_ANALYSIS.md) and [requirements](PRODUCT_REQUIREMENTS.md)
+led to the [six-step plan](PLAN.md#implementation-order). The nine planned
+geometry baselines matched the CSV. The 2016 trial remains context. Keep
+the reported sighting independent of every change in the model.
 
-## 1. Documentation assessment
+## Pass 3
 
-| File | Assessment |
-|---|---|
-| [Laser Tests PDF](C:/Users/juliu/Desktop/flatearth-debunking-tools/laser-experiments-simulation/FECORE_and_Great_Salt_Lake_Laser_Tests.pdf) | Earlier edition. Contains superseded coordinates and calculations. |
-| [Field Records PDF](C:/Users/juliu/Desktop/flatearth-debunking-tools/laser-experiments-simulation/FECORE_and_Utah_Laser_Field_Records.pdf) | Recommended primary working document. More comprehensive and corrects earlier errors. |
-| [Observations CSV](C:/Users/juliu/Desktop/flatearth-debunking-tools/laser-experiments-simulation/Laser_Observations.csv) | All nine observations passed independent geometry checks. |
-| [Stations KML](C:/Users/juliu/Desktop/flatearth-debunking-tools/laser-experiments-simulation/Laser_Stations.kml) | All nine active stations and six routes agree with the CSV. |
+The TypeScript app in [src](src/) compares both surfaces with straight
+light and a selected model. The illustrative short arc, Bislin reference
+and Ciddor air are separate options. A connection solves for elevation.
+**Use this aim** transfers the unrounded solution to a common fixed launch.
+The air search starts at 48 intervals across ±0.35° and refines to 96 by
+default. See [model and limits](README.md#model-and-limits) for precision,
+sampling and the meaning of an unresolved result.
 
-## 2. Independently verified observations
+The local build uses [scripts](scripts/), the locked npm packages and the
+unchanged CSV and KML. It embeds a worker, Three.js and a local copy of
+Inter with licenses. The download is 789,582 bytes, solver 1.0.0, dataset
+`94c8aabcf471`. The [catalog](../README.md#tools) and [build table](../AGENTS.md#current-tools-and-commands)
+now include Lake Laser Lab. No other tool or research file was regenerated.
 
-The following calculations use the documented 6,371 km spherical Earth, WGS84 distances, narrative instrument heights and straight light propagation without refraction.
+Checks from this directory on Windows passed.
 
-| Observation | Distance | Source / camera height | Midpoint obstruction | Far-end shortfall | Minimum k |
-|---|---:|---:|---:|---:|---:|
-| M1 | 11.904 km | 1.50 / 1.60 m | 1.23 m | 2.85 m | 0.443 |
-| M2 | 11.904 km | 2.20 / 1.60 m | 0.88 m | 1.83 m | 0.321 |
-| M3 | 21.257 km | 2.85 / 1.20 m | 6.84 m | 17.01 m | 0.781 |
-| M4 | 28.678 km | 2.85 / 0.85 m | 14.29 m | 39.42 m | 0.894 |
-| M5 | 18.732 km | 2.92 / 1.60 m | 4.62 m | 10.92 m | 0.679 |
-| M6 | 40.143 km | 2.92 / 1.50 m | 29.41 m | 89.45 m | 0.932 |
-| M7 | 40.143 km | 2.92 / 1.50 m | 29.41 m | 89.45 m | 0.932 |
-| Utah, both ways | 33.850 km | ~1.524 / 1.524 m | 20.96 m | 66.51 m | 0.932 |
+- `npm ci` and `npm run check` on Node 26.15.0 with npm 11.21.3.
+  npm warned about the esbuild install script. The locked platform package
+  worked without changing account settings. Strict types, 23 data and model
+  tests, packaging and byte-for-byte repeat build passed.
+- `python docs/tools/check.py` on Python 3.14.11 with PyMuPDF 1.27.2 and
+  GeographicLib 2.1 checked nine rows, 74 columns, nine active pins, six
+  routes, 318 vertices and 42 slide cells.
+- `python tests/browser.py`, then runs with `--engine firefox` and
+  `--engine webkit`, on Python 3.15.0 with Playwright 1.65.3. The standalone
+  file worked offline at 1,440 and 320 px. Chromium covered 3D and the
+  fallback. Firefox and WebKit covered the fallback. Checked the opening
+  views, 3D and PNG visually. See [verification coverage](README.md#verification-and-open-checks).
+- M6 reproduced the 29.407 m midpoint obstruction, 89.454 m camera shortfall,
+  129.388 m level launch and 126.468 m matched-aim miss. At k = 0.95 the
+  illustrative arc cleared by 0.549 m at 24.579 km. The M5 alternate height
+  survived switching records and reset followed by undo.
 
-All nine records reproduce the CSV calculations within their stored precision.
+**Next review.** Run the [first-use and accessibility checks](PRODUCT_REQUIREMENTS.md#acceptance-checks)
+with a new reader, a screen reader and a physical touch device. Hardware
+GPU coverage is also open. Record results before claiming those checks.
+The [README](README.md#build-and-verify) has the reproduction commands.
+New measurements, if recovered, belong in the source review before they
+can change a preset.
 
-The minimum **k** represents the approximate downward ray curvature relative to Earth's curvature required for a grazing sightline under constant bending. None of the experiments measured this value along the complete route.
+## Pass 1 evidence to preserve
 
-## 3. Important discrepancies
+- [Forum report](docs/METABUNK_2016.md) covers posts 1–1028 across 26 pages.
+  Read the exchanges before relying on the moderator's retrospective addition.
+  Same-camera EXIF confirms a 211.64 s interval versus 414 s in the alleged
+  pairings. The organizer's workbook and full synchronized sequence remain
+  unavailable. The preliminary map duplicates three positions.
+- [Gap analysis](docs/GAP_ANALYSIS.md) grades the 2016 boat run separately from
+  M1–M7 and UT-N/UT-S. It checks Bislin, reconciles the old reviews and records
+  missing measurements. Both Utah screen coordinates were confirmed directly.
+  The south timestamp is a location photo. Flash times remain unknown.
+- [Evidence index](docs/README.md) links all six unchanged inputs, conversions,
+  image notes and reproduction commands. All 146 PDF page renders and nine
+  geometry rows passed checks, including 318 KML vertices and 42 summary cells.
+  No existing browser tool or shared asset changed.
 
-| Issue | Finding |
-|---|---|
-| Siófok coordinates | Earlier PDF places the station approximately 34 m too far east. Corrected in Field Records, CSV and KML. |
-| M1 heading | Published 131.09°, calculated 48.856°. Unresolved difference of 82.234°. |
-| M3 camera height | 1.20 m in the narrative versus 1.10 m in the summary. |
-| M5 camera height | 1.60 m versus 0.85 m. A substantial 75 cm discrepancy. |
-| M6 temperature | Photograph appears to show 10.9°C, caption states 11.6°C, and the refraction calculation uses another temperature pair. |
-| Dutch elevations | Reported ellipsoidal heights and geoid heights imply an inconsistent vertical reference. |
-| FECORE refraction | Independent unit checks indicate a likely degrees-to-radians error of approximately 57 times. |
-
-I confirmed these key discrepancies against the original FECORE material, including its [measurement summaries](https://walter.bislins.ch/blog/media/FECORE-experiment-description-Final-version.pdf#page=112), [temperature photograph](https://walter.bislins.ch/blog/media/FECORE-experiment-description-Final-version.pdf#page=88) and [refraction calculation](https://walter.bislins.ch/blog/media/FECORE-experiment-description-Final-version.pdf#page=41).
-
-## 4. Missing information
-
-These are the most important outstanding research gaps.
-
-| Priority | Information needed | Current status |
-|---|---|---|
-| Critical | Vertical atmospheric profiles along each route | Missing |
-| Critical | Measured blue laser divergence | Missing for every observation |
-| Critical | Actual laser elevation and pointing history | Missing |
-| Critical | Calibrated camera elevation and beam-center measurements | Missing |
-| High | Exact laser manufacturer, model and optical specifications | Incomplete |
-| High | Independently surveyed instrument heights | Incomplete |
-| High | Original recordings with exposure settings and metadata | Missing from folder |
-| High | Exact Utah detection timestamps | Unknown |
-| High | Synchronized transmission and reception records | Missing |
-| Medium | Water levels, waves and shoreline obstruction profiles | Partial |
-| Medium | Complete unsuccessful-attempt records | Partial |
-| Medium | Environmental sensor calibration and accuracy | Unknown |
-
-### Laser specifications deserve particular attention
-
-FECORE lists a blue pointer rated at **445 nm and 1–2 W**. Its numerical divergence is missing. The frequently cited **0.08 mrad** belongs to a separate green instrument. [FECORE equipment inventory](https://walter.bislins.ch/blog/media/FECORE-experiment-description-Final-version.pdf#page=114)
-
-For Utah, I confirmed that Ben's [video description](https://www.youtube.com/watch?v=ZsnmX0XRNTk) links the WORD GX product with identifier B08K48GXXM. Robert's device remains unidentified. I could not independently verify the original Utah GPS video frames.
-
-### Atmospheric measurements are the biggest limitation
-
-The FECORE weather charts contain another important distinction.
-
-- M5 compares Enkhuizen and Stavoren.
-- M6 and M7 compare Enkhuizen and Makkum.
-- These are geographically separated locations.
-
-Those temperature pairs cannot establish the vertical temperature gradient above the water. That gradient is essential to determining atmospheric ray bending. [Atmospheric ray-bending principles](https://aty.sdsu.edu/explain/atmos_refr/bending.html)
-
-## 5. Overall conclusion
-
-We have enough information to establish five important things.
-
-- Where the reported experiments occurred.
-- Their geographical distances and bearings.
-- Their reported instrument heights.
-- Their theoretical straight-line visibility under specified surface models.
-- The approximate bending required for visibility on a spherical surface.
-
-We **cannot yet establish precisely how the light traveled during any individual observation**, or whether the reported atmospheric conditions produced sufficient bending.
-
-That distinction should guide the remaining evidence gathering before we develop a simulation plan.
-
-[end agent comment]
+Preserve both disputed heights for M3 and M5 and the M6 thermometer conflict.
+Do not infer a historical ray from a geometric threshold. The most useful
+new evidence would be the original event/file mapping, synchronized pointing,
+calibrated beam profiles and measured vertical atmosphere. Reassess any new
+evidence against the record before changing the findings.

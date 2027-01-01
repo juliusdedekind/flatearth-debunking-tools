@@ -101,8 +101,8 @@ Each tool can choose its own architecture and delivery model.
 
 This reference describes the present checkout. New tools can use different
 workflows. Run each row inside its folder, in order. Sunlight & Shadow uses
-Python for packaging and browser checks. Earth Orbit Lab, Launch Lab and Ship
-Horizon Lab use Node.js 22.12+ and `npm ci` to restore locked packages. The
+Python for packaging and browser checks. Earth Orbit Lab, Lake Laser Lab,
+Launch Lab and Ship Horizon Lab use Node.js 22.12+ and `npm ci` to restore locked packages. The
 remaining builds and core tests need only Node.js 22+ and its bundled npm,
 with no package install.
 
@@ -116,6 +116,7 @@ with no package install.
 | `flat-earth-moon-face` | `src/index.template.html` | `index.html` | `npm test` |
 | `four-cities-problem` | `src/index.template.html` | `Four_Cities.html` | `npm run check` |
 | `gravity-lab` | `index.html` | `gravity-lab.html` | `node tools/build.mjs` then `node tools/test.cjs` |
+| `laser-experiments-simulation` | `src/index.html` | `Laser_Experiments.html` | `npm ci` then `npm run check` |
 | `looking-south-problem` | `src/index.template.html` | `Facing_South.html` | `npm run check` |
 | `rainbow-optics` | `index.html` | `dist/rainbow-optics.html` | `node tests/optics.test.js` then `node scripts/build.js` |
 | `rocket-orbit-app` | `src/page.html` | `index.html` | `npm ci` then `npm test` |
@@ -126,9 +127,11 @@ Edit sources and regenerate tracked outputs when their inputs change. Skip
 rebuilds for README-only edits. Avoid unrelated line-ending changes in large
 exports. Keep this reference current when changing the listed workflows.
 
-For Lunar Parallax, Celestial Motion Lab, Earth Orbit Lab, Launch Lab, Tycho System Lab and
+For Lunar Parallax, Celestial Motion Lab, Earth Orbit Lab, Lake Laser Lab, Launch Lab, Tycho System Lab and
 Ship Horizon Lab, `python tests/browser.py` adds offline browser coverage
-when Python Playwright and Chromium are available. Launch Lab also has
+when Python Playwright and Chromium are available. In Lake Laser Lab,
+`python docs/tools/check.py` checks the archive with PyMuPDF and GeographicLib.
+Launch Lab also has
 `python tests/graphics.py` for rendering and camera checks.
 Tycho System Lab also accepts `python tests/browser.py --realtime` for a full
 60-second tour. Its ordinary build uses local extracts. Only its optional
