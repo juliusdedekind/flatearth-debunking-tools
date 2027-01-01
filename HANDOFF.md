@@ -25,6 +25,19 @@ maps editable pages to tracked downloads, tests and shared assets.
 
 ## Latest repository work
 
+### Horizon Dip · still descriptions complete
+
+2027-01-01 UTC on `horizon-dip-issues`, base `466e135`. Updated the capture
+notes, image descriptions, guide and README in `airplane-horizon-dip/`.
+Still 1 compares the apparent horizon with the right scale’s 0° mark.
+Still 2 measures the dip with Dioptra, a digital theodolite.
+
+All 10 tests passed with `node --test tests/model.test.cjs` in the tool folder.
+Rebuilt `Horizon_Dip.html` with `node scripts/build.cjs`. Offline Chrome checks
+at 1,440, 375 and 320 px covered keyboard and emulated touch selection, image
+descriptions and the guide. Screen reader testing remains open. To review,
+switch from Still 1 to Still 2 and compare the crosshair with the 0° mark.
+
 ### Horizon Dip · daylight transition complete
 
 2027-01-01 UTC on `horizon-dip-issues`, base `b316390`. In Earth geometry,

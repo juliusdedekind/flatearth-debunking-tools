@@ -4,9 +4,9 @@
 
 ## Does the horizon rise to eye level?
 
-Start with **Still 2**. At 39,969 ft the photographer placed the center crosshair on the apparent horizon through haze. The right side of the Dioptra display reads −3.6°. The computed geometric sea horizon lies 3.54° below eye level.
+Start with **Still 2**. At 39,969 ft the photographer used Dioptra, a digital theodolite, to measure horizon dip. With the center crosshair on the apparent horizon through haze, the right scale reads −3.6°. This gives a dip of 3.6°. The computed geometric sea horizon lies 3.54° below eye level.
 
-Switch to **Still 1**. The camera pointed 4.6° higher, while the 40 ft difference in altitude changed the predicted dip by less than 0.002°. The right scale always gives the camera elevation. It gives a horizon sighting only when the photographer aims at the horizon. The left scale shows roll and is excluded from the calculation.
+Switch to **Still 1**. The apparent horizon lies below eye level (the astronomical horizon), marked by 0° on the right scale. The crosshair points 1.0° above eye level. The camera pointed 4.6° higher, while the 40 ft difference in altitude changed the predicted dip by less than 0.002°. The right scale always gives the camera elevation. It gives a horizon sighting only when the photographer aims at the horizon. The left scale shows roll and is excluded from the calculation.
 
 | Source on 30 October 2024 | UTC | Height above sea level | Azimuth | Camera elevation | Predicted horizon |
 | --- | --- | ---: | ---: | ---: | ---: |

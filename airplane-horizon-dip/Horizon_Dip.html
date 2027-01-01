@@ -305,9 +305,9 @@ body.expanded{overflow:hidden}
     <h3>Does the horizon rise to eye level?</h3>
     <p>From an airplane above a spherical Earth, the sea horizon lies below eye level. The angle from eye level down to the horizon is the <i>horizon dip</i>. Eye level is 0°, perpendicular to the direction of gravity. Astronomers call this reference the astronomical horizon.</p>
     <h3>Compare the two photographs</h3>
-    <p>In <b>Recorded flight</b>, select <b>Still 2</b>. The photographer aimed the crosshair at the apparent horizon through haze. The <b class="orange">right scale</b> shows a camera elevation of −3.6°. That gives a dip of <b>3.6°</b> below eye level. The left scale shows how far the phone tilts sideways (roll).</p>
+    <p>In <b>Recorded flight</b>, select <b>Still 2</b>. To measure the dip, the photographer aimed the crosshair of Dioptra, a digital theodolite, at the apparent horizon through haze. The <b class="orange">right scale</b> shows a camera elevation of −3.6°. That gives a dip of <b>3.6°</b> below eye level. The left scale shows how far the phone tilts sideways (roll).</p>
     <p>At 39,969 ft above sea level, the model predicts a horizon elevation of <b class="green">−3.54°</b>. The two displayed values differ by 0.06°, less than one 0.1° step on the phone’s display.</p>
-    <p>Switch to <b>Still 1</b>, taken 35 seconds earlier. The camera points 4.6° higher. The extra 40 ft of altitude changes the predicted dip by less than 0.002°. The right scale gives you a horizon reading only when the crosshair lines up with the horizon.</p>
+    <p>Switch to <b>Still 1</b>, taken 35 seconds earlier. Look for the 0° mark on the right scale. The apparent horizon lies below that mark, while the crosshair points 1.0° above it. The camera points 4.6° higher than in Still 2. The extra 40 ft of altitude changes the predicted dip by less than 0.002°. The right scale gives you a horizon reading only when the crosshair lines up with the horizon.</p>
     <h3>What affects the comparison?</h3>
     <p>The photographer reported level flight at constant cruising speed on October 30, 2024. Dioptra uses the phone’s accelerometer to estimate down. Aircraft acceleration and sensor calibration can affect that estimate. Haze and clouds can obscure the sea horizon, and atmospheric refraction can shift its apparent position.</p>
     <p>To see how the camera angle changes, select <b>Video</b> and move the time slider. This earlier recording starts at 13:38:01 UTC. The app follows the recorded altitude, position, and camera angles. The compass bearing (azimuth) sets the viewing direction on the globe.</p>
@@ -996,9 +996,9 @@ const Visuals = (() => {
   }
   const shots=[
     {ft:40009,az:115,el:1,lat:30.876776,lon:-81.068507,utc:'14:01:55',url:file('still1','image/png'),
-      alt:'Dioptra at 40,009 ft. The camera points 1.0° above the astronomical horizon.'},
+      alt:'At 40,009 ft, the apparent horizon lies below the 0° eye-level mark on the right scale. The crosshair points 1.0° above eye level.'},
     {ft:39969,az:114,el:-3.6,lat:30.800859,lon:-81.070199,utc:'14:02:30',url:file('still2','image/png'),
-      alt:'Dioptra at 39,969 ft. The crosshair is on the apparent horizon through haze at −3.6°.'}
+      alt:'At 39,969 ft, the Dioptra theodolite crosshair lines up with the apparent horizon through haze. The right scale reads −3.6°, a dip of 3.6°.'}
   ];
   const test={ft:40000,az:114,lat:30.800859,lon:-81.070199,el:0};
   const video=$('video'),sky=$('skyView'),globe=$('globeView');
@@ -1116,8 +1116,8 @@ const Visuals = (() => {
     draw(!video.paused);
   }
   const notes=[
-    '<b>Still 1.</b> The crosshair points 1.0° above level. Switch to Still 2 to see the camera tilt down 4.6° at almost the same altitude.',
-    '<b>Still 2.</b> The crosshair is on the apparent horizon through haze. The right scale reads 3.6° below eye level. The model predicts the sea horizon before refraction.',
+    '<b>Still 1.</b> The apparent horizon stays below eye level (the astronomical horizon). Compare it with the 0° mark on the right scale. The crosshair points 1.0° above eye level.',
+    '<b>Still 2.</b> We measure the dip with Dioptra, a digital theodolite. With the crosshair on the apparent horizon through haze, the right scale reads −3.6°, giving a dip of 3.6° below eye level.',
     '<b>Earlier recording.</b> The right scale measures camera elevation. It gives a horizon sighting only when the crosshair is on the horizon.',
     '<b>Try a climb.</b> Aim at the horizon at 10,000 ft, then climb to 40,000 ft. Watch the horizon move below the crosshair while the camera holds its angle.'
   ];
