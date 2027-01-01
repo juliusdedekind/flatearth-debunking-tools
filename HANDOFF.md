@@ -25,6 +25,22 @@ maps editable pages to tracked downloads, tests and shared assets.
 
 ## Latest repository work
 
+### Horizon Dip · guide complete
+
+2027-01-01 UTC on `horizon-dip-issues`, base `6740314`. The guide in
+`airplane-horizon-dip/src/` now works through feet, meters, kilometers,
+radians, and degrees for the selected altitude. The README follows Still 2.
+The photographer’s −3.6° sighting gives a 3.6° dip. The sphere predicts
+an elevation of −3.54°.
+
+From `airplane-horizon-dip/`, all 10 tests passed with
+`node --test tests/model.test.cjs`. Ran `node scripts/build.cjs` to rebuild
+`Horizon_Dip.html`. Offline Chrome checks passed at 1,440, 375, and 320 px
+with keyboard and emulated touch across both stills, video start, the climb,
+and simulated altitudes from 0 to 65,000 ft. Physical touch and screen
+reader checks remain open. To review, open **Still 2**
+and select **Geometric dip**. Check that 39,969 ft converts to 12.1825512 km.
+
 ### Earth Orbit Lab · quick camera controls complete
 
 2026-12-30 UTC on `main`, based on `0b80cbb`. Fetch and fast-forward pull

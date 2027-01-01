@@ -126,7 +126,9 @@ figcaption{padding:8px 12px;color:var(--muted);background:#0b192b;font-size:12px
 dialog .head{z-index:1}
 p+p{margin-top:10px}
 a{color:var(--blue)}
-.working{margin:14px 0;padding:13px 15px;border-radius:8px;background:#091626;color:var(--mint)}
+.working{margin:14px 0;padding:13px 15px 13px 36px;border-radius:8px;background:#091626}
+.working li+li{margin-top:12px}
+.working strong{display:block;color:var(--mint);font-weight:550;overflow-wrap:anywhere}
 .calculator{background:#091626;border:1px solid var(--line);border-radius:12px;padding:15px;margin:14px 0}
 .inputs,.adjust{display:flex;justify-content:space-between;gap:12px;font-size:13px;flex-wrap:wrap}
 .inputs strong,.degreeInput{display:block;margin-top:4px;color:white;font-size:16px;font-weight:560}
@@ -301,12 +303,14 @@ body.expanded{overflow:hidden}
   <div class="head"><h2 id="guideTitle">How horizon dip works</h2><button class="icon" id="closeHelp" aria-label="Close"><svg><use href="#cross"/></svg></button></div>
   <article>
     <h3>Does the horizon rise to eye level?</h3>
-    <p>Eye level is the astronomical horizon, a plane through the observer perpendicular to local down. It defines 0°. From above a sphere, the line of sight that just touches the sea slopes down. That angle is the <b>dip</b>.</p>
-    <h3>Read the flight</h3>
-    <p>On 30 October 2024 the photographer took two Dioptra stills 35 seconds apart during reported level flight at constant cruising speed. The camera points 4.6° lower in Still 2. The 40 ft altitude change shifts the prediction by less than 0.002°.</p>
-    <p>The crosshair marks the camera’s aim. The <b class="orange">right scale</b> gives elevation relative to the phone’s estimate of level. The left scale shows roll. Only when the crosshair is aimed at the horizon can the elevation be read as a horizon sighting.</p>
-    <p>In Still 2 the photographer sighted the apparent horizon through haze at −3.6°. The geometric prediction is −3.54°. The 0.06° difference between displayed numbers is smaller than the HUD’s 0.1° display step. Haze, clouds, atmospheric refraction, calibration and aircraft acceleration can all affect the comparison. The phone uses its accelerometer to estimate down.</p>
-    <p>The earlier video starts at 13:38:01 UTC. Altitude, position and camera angles follow the recorded HUD. Watch the sightline move as you seek. Azimuth orients the globe. The window view is a separate capture from the stills.</p>
+    <p>From an airplane above a spherical Earth, the sea horizon lies below eye level. The angle from eye level down to the horizon is the <i>horizon dip</i>. Eye level is 0°, perpendicular to the direction of gravity. Astronomers call this reference the astronomical horizon.</p>
+    <h3>Compare the two photographs</h3>
+    <p>In <b>Recorded flight</b>, select <b>Still 2</b>. The photographer aimed the crosshair at the apparent horizon through haze. The <b class="orange">right scale</b> shows a camera elevation of −3.6°. That gives a dip of <b>3.6°</b> below eye level. The left scale shows how far the phone tilts sideways (roll).</p>
+    <p>At 39,969 ft above sea level, the model predicts a horizon elevation of <b class="green">−3.54°</b>. The two displayed values differ by 0.06°, less than one 0.1° step on the phone’s display.</p>
+    <p>Switch to <b>Still 1</b>, taken 35 seconds earlier. The camera points 4.6° higher. The extra 40 ft of altitude changes the predicted dip by less than 0.002°. The right scale gives you a horizon reading only when the crosshair lines up with the horizon.</p>
+    <h3>What affects the comparison?</h3>
+    <p>The photographer reported level flight at constant cruising speed on October 30, 2024. Dioptra uses the phone’s accelerometer to estimate down. Aircraft acceleration and sensor calibration can affect that estimate. Haze and clouds can obscure the sea horizon, and atmospheric refraction can shift its apparent position.</p>
+    <p>To see how the camera angle changes, select <b>Video</b> and move the time slider. This earlier recording starts at 13:38:01 UTC. The app follows the recorded altitude, position, and camera angles. The compass bearing (azimuth) sets the viewing direction on the globe.</p>
     <h3>The tangent triangle</h3>
     <figure>
       <svg class="triangle" viewBox="0 0 400 258" role="img" aria-label="An observer at distance R plus h from Earth’s center looks down along a tangent. The tangent is perpendicular to the radius at the horizon. Dip equals the angle at the center.">
@@ -330,11 +334,23 @@ body.expanded{overflow:hidden}
       </svg>
       <figcaption>Height exaggerated to show the two equal angles.</figcaption>
     </figure>
-    <p>Let <i>R</i> be Earth’s mean radius, 6,371 km, and <i>h</i> the observer’s height above sea level in km. The radius to the tangent point is perpendicular to the sightline. The angle at Earth’s center equals the dip <i>δ</i>, so cos <i>δ</i> = <i>R</i> / (<i>R</i> + <i>h</i>).</p>
-    <div class="working" id="working"></div>
-    <p>The predicted elevation is <b class="green">−δ</b>. This calculation assumes a sphere and straight rays. It excludes atmospheric refraction. The main globe keeps height and radius to scale. The aircraft icon marks the observer’s position and stays large enough to see. The inset magnifies vertical distances for clarity. Its labels give the actual angles.</p>
+    <p>The model treats Earth as a sphere and assumes light travels in straight lines. The sightline just touches the sea at the horizon. There it forms a right angle with Earth’s radius (<i>R</i>). The distance from Earth’s center to your eye is the radius plus your altitude (<i>h</i>).</p>
+    <p>The angle at Earth’s center equals the dip (<i>δ</i>) because each side of one angle is perpendicular to a side of the other. In the right triangle, divide the adjacent side by the hypotenuse to get cos <i>δ</i> = <i>R</i> / (<i>R</i> + <i>h</i>).</p>
+    <h3>Calculate the dip at your selected altitude</h3>
+    <p>The model uses a radius of 6,371 kilometers (km). Convert the altitude to kilometers so you can add the two distances. Each foot (ft) equals exactly 0.3048 meters (m). Each kilometer contains 1,000 meters.</p>
+    <p>To follow along on a calculator, use radian mode for all four steps. In degree mode, step 3 gives you the dip in degrees, so skip step 4.</p>
+    <ol class="working" id="working">
+      <li>Multiply feet by 0.3048 to get meters.<strong id="metersWork"></strong></li>
+      <li>Divide meters by 1,000 to get kilometers.<strong id="kmWork"></strong></li>
+      <li>Use inverse cosine (arccos) to find the dip. The app gets the angle in radians (rad).<strong id="angleWork"></strong></li>
+      <li>Multiply radians by 180/π to get degrees.<strong id="degreeWork"></strong></li>
+    </ol>
+    <p id="elevationWork"></p>
+    <p>The app rounds values for display and uses full precision for each calculation.</p>
+    <p>The globe shows altitude and radius to scale. The aircraft icon marks your position. The inset stretches vertical distances so you can see the sightlines. Its labels show the actual angles.</p>
     <h3 id="inverseTitle">Earth’s radius from a horizon sighting</h3>
-    <p>Use a measured dip <i>δ</i> below eye level and a known altitude <i>h</i>. Rearranging the same triangle gives <b>R = h cos δ / (1 − cos δ)</b>. This calculation needs no assumed radius.</p>
+    <p>You can estimate the radius from altitude and a measured dip. Enter the dip in degrees below eye level. For example, enter <b>3.6</b> for the −3.6° sighting in <b>Still 2</b>.</p>
+    <p>Solving the triangle for <i>R</i> gives <b>R = h cos δ / (1 − cos δ)</b>. The result has the same unit as the altitude. The calculator converts feet to kilometers first, so it gives the radius in kilometers.</p>
     <div class="calculator">
       <div class="inputs">
         <div>Altitude above sea level<strong id="knownHeight"></strong></div>
@@ -348,9 +364,9 @@ body.expanded{overflow:hidden}
       </div>
     </div>
     <p id="radiusLesson"></p>
-    <p>Only a sightline to the horizon supplies a dip. The estimate assumes a spherical sea surface and straight rays. A small change in where you place the crosshair, atmospheric refraction or a tilt error can shift the result substantially.</p>
+    <p>The estimate assumes a spherical sea surface and straight rays. To see how an aiming error affects the result, change <b>Horizon dip</b> by 0.1° and compare the two estimates.</p>
     <h3>Try a climb</h3>
-    <p>In Simulation, set 10,000 ft and select <b>Aim at horizon</b>. Increase the altitude to 40,000 ft without tilting. The camera stays at −1.77° and the horizon falls to −3.54°. Select <b>Level</b> to return to 0°.</p>
+    <p>In <b>Simulation</b>, set <b>Altitude above sea level</b> to 10,000 ft and select <b>Aim at horizon</b>. Increase the altitude to 40,000 ft without tilting. The camera stays at −1.77° and the horizon falls to −3.54°. Select <b>Level</b> to return to 0°.</p>
     <p>Try the same climb starting at 10 ft. As you rise, each pixel covers more water. Individual waves fade from view while broad reflections remain. The simulated scenery illustrates the model.</p>
     <p>Drag the simulated view or use ↑ and ↓ to aim. Use Shift for fine steps. On the globe, scroll or pinch to zoom. The + and − keys also zoom. Press Home to return to the whole Earth.</p>
     <h3>References and imagery</h3>
@@ -1041,7 +1057,7 @@ const Visuals = (() => {
       set('substitution',invalid);set('radiusResult','');set('radiusComparison','');return;
     }
     const d=Number(dip.toPrecision(8))+'°';
-    set('substitution','R = ('+Number(geo.h.toFixed(7))+' × cos '+d+') / (1 − cos '+d+')');
+    set('substitution','R = ('+Number(geo.h.toFixed(7))+' km × cos '+d+') / (1 − cos '+d+')');
     const delta=(radius/Dip.R-1)*100;
     const result=radius>=1e8||radius<.01?radius.toExponential(3):fmt(radius<100?+radius.toFixed(2):Math.round(radius));
     set('radiusResult','R ≈ '+result+' km');
@@ -1058,10 +1074,19 @@ const Visuals = (() => {
       tryTilt?'What if this camera angle were a horizon sighting?':'No confirmed sighting at this position.';
     calculateRadius(dip,source);
   }
-  function prepareCalculator(){
-    set('knownHeight',fmt(s.ft)+' ft · '+Number(geo.h.toFixed(7))+' km');
+  function prepareGuide(){
+    const meters=Number((geo.h*1000).toFixed(4)).toLocaleString('en-US',{maximumFractionDigits:4});
+    const height=Number(geo.h.toFixed(7));
+    const radians=(geo.dip*Dip.rad).toFixed(8);
+    set('metersWork',fmt(s.ft)+' ft × 0.3048 m/ft = '+meters+' m');
+    set('kmWork',meters+' m ÷ (1,000 m/km) = '+height+' km');
+    set('angleWork','δ = arccos(6,371 km / (6,371 km + '+height+' km)) ≈ '+radians+' rad');
+    set('degreeWork',radians+' rad × (180° / π rad) ≈ '+geo.dip.toFixed(2)+'°');
+    set('elevationWork',s.ft===0?'At sea level, the geometric horizon is at eye level (0°).':
+      'A dip of '+geo.dip.toFixed(2)+'° places the horizon below eye level. Elevations below eye level are negative, so Predicted horizon shows '+signed(-geo.dip,2)+'.');
+    set('knownHeight',fmt(s.ft)+' ft = '+height+' km');
     set('radiusLesson',sim?'Aim at horizon uses the full geometric angle, so reversing that calculation recovers the model’s radius. Try a slightly different dip to see how the estimate changes.':
-      shot===1?'At 39,969 ft, a dip of 3.5° gives about 6,519 km. A dip of 3.7° gives about 5,833 km. Those readings are one HUD step either side of the sighting.':
+      shot===1?'At 39,969 ft, a dip of 3.5° gives about 6,519 km. A dip of 3.7° gives about 5,833 km. Each dip differs from the sighting by one step on the phone’s display.':
       'Enter the dip in positive degrees below level. Trying a camera angle assumes that the crosshair is on the horizon.');
     loadAngle();
   }
@@ -1077,7 +1102,6 @@ const Visuals = (() => {
       sky.setAttribute('aria-valuenow',s.el.toFixed(2));
       sky.setAttribute('aria-valuetext',signed(s.el,2));
     }
-    set('working',fmt(s.ft)+' ft × 0.0003048 = '+geo.h.toFixed(5)+' km.  δ = arccos(6,371 / (6,371 + '+geo.h.toFixed(5)+')) ≈ '+geo.dip.toFixed(2)+'°.');
     radiusReadout();
     draw(!video.paused);
   }
@@ -1284,7 +1308,7 @@ const Visuals = (() => {
   document.onfullscreenchange=()=>icon('full',document.fullscreenElement?'shrink':'expand',document.fullscreenElement?'Exit full screen':'Full screen');
   $('explain').onclick=$('formula').onclick=$('radius').onclick=e=>{
     video.pause();
-    prepareCalculator();
+    prepareGuide();
     $('guide').showModal();
     const anchor=e.currentTarget.id;
     $('guide').scrollTop=anchor==='radius'?$('inverseTitle').offsetTop-76:

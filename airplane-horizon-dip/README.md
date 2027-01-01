@@ -25,7 +25,9 @@ The photographer reports level flight at constant cruising speed for the stills.
 
 ## Geometry
 
-The model uses a sphere of radius R = 6,371 km. Height h in kilometres equals altitude in feet multiplied by 0.0003048. A ray from the observer tangent to the sphere meets a radius at a right angle. The central angle equals the dip δ below the observer’s local horizontal.
+The model uses a sphere of radius R = 6,371 km. A ray from the observer tangent to the sphere meets a radius at a right angle. The central angle equals the dip δ below the observer’s local horizontal.
+
+Select **Still 2**, then **Geometric dip** to follow the calculation. Convert the altitude to kilometres before adding it to the radius. One foot equals 0.3048 metres, and 1,000 metres equal 1 kilometre.
 
 ```text
 cos δ = R / (R + h)
@@ -33,7 +35,12 @@ cos δ = R / (R + h)
 predicted elevation = −δ
 ```
 
-At 39,969 ft, h = 12.1825512 km and δ ≈ 3.54044°. The calculation uses unrounded values, straight rays and a spherical sea surface. It excludes refraction, terrain and Earth’s oblateness.
+1. Multiply 39,969 ft by 0.3048 m/ft to get 12,182.5512 m.
+2. Divide by 1,000 to get h = 12.1825512 km.
+3. Calculate arccos(6,371 / (6,371 + 12.1825512)) in radian mode to get about 0.06179233 radians.
+4. Multiply by 180/π to get a dip of about 3.54°. In degree mode, skip this conversion.
+
+The horizon lies below eye level, so **Predicted horizon** shows −3.54°. The calculation uses unrounded values, straight rays and a spherical sea surface. It excludes refraction, terrain and Earth’s oblateness.
 
 ### Estimating the radius independently
 
