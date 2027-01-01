@@ -25,6 +25,51 @@ maps editable pages to tracked downloads, tests and shared assets.
 
 ## Latest repository work
 
+### Horizon Dip · still descriptions complete
+
+2027-01-01 UTC on `horizon-dip-issues`, base `466e135`. Updated the capture
+notes, image descriptions, guide and README in `airplane-horizon-dip/`.
+Still 1 compares the apparent horizon with the right scale’s 0° mark.
+Still 2 measures the dip with Dioptra, a digital theodolite.
+
+All 10 tests passed with `node --test tests/model.test.cjs` in the tool folder.
+Rebuilt `Horizon_Dip.html` with `node scripts/build.cjs`. Offline Chrome checks
+at 1,440, 375 and 320 px covered keyboard and emulated touch selection, image
+descriptions and the guide. Screen reader testing remains open. To review,
+switch from Still 1 to Still 2 and compare the crosshair with the 0° mark.
+
+### Horizon Dip · daylight transition complete
+
+2027-01-01 UTC on `horizon-dip-issues`, base `b316390`. In Earth geometry,
+`airplane-horizon-dip/src/visuals.js` fades the stars into daylight from
+4× to 64× zoom. The sky follows magnification so zooming out reverses
+the fade. Updated the tool README and rebuilt `Horizon_Dip.html`.
+
+From `airplane-horizon-dip/`, all 10 tests passed with
+`node --test tests/model.test.cjs`, followed by `node scripts/build.cjs`.
+Offline Chrome checks covered the fade, return to the overview, keyboard,
+emulated touch and reduced motion at desktop and phone widths. Still 2
+gave −3.54° throughout. The simulated climb reproduced −1.77° at 10,000 ft
+and −3.54° at 40,000 ft. Physical touch remains untested.
+To review, step through **+** to 16×, then select **Focus on aircraft**
+and **Whole Earth**.
+
+### Horizon Dip · guide complete
+
+2027-01-01 UTC on `horizon-dip-issues`, base `6740314`. The guide in
+`airplane-horizon-dip/src/` now works through feet, meters, kilometers,
+radians, and degrees for the selected altitude. The README follows Still 2.
+The photographer’s −3.6° sighting gives a 3.6° dip. The sphere predicts
+an elevation of −3.54°.
+
+From `airplane-horizon-dip/`, all 10 tests passed with
+`node --test tests/model.test.cjs`. Ran `node scripts/build.cjs` to rebuild
+`Horizon_Dip.html`. Offline Chrome checks passed at 1,440, 375, and 320 px
+with keyboard and emulated touch across both stills, video start, the climb,
+and simulated altitudes from 0 to 65,000 ft. Physical touch and screen
+reader checks remain open. To review, open **Still 2**
+and select **Geometric dip**. Check that 39,969 ft converts to 12.1825512 km.
+
 ### Earth Orbit Lab · quick camera controls complete
 
 2026-12-30 UTC on `main`, based on `0b80cbb`. Fetch and fast-forward pull

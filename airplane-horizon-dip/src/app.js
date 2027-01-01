@@ -13,9 +13,9 @@
   }
   const shots=[
     {ft:40009,az:115,el:1,lat:30.876776,lon:-81.068507,utc:'14:01:55',url:file('still1','image/png'),
-      alt:'Dioptra at 40,009 ft. The camera points 1.0° above the astronomical horizon.'},
+      alt:'At 40,009 ft, the apparent horizon lies below the 0° eye-level mark on the right scale. The crosshair points 1.0° above eye level.'},
     {ft:39969,az:114,el:-3.6,lat:30.800859,lon:-81.070199,utc:'14:02:30',url:file('still2','image/png'),
-      alt:'Dioptra at 39,969 ft. The crosshair is on the apparent horizon through haze at −3.6°.'}
+      alt:'At 39,969 ft, the Dioptra theodolite crosshair lines up with the apparent horizon through haze. The right scale reads −3.6°, a dip of 3.6°.'}
   ];
   const test={ft:40000,az:114,lat:30.800859,lon:-81.070199,el:0};
   const video=$('video'),sky=$('skyView'),globe=$('globeView');
@@ -84,7 +84,7 @@
       set('substitution',invalid);set('radiusResult','');set('radiusComparison','');return;
     }
     const d=Number(dip.toPrecision(8))+'°';
-    set('substitution','R = ('+Number(geo.h.toFixed(7))+' × cos '+d+') / (1 − cos '+d+')');
+    set('substitution','R = ('+Number(geo.h.toFixed(7))+' km × cos '+d+') / (1 − cos '+d+')');
     const delta=(radius/Dip.R-1)*100;
     const result=radius>=1e8||radius<.01?radius.toExponential(3):fmt(radius<100?+radius.toFixed(2):Math.round(radius));
     set('radiusResult','R ≈ '+result+' km');
@@ -101,10 +101,19 @@
       tryTilt?'What if this camera angle were a horizon sighting?':'No confirmed sighting at this position.';
     calculateRadius(dip,source);
   }
-  function prepareCalculator(){
-    set('knownHeight',fmt(s.ft)+' ft · '+Number(geo.h.toFixed(7))+' km');
+  function prepareGuide(){
+    const meters=Number((geo.h*1000).toFixed(4)).toLocaleString('en-US',{maximumFractionDigits:4});
+    const height=Number(geo.h.toFixed(7));
+    const radians=(geo.dip*Dip.rad).toFixed(8);
+    set('metersWork',fmt(s.ft)+' ft × 0.3048 m/ft = '+meters+' m');
+    set('kmWork',meters+' m ÷ (1,000 m/km) = '+height+' km');
+    set('angleWork','δ = arccos(6,371 km / (6,371 km + '+height+' km)) ≈ '+radians+' rad');
+    set('degreeWork',radians+' rad × (180° / π rad) ≈ '+geo.dip.toFixed(2)+'°');
+    set('elevationWork',s.ft===0?'At sea level, the geometric horizon is at eye level (0°).':
+      'A dip of '+geo.dip.toFixed(2)+'° places the horizon below eye level. Elevations below eye level are negative, so Predicted horizon shows '+signed(-geo.dip,2)+'.');
+    set('knownHeight',fmt(s.ft)+' ft = '+height+' km');
     set('radiusLesson',sim?'Aim at horizon uses the full geometric angle, so reversing that calculation recovers the model’s radius. Try a slightly different dip to see how the estimate changes.':
-      shot===1?'At 39,969 ft, a dip of 3.5° gives about 6,519 km. A dip of 3.7° gives about 5,833 km. Those readings are one HUD step either side of the sighting.':
+      shot===1?'At 39,969 ft, a dip of 3.5° gives about 6,519 km. A dip of 3.7° gives about 5,833 km. Each dip differs from the sighting by one step on the phone’s display.':
       'Enter the dip in positive degrees below level. Trying a camera angle assumes that the crosshair is on the horizon.');
     loadAngle();
   }
@@ -120,13 +129,12 @@
       sky.setAttribute('aria-valuenow',s.el.toFixed(2));
       sky.setAttribute('aria-valuetext',signed(s.el,2));
     }
-    set('working',fmt(s.ft)+' ft × 0.0003048 = '+geo.h.toFixed(5)+' km.  δ = arccos(6,371 / (6,371 + '+geo.h.toFixed(5)+')) ≈ '+geo.dip.toFixed(2)+'°.');
     radiusReadout();
     draw(!video.paused);
   }
   const notes=[
-    '<b>Still 1.</b> The crosshair points 1.0° above level. Switch to Still 2 to see the camera tilt down 4.6° at almost the same altitude.',
-    '<b>Still 2.</b> The crosshair is on the apparent horizon through haze. The right scale reads 3.6° below eye level. The model predicts the sea horizon before refraction.',
+    '<b>Still 1.</b> The apparent horizon stays below eye level (the astronomical horizon). Compare it with the 0° mark on the right scale. The crosshair points 1.0° above eye level.',
+    '<b>Still 2.</b> We measure the dip with Dioptra, a digital theodolite. With the crosshair on the apparent horizon through haze, the right scale reads −3.6°, giving a dip of 3.6° below eye level.',
     '<b>Earlier recording.</b> The right scale measures camera elevation. It gives a horizon sighting only when the crosshair is on the horizon.',
     '<b>Try a climb.</b> Aim at the horizon at 10,000 ft, then climb to 40,000 ft. Watch the horizon move below the crosshair while the camera holds its angle.'
   ];
@@ -327,7 +335,7 @@
   document.onfullscreenchange=()=>icon('full',document.fullscreenElement?'shrink':'expand',document.fullscreenElement?'Exit full screen':'Full screen');
   $('explain').onclick=$('formula').onclick=$('radius').onclick=e=>{
     video.pause();
-    prepareCalculator();
+    prepareGuide();
     $('guide').showModal();
     const anchor=e.currentTarget.id;
     $('guide').scrollTop=anchor==='radius'?$('inverseTitle').offsetTop-76:

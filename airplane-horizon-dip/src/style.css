@@ -119,7 +119,9 @@ figcaption{padding:8px 12px;color:var(--muted);background:#0b192b;font-size:12px
 dialog .head{z-index:1}
 p+p{margin-top:10px}
 a{color:var(--blue)}
-.working{margin:14px 0;padding:13px 15px;border-radius:8px;background:#091626;color:var(--mint)}
+.working{margin:14px 0;padding:13px 15px 13px 36px;border-radius:8px;background:#091626}
+.working li+li{margin-top:12px}
+.working strong{display:block;color:var(--mint);font-weight:550;overflow-wrap:anywhere}
 .calculator{background:#091626;border:1px solid var(--line);border-radius:12px;padding:15px;margin:14px 0}
 .inputs,.adjust{display:flex;justify-content:space-between;gap:12px;font-size:13px;flex-wrap:wrap}
 .inputs strong,.degreeInput{display:block;margin-top:4px;color:white;font-size:16px;font-weight:560}
