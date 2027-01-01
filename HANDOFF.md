@@ -9,10 +9,8 @@ use the branch history, code and tests to establish what actually shipped.
 
 ## Current baseline
 
-Reviewed 2026-12-31 UTC on `docs/laser-simulator-requirements` at base
-`4475d95`, matching its upstream after fetch. Lake Laser Lab builds on
-the research in `153d5a1` and the session instructions in `4475d95`.
-`origin/main` was at `6740314`. The [catalog](README.md#tools)
+Reviewed 2027-01-01 UTC on `docs/laser-simulator-requirements` at
+`245d797` with `origin/main` at `0ed3962`. The [catalog](README.md#tools)
 lists 14 independent browser tools. The [build table](AGENTS.md#current-tools-and-commands)
 maps editable pages to tracked downloads, tests and shared assets.
 
@@ -28,6 +26,14 @@ maps editable pages to tracked downloads, tests and shared assets.
 ## Latest repository work
 
 ### Lake Laser Lab · implementation complete, human review open
+
+2027-01-01 UTC · [PR #4](https://github.com/juliusdedekind/flatearth-debunking-tools/pull/4)
+combines `245d797` with `origin/main` at `0ed3962`. Both branches added
+entries here. Kept the Lake Laser Lab and Horizon Dip notes together.
+All 10 Horizon Dip tests passed. Lake Laser Lab passed the 23 tests,
+type check, repeat build, archive verification and offline Chrome runs
+at 1,440 and 320 px, including the fallback at 320 px. The rebuilt lab
+matched the tracked download. Human review steps appear below.
 
 2026-12-31 UTC on `docs/laser-simulator-requirements`, base `4475d95`.
 The [plan](laser-experiments-simulation/PLAN.md), [app](laser-experiments-simulation/Laser_Experiments.html),
@@ -52,6 +58,51 @@ The archive, other tools and shared assets were unchanged.
 Next, observe a new reader using M6 and test a screen reader, physical
 touch input and hardware graphics. Record the outcome against the
 [acceptance checks](laser-experiments-simulation/PRODUCT_REQUIREMENTS.md#acceptance-checks).
+
+### Horizon Dip · still descriptions complete
+
+2027-01-01 UTC on `horizon-dip-issues`, base `466e135`. Updated the capture
+notes, image descriptions, guide and README in `airplane-horizon-dip/`.
+Still 1 compares the apparent horizon with the right scale’s 0° mark.
+Still 2 measures the dip with Dioptra, a digital theodolite.
+
+All 10 tests passed with `node --test tests/model.test.cjs` in the tool folder.
+Rebuilt `Horizon_Dip.html` with `node scripts/build.cjs`. Offline Chrome checks
+at 1,440, 375 and 320 px covered keyboard and emulated touch selection, image
+descriptions and the guide. Screen reader testing remains open. To review,
+switch from Still 1 to Still 2 and compare the crosshair with the 0° mark.
+
+### Horizon Dip · daylight transition complete
+
+2027-01-01 UTC on `horizon-dip-issues`, base `b316390`. In Earth geometry,
+`airplane-horizon-dip/src/visuals.js` fades the stars into daylight from
+4× to 64× zoom. The sky follows magnification so zooming out reverses
+the fade. Updated the tool README and rebuilt `Horizon_Dip.html`.
+
+From `airplane-horizon-dip/`, all 10 tests passed with
+`node --test tests/model.test.cjs`, followed by `node scripts/build.cjs`.
+Offline Chrome checks covered the fade, return to the overview, keyboard,
+emulated touch and reduced motion at desktop and phone widths. Still 2
+gave −3.54° throughout. The simulated climb reproduced −1.77° at 10,000 ft
+and −3.54° at 40,000 ft. Physical touch remains untested.
+To review, step through **+** to 16×, then select **Focus on aircraft**
+and **Whole Earth**.
+
+### Horizon Dip · guide complete
+
+2027-01-01 UTC on `horizon-dip-issues`, base `6740314`. The guide in
+`airplane-horizon-dip/src/` now works through feet, meters, kilometers,
+radians, and degrees for the selected altitude. The README follows Still 2.
+The photographer’s −3.6° sighting gives a 3.6° dip. The sphere predicts
+an elevation of −3.54°.
+
+From `airplane-horizon-dip/`, all 10 tests passed with
+`node --test tests/model.test.cjs`. Ran `node scripts/build.cjs` to rebuild
+`Horizon_Dip.html`. Offline Chrome checks passed at 1,440, 375, and 320 px
+with keyboard and emulated touch across both stills, video start, the climb,
+and simulated altitudes from 0 to 65,000 ft. Physical touch and screen
+reader checks remain open. To review, open **Still 2**
+and select **Geometric dip**. Check that 39,969 ft converts to 12.1825512 km.
 
 ### Earth Orbit Lab · quick camera controls complete
 

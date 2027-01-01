@@ -4,9 +4,9 @@
 
 ## Does the horizon rise to eye level?
 
-Start with **Still 2**. At 39,969 ft the photographer placed the center crosshair on the apparent horizon through haze. The right side of the Dioptra display reads −3.6°. The computed geometric sea horizon lies 3.54° below eye level.
+Start with **Still 2**. At 39,969 ft the photographer used Dioptra, a digital theodolite, to measure horizon dip. With the center crosshair on the apparent horizon through haze, the right scale reads −3.6°. This gives a dip of 3.6°. The computed geometric sea horizon lies 3.54° below eye level.
 
-Switch to **Still 1**. The camera pointed 4.6° higher, while the 40 ft difference in altitude changed the predicted dip by less than 0.002°. The right scale always gives the camera elevation. It gives a horizon sighting only when the photographer aims at the horizon. The left scale shows roll and is excluded from the calculation.
+Switch to **Still 1**. The apparent horizon lies below eye level (the astronomical horizon), marked by 0° on the right scale. The crosshair points 1.0° above eye level. The camera pointed 4.6° higher, while the 40 ft difference in altitude changed the predicted dip by less than 0.002°. The right scale always gives the camera elevation. It gives a horizon sighting only when the photographer aims at the horizon. The left scale shows roll and is excluded from the calculation.
 
 | Source on 30 October 2024 | UTC | Height above sea level | Azimuth | Camera elevation | Predicted horizon |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -19,13 +19,15 @@ The photographer reports level flight at constant cruising speed for the stills.
 ## Explore the model
 
 - Select **Video**, then play, pause or drag the time control. The earlier recording has its own position, altitude and orientation. It starts muted. Switching to Simulation pauses the clip and preserves the playhead.
-- Scroll or pinch over Earth, click **+** and **−**, or select **Focus on aircraft**. The aircraft marker also accepts a click. **Whole Earth** restores the overview. With the globe focused, use +, −, Home or End.
+- Scroll or pinch over Earth, click **+** and **−**, or select **Focus on aircraft**. The aircraft marker also accepts a click. From 4× to 64× the stars fade into a daylight sky. This illustrative transition follows zoom and has no effect on the predicted dip. **Whole Earth** restores the overview. With the globe focused, use +, −, Home or End.
 - In **Simulation**, set 10,000 ft, select **Aim at horizon**, then change the height to 40,000 ft. The camera stays at −1.77° while the predicted horizon falls to −3.54°. **Level** returns the camera to 0°. Drag vertically to tilt, or focus the simulated view and use the arrow keys. Shift makes finer adjustments.
 - Select **Geometric dip** for the tangent triangle and the current prediction. Select **Radius from 3.6° dip** on Still 2 to use the measured dip, try a different value and see how the estimate changes. **How it works** explains the instrument, the experiment and its limitations.
 
 ## Geometry
 
-The model uses a sphere of radius R = 6,371 km. Height h in kilometres equals altitude in feet multiplied by 0.0003048. A ray from the observer tangent to the sphere meets a radius at a right angle. The central angle equals the dip δ below the observer’s local horizontal.
+The model uses a sphere of radius R = 6,371 km. A ray from the observer tangent to the sphere meets a radius at a right angle. The central angle equals the dip δ below the observer’s local horizontal.
+
+Select **Still 2**, then **Geometric dip** to follow the calculation. Convert the altitude to kilometres before adding it to the radius. One foot equals 0.3048 metres, and 1,000 metres equal 1 kilometre.
 
 ```text
 cos δ = R / (R + h)
@@ -33,7 +35,12 @@ cos δ = R / (R + h)
 predicted elevation = −δ
 ```
 
-At 39,969 ft, h = 12.1825512 km and δ ≈ 3.54044°. The calculation uses unrounded values, straight rays and a spherical sea surface. It excludes refraction, terrain and Earth’s oblateness.
+1. Multiply 39,969 ft by 0.3048 m/ft to get 12,182.5512 m.
+2. Divide by 1,000 to get h = 12.1825512 km.
+3. Calculate arccos(6,371 / (6,371 + 12.1825512)) in radian mode to get about 0.06179233 radians.
+4. Multiply by 180/π to get a dip of about 3.54°. In degree mode, skip this conversion.
+
+The horizon lies below eye level, so **Predicted horizon** shows −3.54°. The calculation uses unrounded values, straight rays and a spherical sea surface. It excludes refraction, terrain and Earth’s oblateness.
 
 ### Estimating the radius independently
 
