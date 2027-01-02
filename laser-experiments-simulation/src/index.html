@@ -17,7 +17,37 @@
  <h1 id="question">How could the camera see the laser?</h1></div>
  <label class="run">Field record<select id="run"></select></label>
  </section>
- <div class="report box" id="report"></div>
+ <section class="record box" aria-label="Field record and station map">
+ <div class="report" id="report"></div>
+ <div class="map" role="group" aria-label="Station map">
+  <div id="mapSurface" role="group" tabindex="0" aria-describedby="mapHelp">
+   <svg class="geography" aria-hidden="true" width="100%" height="100%">
+    <g id="landCover" fill-rule="evenodd">
+     <path id="trees" fill="#cddfc2"/><path id="built" fill="#dfd8ce"/>
+     <path id="water" fill="#addcea" stroke="#68aec3" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    </g>
+    <g fill="none" stroke="white" stroke-width="7" stroke-linejoin="round">
+     <polyline id="mapRoute"/>
+     <use href="#mapRoute" stroke="#00665e" stroke-width="3.5"/>
+    </g>
+    <path id="arrowhead" d="M0 0L-18 -9L-14 0L-18 9Z" fill="#00665e" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+   </svg>
+   <span id="mapDistance"></span>
+   <button id="laserPin" class="pin" aria-controls="stationInfo"></button>
+   <button id="cameraPin" class="pin" aria-controls="stationInfo"></button>
+  </div>
+  <svg class="north" aria-hidden="true" viewBox="0 0 26 40"><text x="13" y="12" text-anchor="middle" font-size="13" font-weight="750">N</text><path d="M13 15L22 37L13 32L4 37Z" stroke="white" stroke-width="2"/><path d="M13 20L19 34L13 31Z" fill="white"/></svg>
+  <span id="mapScale" aria-hidden="true"></span>
+  <div class="mapTools">
+   <button id="mapIn" aria-label="Zoom in on map" title="Zoom in">+</button>
+   <button id="mapOut" aria-label="Zoom out on map" title="Zoom out">−</button>
+   <button id="mapFit" aria-label="Fit both stations" title="Fit both stations" data-ico="fit"></button>
+  </div>
+  <button id="mapCredit" aria-label="Map data and credits">© ESA WorldCover 2021</button>
+ </div>
+ <p id="mapHelp" class="sr">Drag or use arrow keys to pan. Use the wheel, pinch or press plus and minus to zoom. Home fits both stations. Tab to select a station.</p>
+ <div id="stationInfo" role="status"></div>
+ </section>
  <section id="guide" class="box" hidden aria-label="Guided walkthrough"></section>
  <div class="tools">
  <div class="seg"><button id="find" data-ico="target">Find a path to the camera</button><button id="fixed" data-ico="angle">Test a fixed aim</button></div>

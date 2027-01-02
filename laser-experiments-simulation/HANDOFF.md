@@ -1,5 +1,16 @@
 # Laser experiments handoff
 
+## Offline station map · complete
+
+1 January 2027 UTC · `feature/lake-laser-map` · base `869d680`.
+See the [map walkthrough](README.md#station-map) and
+[repository checkpoint](../HANDOFF.md#lake-laser-lab--offline-station-map-complete).
+The rebuilt single file includes the map vectors. The optional
+[data refresh](README.md#offline-map-data) is independent of the lab build.
+The original field records and solver version remain unchanged.
+
+## Original implementation
+
 31 December 2026 UTC · `docs/laser-simulator-requirements` · base `4475d95`
 
 **Pass 3 implementation is ready for human review.** [Open the lab](Laser_Experiments.html)
@@ -35,7 +46,7 @@ sampling and the meaning of an unresolved result.
 
 The local build uses [scripts](scripts/), the locked npm packages and the
 unchanged CSV and KML. It embeds a worker, Three.js and a local copy of
-Inter with licenses. The download is 789,582 bytes, solver 1.0.0, dataset
+Inter with licenses. The original download was 789,582 bytes, solver 1.0.0, dataset
 `94c8aabcf471`. The [catalog](../README.md#tools) and [build table](../AGENTS.md#current-tools-and-commands)
 now include Lake Laser Lab. No other tool or research file was regenerated.
 

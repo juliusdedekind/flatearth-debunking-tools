@@ -5,6 +5,7 @@ import json
 import shutil
 import tempfile
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,6 +13,55 @@ OUT = ROOT / ".test-output"
 ROWS = list(csv.DictReader((ROOT / "docs/derived/Laser_Observations.csv").open(encoding="utf-8-sig")))
 args = argparse.ArgumentParser()
 args.add_argument("--engine", choices=["chromium", "firefox", "webkit"], default="chromium")
+
+
+def check_stations(page, row, click):
+    at = page.locator
+    expect(at("#stationInfo a")).to_have_count(0)
+    expect(at("#mapDistance")).to_have_text(f"{float(row['wgs84_geodesic_m'])/1000:.3f} km WGS84")
+    # Read the rendered tip and direction from the arrow's transform. Its tip
+    # should stop just outside the camera icon, along the line between the pins.
+    geometry = at("#mapSurface").evaluate("""surface => {
+        const box = surface.getBoundingClientRect()
+        const [a,b] = [...surface.querySelectorAll('.pin')].map(pin => {
+            const p = pin.getBoundingClientRect()
+            const label = pin.querySelector('.pinName').getBoundingClientRect()
+            for (const rect of [p, label]) {
+                if (rect.left < box.left || rect.right > box.right ||
+                    rect.top < box.top || rect.bottom > box.bottom) throw Error('Station clipped')
+            }
+            return [p.left + p.width/2 - box.left, p.top + p.height/2 - box.top]
+        })
+        const tip = surface.querySelector('#arrowhead').getCTM()
+        const dx = b[0] - a[0], dy = b[1] - a[1]
+        const along = (dx*tip.a + dy*tip.b) / Math.hypot(dx,dy)
+        const end = Math.hypot(tip.e - b[0], tip.f - b[1])
+        return {a,b,along,end}
+    }""")
+    assert geometry["along"] > .999 and 17 < geometry["end"] < 25, geometry
+    for role, key, height in [("Laser", "source", "source_height_m"),
+                              ("Camera", "observer", "observer_height_narrative_m")]:
+        code = row[key + "_id"]
+        name = row[key + "_site"].split(" / ")[0]
+        if code.startswith("T"):
+            name = "Kornwerderzand" if code == "T4" else "IJsselmeer target " + code[1]
+        pin = "#" + role.lower() + "Pin"
+        expect(at(pin)).to_contain_text(role + " · " + code)
+        expect(at(pin)).to_contain_text(name)
+        click(pin)
+        expect(at(pin)).to_have_attribute("aria-pressed", "true")
+        lat, lon = row[key + "_latitude_deg"], row[key + "_longitude_deg"]
+        info = at("#stationInfo")
+        for value in [role, name, lat, lon, "above water"]:
+            expect(info).to_contain_text(value)
+        if row["heights_approximate"] == "True":
+            expect(info).to_contain_text("≈ 5 ft (1.524 m)")
+        else:
+            expect(info).to_contain_text(f"{float(row[height]):.2f} m")
+        url = urlsplit(info.get_by_role("link", name="Open in Google Maps").get_attribute("href"))
+        assert (url.scheme, url.netloc, url.path) == ("https", "www.google.com", "/maps/search/")
+        assert parse_qs(url.query) == {"api": ["1"], "query": [lat + "," + lon]}
+    return geometry["a"], geometry["b"]
 
 
 def verify(browser, url, width, gpu, worker):
@@ -56,6 +106,53 @@ def verify(browser, url, width, gpu, worker):
 
     settled()
     page.screenshot(path=OUT / f"opening-{width}.png")
+    for i, row in enumerate(ROWS):
+        run(i)
+        laser, camera = check_stations(page, row, click)
+        if i == 0:
+            assert laser[0] < camera[0] and laser[1] > camera[1]
+            m1 = laser, camera
+            click("#mapIn")
+        if i == 1:
+            assert (camera, laser) == m1, (camera, laser, m1)
+    run(5)
+    original = at(".results").all_inner_texts()
+    surface = at("#mapSurface")
+    def route():
+        return at("#mapRoute").get_attribute("points")
+
+    fitted = route()
+    surface.press("ArrowRight")
+    assert route() != fitted
+    surface.press("Home")
+    assert route() == fitted
+    surface.press("=")
+    assert route() != fitted
+    click("#mapFit")
+    assert route() == fitted
+    surface.press("Tab")
+    expect(at("#laserPin")).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(at("#stationInfo")).to_contain_text("Enkhuizen")
+    click("#mapOut")
+    assert route() != fitted
+    click("#mapFit")
+    box = surface.bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + 30, y + 15, steps=3)
+    page.mouse.up()
+    assert route() != fitted
+    if width > 1000:
+        dragged = route()
+        page.mouse.wheel(0, -100)
+        expect(at("#mapRoute")).not_to_have_attribute("points", dragged)
+    click("#mapFit")
+    assert fitted == route() and original == at(".results").all_inner_texts()
+    click("#mapCredit")
+    expect(at("#body")).to_contain_text("CC BY 4.0")
+    close()
     if width > 1000:
         for i, row in enumerate(ROWS):
             run(i)
@@ -144,7 +241,11 @@ def verify(browser, url, width, gpu, worker):
     assert at("#report").inner_text() == report
     run(4)
     observed = at("#report").inner_text()
+    click("#cameraPin")
+    reported = at("#stationInfo").inner_text()
+    assert "1.60 m (narrative)" in reported and "0.85 m (summary)" in reported
     click("[data-height='0.85']")
+    assert reported == at("#stationInfo").inner_text()
     expect(at("#history")).to_contain_text("10.924")
     click("#trueScale")
     click("#resetView")

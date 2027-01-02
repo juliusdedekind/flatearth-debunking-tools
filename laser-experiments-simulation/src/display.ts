@@ -18,6 +18,10 @@ const icons: Record<string, string> = {
   play: 'M21 12A9 9 0 1 1 3 12a9 9 0 1 1 18 0M10 8l6 4-6 4z',
   undo: 'M9 5L3 11l6 6M4 11h9q8 0 8 8',
   reset: 'M3 5v6h6M3 11a9 9 0 1 1 2 7',
+  fit: 'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M9 12h6m-3-3v6',
+  laser: 'M2 14l9-5 3 6-9 5zM13 7l2-4m2 6 5-2m-5 6 4 2',
+  camera: 'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  external: 'M14 4h6v6m0-6-10 10m0-9H4v15h15v-6',
   share: 'M12 15V3m-5 5 5-5 5 5M4 13v7h16v-7',
   target: 'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M1 12h6m10 0h6M12 1v6m0 10v6M11 12h2',
   angle: 'M20 18H3L18 5M11 11q3 3 3 7',
@@ -48,14 +52,6 @@ export const badge = (c: Cell, p?: Path) =>
           : p.status === 'unresolved'
             ? 'Unresolved'
             : 'At board'
-export function map(r: RecordData) {
-  const [lat, lon] = r.points[0]
-  const coords = r.points.map(([a, b]) => [(b - lon) * Math.cos(lat * rad), lat - a])
-  const [dx, dy] = coords.at(-1)!,
-    scale = Math.min(87 / Math.abs(dx), 45 / Math.abs(dy))
-  const pts = coords.map(([x, y]) => [78 + (x - dx / 2) * scale, 44 + (y - dy / 2) * scale])
-  return `<svg class="map" role="img" aria-label="North up route from ${r.from} to ${r.to}, ${fmt(r.bearing)} degrees true" viewBox="0 0 156 88"><defs><pattern id="grid" patternUnits="userSpaceOnUse" width="18" height="18"><path d="M18 0H0V18" fill="none" stroke="#c1dee3"/></pattern></defs><rect width="156" height="88" fill="#e1f2f5"/><rect width="156" height="88" fill="url(#grid)"/><path d="M12 26l4-11 4 11-4-3Z" fill="#275a68"/><text x="12" y="12" font-size="10" fill="#174856">N</text><polyline points="${pts.join(' ')}" stroke="#007769" stroke-width="2" fill="none" stroke-dasharray="4 2"/>${[pts[0], pts.at(-1)!].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="5" fill="${i ? '#113c54' : '#008373'}" stroke="white" stroke-width="2"/><text x="${x + (x > 78 ? -10 : 10)}" y="${y + 4}" text-anchor="${x > 78 ? 'end' : 'start'}" fill="#143e50" font-size="13" font-weight="bold">${i ? r.to : r.from}</text>`).join('')}</svg>`
-}
 export type Camera = { active: boolean; mode: string; zoom: number; az: number; el: number }
 export type View = { pair: number[]; branches: number[]; real: boolean; marker: number; camera: Camera }
 export const pathFor = (c: Cell, i: number, v: View) => c.paths[v.branches[i]] ?? c.paths[0]

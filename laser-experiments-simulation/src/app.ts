@@ -1,4 +1,5 @@
-import { $, input, icon, esc, fmt, map, diagram, pathFor, scales, type View } from './display'
+import { $, input, icon, esc, fmt, diagram, pathFor, scales, type View } from './display'
+import { createMap, mapCredits, stationName } from './map'
 import { type RecordData, records, version } from './records'
 import { defaults, changes, bounds, modelName, solver, type Settings } from './settings'
 import { baseline, geometric, rad } from './geometry'
@@ -76,23 +77,25 @@ for (const key of [...cameraFields, 'range']) {
     slider.dispatchEvent(new Event('input', { bubbles: true }))
   }
 }
+const stationMap = createMap()
+$('mapCredit').onclick = () => modal('Station map', mapCredits)
 function record() {
   const f = r.source,
     ut = id >= 7
   input('run').value = String(id)
+  stationMap.show(r)
   $('report').innerHTML =
-    map(r) +
-    `<div class="evidence"><span class="cap">Reported sighting · ${r.id}</span>
- <h2>${ut ? 'Flashes reported' : 'Blue laser seen'} at ${r.to === 'T4' ? 'Kornwerderzand' : esc(f.observer_site.split(' / ')[0])}${r.to.startsWith('T') ? ' · ' + r.to : ''}</h2>
- <span class="muted">${esc(f.source_site.split(' / ')[0])} → ${r.to} · ${f.date_local} · ${f.run_time_local ? f.run_time_local + ' local' : 'Evening, exact time unknown'}</span></div>
+    `<div class="recordHead"><span class="cap">Reported sighting · ${r.id}</span>
+ <button data-act="source" class="link">${ut ? 'Video record' : 'FECORE p. ' + [24, 35, 50, 63, 75, 85, 96][id]} ${icon('book')}</button></div>
+ <h2>${ut ? 'Flashes reported' : 'Blue laser seen'} at ${esc(stationName(r.to, f.observer_site))}</h2>
+ <span class="muted">${esc(f.site)} · ${f.date_local} · ${f.run_time_local ? f.run_time_local + ' local' : 'Evening, exact time unknown'}</span>
  <div class="stats">${[
    ['Reported range', f.reported_distance + ' ' + f.reported_units],
    ['Laser height', ut ? '≈ 5 ft' : fmt(r.a, 2) + ' m'],
    ['Camera height', ut ? '≈ 5 ft' : fmt(r.b, 2) + ' m']
  ]
    .map(([label, value]) => `<div class="metric"><small>${label}</small><strong>${value}</strong></div>`)
-   .join('')}</div>
- <button data-act="source" class="link">${ut ? 'Video record' : 'FECORE p. ' + [24, 35, 50, 63, 75, 85, 96][id]} ${icon('book')}</button>`
+   .join('')}</div>`
 }
 function status(msg: string) {
   busy = !!msg
@@ -508,6 +511,7 @@ $('section').onclick = () => {
 }
 $('threeTools').oninput = draw
 $('resetView').onclick = () => {
+  stationMap.fit()
   v.real = false
   v.marker = 50
   input('camera').value = 'Orbit'

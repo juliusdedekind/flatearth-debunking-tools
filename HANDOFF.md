@@ -25,6 +25,29 @@ maps editable pages to tracked downloads, tests and shared assets.
 
 ## Latest repository work
 
+### Lake Laser Lab · offline station map complete
+
+2027-01-01 UTC · `feature/lake-laser-map` · base `869d680` on `origin/main`.
+The [map](laser-experiments-simulation/README.md#station-map) fits the two
+stations on every record change. The arrow follows the ordered KML route
+and uses the WGS84 distance. Coordinates, roles and water-relative heights
+come from the field record, independent of edits to the model. The bundled
+2021 land cover supplies geographic context only. The lab's sources, tests,
+documentation and `Laser_Experiments.html` changed. The evidence archive,
+solver and shared assets are unchanged.
+
+From `laser-experiments-simulation/`, `npm ci`, `npm run check` (25 tests,
+strict types and byte-identical repeat build), `python docs/tools/check.py`
+and `python tests/browser.py` passed. Chromium, Firefox and WebKit passed
+offline at 1,440 and 320 px. Chromium also covered emulated pinch and drag,
+forced colors and 25 widths. A second extraction reproduced the local vectors.
+Verified Google Maps link coordinates offline. Physical touch and screen
+reader checks remain open.
+
+To review, select M1, zoom and select M2. The route refits, moves the
+laser from Siófok pier to Balatonvilágos and reverses the arrow over the
+same 11.904 km. Continue the separate human review below.
+
 ### Lake Laser Lab · implementation complete, human review open
 
 2027-01-01 UTC · [PR #4](https://github.com/juliusdedekind/flatearth-debunking-tools/pull/4)

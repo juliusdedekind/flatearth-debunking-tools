@@ -1,11 +1,57 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { records } from '../src/records'
+import { projection } from '../src/map'
 import { R, aim, baseline, geometric, horizon, rad } from '../src/geometry'
 declare const REFERENCES: Record<string, string>[]
 const close = (v: number, w: number, t = 0.0005) =>
   assert.ok(Math.abs(v - w) < t, `${v} differs from ${w} by more than ${t}`)
 const m6 = { ...records[5], sphere: true }
+test('Station pins register with the geographic layer and the KML route in both directions', () => {
+  for (const [i, r] of records.entries()) {
+    const { layer, origin, dx, dy, points, pins } = projection(r, 300, 265)
+    const row = REFERENCES[i]
+    assert.ok(layer.water.startsWith('M'))
+    for (const [j, key] of ['source', 'observer'].entries()) {
+      // Invert the SVG land-cover transform in units of the original geographic grid.
+      const u = (pins[j].x - origin.x) / dx,
+        v = (pins[j].y - origin.y) / dy
+      assert.ok(u > 0 && u < layer.width && v > 0 && v < layer.height)
+      close(layer.west + u / layer.units, +row[key + '_longitude_deg'], 1e-10)
+      close(layer.north - v / layer.units, +row[key + '_latitude_deg'], 1e-10)
+    }
+    assert.deepEqual([points[0], points.at(-1)], pins)
+  }
+  for (const [i, j] of [
+    [0, 1],
+    [7, 8]
+  ]) {
+    const forward = projection(records[i], 640, 250),
+      back = projection(records[j], 640, 250)
+    assert.deepEqual(forward.points, back.points.reverse())
+    assert.deepEqual(forward.origin, back.origin)
+  }
+})
+test('North-up fitting also works when both stations share a meridian or parallel', () => {
+  for (const vertical of [true, false]) {
+    const source = {
+      ...m6.source,
+      [vertical ? 'observer_longitude_deg' : 'observer_latitude_deg']: vertical
+        ? m6.source.source_longitude_deg
+        : m6.source.source_latitude_deg
+    }
+    const {
+      pins: [a, b]
+    } = projection({ ...m6, source }, 300, 250)
+    if (vertical) {
+      assert.equal(a.x, b.x)
+      assert.ok(a.y > b.y && a.y <= 125 && b.y >= -125)
+    } else {
+      assert.equal(a.y, b.y)
+      assert.ok(a.x < b.x && a.x >= -150 && b.x <= 150)
+    }
+  }
+})
 for (const [i, r] of records.entries())
   test(r.id + ' archive and tangent geometry', () => {
     const t = REFERENCES[i],

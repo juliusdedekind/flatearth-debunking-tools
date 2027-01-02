@@ -8,8 +8,8 @@ light. Then change one assumption. The lab compares nine observations at
 Lake Balaton, IJsselmeer and Great Salt Lake on two idealized water surfaces.
 
 Download `Laser_Experiments.html` and open it directly in a modern browser.
-The one file works offline, including the data, calculation worker, plots,
-3D renderer, font and exports. Only links to external sources need a connection.
+The one file works offline, including the station map, data, calculation worker,
+plots, 3D renderer, font and exports. Only external links need a connection.
 If WebGL 2 is unavailable, use the sections and tables. If workers are
 unavailable, the browser runs the same solver in short batches.
 
@@ -45,6 +45,29 @@ The reported sighting challenges straight propagation over a smooth sphere
 at those heights. To go further, one needs evidence about which paths the
 air allowed. A fitted arc or an assumed temperature inversion can demonstrate
 a possible connection. Neither establishes the conditions that night.
+
+## Station map
+
+Choose a **Field record** to fit both stations. The arrow runs from the
+laser to the camera. Its label gives the WGS84 distance between their
+coordinates. The report lists the team's own distance separately. Changing
+the range or a height in **Inspect assumptions** leaves the map unchanged.
+
+- Drag to pan. Use the wheel, pinch or **+** and **−** to zoom. The buttons
+  zoom around a selected station. **Fit both stations** restores the route.
+- With keyboard focus on the map, use the arrow keys, **+**, **−** and
+  **Home**. Tab to a marker and press **Enter** or **Space** to select it.
+- Select either icon or its name for the recorded coordinates and instrument
+  height above water. M3 and M5 show both camera heights. Utah's heights
+  are approximate. **Open in Google Maps** sends the coordinates to Google
+  only when followed. The embedded map works without that link.
+
+Try **M1**, then **M2**. In M1 the laser is at Siófok pier (1.50 m) and
+the camera at Balatonvilágos (1.60 m). In M2 the laser is at Balatonvilágos
+(2.20 m) and the camera at Siófok pier (1.60 m). The arrow reverses and
+the coordinate distance stays **11.904 km**. These are separate reports.
+The arrow indicates the direction of the sighting. It cannot determine the
+path through the air.
 
 ## Inspect the evidence
 
@@ -213,6 +236,39 @@ parsers and GeographicLib. Inter and its [OFL notice](assets/INTER-LICENSE.txt)
 are local copies from Ship Horizon Lab. The standalone file includes the
 notices under **Equations, sources & credits**.
 
+### Offline map data
+
+The [map](src/map.ts) uses the CSV coordinates and ordered KML route,
+with names from the [station table](docs/markdown/review.md#page-2).
+It projects both the route and the background north up, scaling longitude
+by the cosine of the mean station latitude. The scale bar is approximate.
+Pan stays within the bundled region. The 2021 shoreline is simplified and
+may differ from the waterline during a sighting.
+
+The [local vectors](assets/worldcover.json) come from [Zanaga et al.,
+ESA WorldCover 10 m 2021 v200](https://doi.org/10.5281/zenodo.7254221),
+licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data
+(2021) processed by ESA WorldCover consortium. Select the credit on the map
+for the key and attribution.
+
+The normal build bundles these vectors directly. To reproduce them, use
+Python 3.14 in a separate environment with network access and run the
+following commands in this folder. [The extraction script](scripts/worldcover.py)
+reads the listed geographic windows from the [project's public tiles](https://github.com/ESA-WorldCover/esa-worldcover-datasets).
+It uses the 4× overview for Balaton and 8× elsewhere, fills the unclassified
+offshore North Sea area as water, filters small patches and simplifies water,
+tree and built-up polygons into SVG paths in grid units. It replaces only
+`assets/worldcover.json`. Check its diff before rebuilding the HTML.
+
+```sh
+python -m pip install rasterio==1.5.2 shapely==2.2.0 numpy==2.6.0 certifi
+python scripts/worldcover.py
+npm run check
+```
+
+### Browser and archive checks
+
 For browser checks, install Python Playwright and its Chromium browser.
 For the separate [evidence check](docs/README.md#reproduction), install
 PyMuPDF and GeographicLib in a compatible Python environment.
@@ -234,7 +290,14 @@ Playwright browsers. Screenshots and downloads go to ignored
 
 ## Verification and open checks
 
-The Windows review used Node 26.15.0, npm 11.21.3, Python 3.15.0 with
+The station map update passed 25 automated tests and offline browser checks
+in Chromium, Firefox and WebKit at 1,440 and 320 px. The tests read the
+arrowhead direction, check the M1/M2 exchange and compare both markers and
+their link destinations against all nine CSV rows. They leave external
+links unopened. Chromium also covered emulated pinch and drag, forced colors
+and label placement across 25 widths from 320 to 1,920 px.
+
+The original Windows review used Node 26.15.0, npm 11.21.3, Python 3.15.0 with
 Playwright 1.65.3 and a separate Python 3.14.11 environment for the archive.
 All 23 automated model and data tests and the archive check passed. Offline
 browser checks passed on Chromium 159.0.8154.6, Firefox 159.0 and WebKit
